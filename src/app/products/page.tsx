@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
+import { Container } from "@/components/ui/Container";
+import { Section, SectionHeader } from "@/components/ui/Section";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { products, productGroups } from "@/data/products";
+
+export const metadata: Metadata = {
+  title: "라인업",
+  description:
+    "운영 중·베타·실험실 라인업을 한눈에 확인할 수 있는 플로머스 제품 허브입니다.",
+};
+
+const toneByStatus = {
+  live: "success",
+  beta: "warning",
+  dev: "info",
+  labs: "muted",
+  brand: "muted",
+} as const;
+
+export default function ProductsPage() {
+  return (
+    <>
+      <Section className="pt-20 pb-12 lg:pt-28">
+        <Container>
+          <div className="max-w-3xl">
+            <Badge tone="accent">Lineup</Badge>
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+              운영 중 · 베타 · Labs
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
+              플로머스가 책임지는 라인업을 3단계로 분류합니다. 게이트를 통과한 라인만 본 라인업으로 승격합니다.
+            </p>
+          </div>
+        </Container>
+      </Section>
+
+      {productGroups.map((group) => {
+        const items = products.filter((p) => p.category === group.category);
+        if (items.length === 0) return null;
+        return (
+          <Section key={group.category} className="pt-0 pb-12 lg:pb-20">
+            <Container>
+              <SectionHeader
+                eyebrow={group.category}
+                title={
+                  group.category === "운영 중"
+                    ? "지금 의뢰·신청이 가능합니다"
+                    : group.category === "베타 / 개발 중"
+                      ? "메인 사업 라인"
+                      : "검증 중인 사이드 라인"
+                }
+                description={group.description}
+              />
+              <ul className="mt-10 grid gap-6 lg:grid-cols-3">
+                {items.map((product) => (
+                  <li
+                    key={product.slug}
+                    className="flex flex-col rounded-xl border border-border bg-card p-6"
+                  >
+                    <div className="flex items-center justify-between">
+                      <Badge tone={toneByStatus[product.status]}>
+                        {product.statusLabel}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold text-foreground">
+                      {product.name}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-accent">
+                      {product.tagline}
+                    </p>
+                    <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+                      {product.description}
+                    </p>
+                    {product.cta ? (
+                      <div className="mt-6">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          href={product.cta.href}
+                          external={product.cta.external}
+                        >
+                          {product.cta.label}
+                          {product.cta.external ? (
+                            <ArrowUpRight size={14} strokeWidth={1.5} />
+                          ) : null}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </Container>
+          </Section>
+        );
+      })}
+    </>
+  );
+}

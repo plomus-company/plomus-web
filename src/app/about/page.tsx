@@ -1,0 +1,154 @@
+import type { Metadata } from "next";
+import { Container } from "@/components/ui/Container";
+import { Section, SectionHeader } from "@/components/ui/Section";
+import { Badge } from "@/components/ui/Badge";
+import { siteConfig } from "@/data/site";
+
+export const metadata: Metadata = {
+  title: "회사 소개",
+  description:
+    "플로머스의 미션·대표 소개·사업 영역·운영 원칙과 공공 부문 경험 요약입니다.",
+};
+
+const principles = [
+  {
+    title: "1인 운영, 분명한 책임 경계",
+    detail:
+      "현재 단계에서는 대표가 직접 기획·개발·운영을 수행합니다. 외주·협력사가 필요한 영역은 계약 단위로 명확히 분리합니다.",
+  },
+  {
+    title: "공공과 민간을 같은 운영 원칙으로",
+    detail:
+      "HIRA 공공 PoC와 민간 사업 라인을 같은 데이터 정합성·검증 스크립트 흐름으로 다룹니다.",
+  },
+  {
+    title: "사이드 라인은 게이트를 통해 본 라인업으로",
+    detail:
+      "Modelium·GG Copilot·MarketTwin Korea 등 실험 라인은 정해진 게이트를 통과한 시점에만 회사 정체성에 포함합니다.",
+  },
+];
+
+const history = [
+  { date: "2026-04-21", event: "플로머스 사업자 등록 (반포세무서)" },
+  { date: "2026-04", event: "마케팅 사이트 v1·내부 데모 4종 구축" },
+  { date: "2026-04", event: "혁신창업리그·AI리그 제출 패키지 정리" },
+  { date: "2026-05", event: "등기견적 비교 베타 (legal-quote.plomus.com) 운영" },
+  { date: "2026-05", event: "회사 홈페이지 신규 스캐폴드 (plomus-web)" },
+];
+
+export default function AboutPage() {
+  return (
+    <>
+      <Section className="pt-20 pb-12 lg:pt-28">
+        <Container>
+          <div className="max-w-3xl">
+            <Badge tone="accent">About Plomus</Badge>
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+              회사 소개
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
+              {siteConfig.oneLiner}
+            </p>
+          </div>
+        </Container>
+      </Section>
+
+      <Section>
+        <Container>
+          <SectionHeader
+            eyebrow="대표"
+            title="윤승범, 대표 / 사업·운영 총괄"
+            description="앱유통·통신판매·업체주선·상품판매·SI 관련 업무를 검토·수행하며 운영 병목과 구축 요구를 정리한 경험을 바탕으로 플로머스를 운영합니다."
+          />
+        </Container>
+      </Section>
+
+      <Section tone="elevated">
+        <Container>
+          <SectionHeader
+            eyebrow="사업 영역"
+            title="등록 업태 5종"
+            description="사업자등록증 기재 그대로 노출합니다."
+          />
+          <div className="mt-10 overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                  <th className="py-3 pr-4 font-medium">업태</th>
+                  <th className="py-3 pr-4 font-medium">종목</th>
+                  <th className="py-3 font-medium">KSIC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {siteConfig.businessCategories.map((category, index) => (
+                  <tr
+                    key={`${category.type}-${index}`}
+                    className="border-b border-divider/60 last:border-b-0"
+                  >
+                    <td className="py-3 pr-4 text-foreground">{category.type}</td>
+                    <td className="py-3 pr-4 text-foreground">{category.item}</td>
+                    <td className="py-3 font-mono text-xs text-muted-foreground">
+                      {category.code || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Container>
+      </Section>
+
+      <Section>
+        <Container>
+          <SectionHeader eyebrow="운영 원칙" title="회사 운영의 약속" />
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {principles.map((principle) => (
+              <div
+                key={principle.title}
+                className="rounded-xl border border-border bg-card p-6"
+              >
+                <h3 className="text-lg font-semibold text-foreground">
+                  {principle.title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  {principle.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      <Section tone="elevated">
+        <Container>
+          <SectionHeader
+            eyebrow="공공 부문 경험"
+            title="HIRA 5종 PoC"
+            description="의료 보장성 평가·정책·지역 격차·비용 평가·데이터 허브에 걸친 5건의 제안·데모 패키지를 보유합니다. 회사 메인 라인업과 별개로 별도 게이트로 관리합니다."
+          />
+        </Container>
+      </Section>
+
+      <Section>
+        <Container>
+          <SectionHeader eyebrow="연혁" title="주요 발자취" />
+          <ul className="mt-10 space-y-4">
+            {history.map((entry) => (
+              <li
+                key={`${entry.date}-${entry.event}`}
+                className="flex items-start gap-4 border-b border-divider/60 pb-4 last:border-b-0"
+              >
+                <span className="w-28 shrink-0 font-mono text-sm text-accent">
+                  {entry.date}
+                </span>
+                <span className="text-sm leading-6 text-foreground">
+                  {entry.event}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+    </>
+  );
+}

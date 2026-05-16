@@ -1,0 +1,37 @@
+export type NavItem = {
+  label: string;
+  href: string;
+  description?: string;
+};
+
+export const primaryNav: NavItem[] = [
+  { label: "서비스", href: "/services" },
+  { label: "라인업", href: "/products" },
+  { label: "회사 소개", href: "/about" },
+  { label: "문의", href: "/contact" },
+];
+
+export const footerNav: { title: string; items: NavItem[] }[] = [
+  {
+    title: "서비스",
+    items: [
+      { label: "AI 발주·제안 자동화", href: "/services/decisioning" },
+      { label: "모바일 커머스 운영", href: "/services/commerce" },
+      { label: "전체 라인업", href: "/products" },
+    ],
+  },
+  {
+    title: "회사",
+    items: [
+      { label: "회사 소개", href: "/about" },
+      { label: "문의하기", href: "/contact" },
+    ],
+  },
+  {
+    title: "정책",
+    items: [
+      { label: "개인정보처리방침", href: "/privacy" },
+      { label: "이용약관", href: "/terms" },
+    ],
+  },
+];
