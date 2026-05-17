@@ -169,6 +169,42 @@ test.describe("public pages", () => {
     ).toBeVisible();
   });
 
+  test("/demos/commerce-admin shows the brand picker and switches snapshot", async ({
+    page,
+  }) => {
+    await page.goto("/demos/commerce-admin");
+    const listbox = page.getByRole("listbox", { name: "브랜드 선택" });
+    await expect(listbox).toBeVisible();
+    const options = listbox.getByRole("option");
+    const count = await options.count();
+    expect(count).toBeGreaterThan(1);
+
+    const heading = page.locator(
+      '[data-testid="commerce-admin-capture-1-snapshot"] h2',
+    );
+    const firstHeading = await heading.textContent();
+    await options.nth(1).click();
+    await expect(heading).not.toHaveText(firstHeading ?? "");
+  });
+
+  test("/demos/ops-board shows the pilot picker and switches snapshot", async ({
+    page,
+  }) => {
+    await page.goto("/demos/ops-board");
+    const listbox = page.getByRole("listbox", { name: "파일럿 선택" });
+    await expect(listbox).toBeVisible();
+    const options = listbox.getByRole("option");
+    const count = await options.count();
+    expect(count).toBeGreaterThan(1);
+
+    const heading = page.locator(
+      '[data-testid="ops-board-capture-1-snapshot"] h2',
+    );
+    const firstHeading = await heading.textContent();
+    await options.nth(1).click();
+    await expect(heading).not.toHaveText(firstHeading ?? "");
+  });
+
   test("demo contact CTA preserves the requested topic", async ({ page }) => {
     await page.goto("/demos/commerce-admin");
     await page.getByRole("link", { name: "시연 신청하기" }).click();
