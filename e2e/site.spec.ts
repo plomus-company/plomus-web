@@ -145,6 +145,30 @@ test.describe("public pages", () => {
     ).toBeVisible();
   });
 
+  test("/demos/ai-mvp shows the interactive case picker and switches case", async ({
+    page,
+  }) => {
+    await page.goto("/demos/ai-mvp");
+
+    const listbox = page.getByRole("listbox", { name: "샘플 케이스 선택" });
+    await expect(listbox).toBeVisible();
+
+    const options = listbox.getByRole("option");
+    await expect(options).toHaveCount(10);
+
+    const initialHeading = page.locator(
+      '[data-testid="ai-mvp-capture-1-input"] h2',
+    );
+    await expect(initialHeading).toHaveText("카카오톡 배송 문의");
+
+    await options.nth(2).click();
+    await expect(initialHeading).toHaveText("쿠팡 정산 차액");
+
+    await expect(
+      page.locator('[data-testid="ai-mvp-capture-6-evaluation-board"]'),
+    ).toBeVisible();
+  });
+
   test("demo contact CTA preserves the requested topic", async ({ page }) => {
     await page.goto("/demos/commerce-admin");
     await page.getByRole("link", { name: "시연 신청하기" }).click();
