@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
@@ -10,6 +11,12 @@ import {
   breadcrumbJsonLd,
   itemListJsonLd,
 } from "@/lib/jsonLd";
+
+const detailHrefBySlug: Record<string, string> = {
+  "legal-quote": "/products/legal-quote",
+  decisioning: "/products/decisioning",
+  commerce: "/products/commerce",
+};
 
 export const metadata: Metadata = {
   title: "라인업",
@@ -95,6 +102,23 @@ export default function ProductsPage() {
                     <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
                       {product.description}
                     </p>
+                    {detailHrefBySlug[product.slug] ? (
+                      <Link
+                        href={detailHrefBySlug[product.slug]}
+                        className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      >
+                        자세히
+                        <ArrowRight size={12} strokeWidth={1.5} aria-hidden />
+                      </Link>
+                    ) : product.category === "Labs / Concept" ? (
+                      <Link
+                        href="/products/labs"
+                        className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      >
+                        Labs 자세히
+                        <ArrowRight size={12} strokeWidth={1.5} aria-hidden />
+                      </Link>
+                    ) : null}
                     {product.cta ? (
                       <div className="mt-6">
                         <Button

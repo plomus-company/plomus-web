@@ -254,6 +254,61 @@ test.describe("public pages", () => {
     expect(breadcrumbs.itemListElement[1].name).toBe("인사이트");
   });
 
+  const productDetailRoutes = [
+    {
+      path: "/products/legal-quote",
+      heading: "등기견적",
+      breadcrumbTail: "등기견적",
+    },
+    {
+      path: "/products/decisioning",
+      heading: "AI 발주·제안 자동화",
+      breadcrumbTail: "AI 발주·제안 자동화",
+    },
+    {
+      path: "/products/commerce",
+      heading: "모바일 커머스 운영 플랫폼",
+      breadcrumbTail: "모바일 커머스 운영 플랫폼",
+    },
+    {
+      path: "/products/labs",
+      heading: "검증 중인 사이드 라인",
+      breadcrumbTail: "Labs / Concept",
+    },
+  ];
+
+  for (const detail of productDetailRoutes) {
+    test(`${detail.path} renders + breadcrumbs`, async ({ page }) => {
+      const response = await page.goto(detail.path);
+      expect(response?.ok()).toBeTruthy();
+      await expect(page.getByRole("heading", { name: detail.heading })).toBeVisible();
+
+      const parsed = (
+        await page
+          .locator('script[type="application/ld+json"]')
+          .allTextContents()
+      ).map((b) => JSON.parse(b));
+      const breadcrumbs = parsed.find((e) => e["@type"] === "BreadcrumbList");
+      expect(breadcrumbs).toBeDefined();
+      expect(breadcrumbs.itemListElement.at(-1).name).toBe(detail.breadcrumbTail);
+    });
+  }
+
+  test("/products card 자세히 link reaches the detail page", async ({ page }) => {
+    await page.goto("/products");
+    await page.getByRole("link", { name: "자세히" }).first().click();
+    await expect(page).toHaveURL(/\/products\/legal-quote$/);
+    await expect(page.getByRole("heading", { name: "등기견적" })).toBeVisible();
+  });
+
+  test("sitemap includes product detail routes", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/products/legal-quote");
+    expect(sitemap).toContain("/products/decisioning");
+    expect(sitemap).toContain("/products/commerce");
+    expect(sitemap).toContain("/products/labs");
+  });
+
   test("/services/decisioning exposes Breadcrumb JSON-LD", async ({ page }) => {
     await page.goto("/services/decisioning");
     const parsed = (

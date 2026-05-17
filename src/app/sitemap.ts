@@ -35,5 +35,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...insightRoutes];
+  const productRoutes: MetadataRoute.Sitemap = [
+    "/products/legal-quote",
+    "/products/decisioning",
+    "/products/commerce",
+    "/products/labs",
+  ].map((path) => ({
+    url: `${siteConfig.url}${path}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...serviceRoutes,
+    ...insightRoutes,
+    ...productRoutes,
+  ];
 }
