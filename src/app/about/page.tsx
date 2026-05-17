@@ -3,12 +3,18 @@ import { Container } from "@/components/ui/Container";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { siteConfig } from "@/data/site";
+import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "회사 소개",
   description:
     "플로머스의 미션·대표 소개·사업 영역·운영 원칙과 공공 부문 경험 요약입니다.",
 };
+
+const aboutBreadcrumbs = breadcrumbJsonLd([
+  { name: "홈", href: "/" },
+  { name: "회사 소개", href: "/about" },
+]);
 
 const principles = [
   {
@@ -39,6 +45,7 @@ const history = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={aboutBreadcrumbs} id="about-breadcrumbs" />
       <Section className="pt-20 pb-12 lg:pt-28">
         <Container>
           <div className="max-w-3xl">

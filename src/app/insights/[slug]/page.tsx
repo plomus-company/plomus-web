@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { insights, type InsightSection } from "@/data/insights";
+import { JsonLd, articleJsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
 
 type Params = { slug: string };
 
@@ -104,8 +105,23 @@ export default async function InsightDetailPage({
   const insight = insights.find((i) => i.slug === slug);
   if (!insight) notFound();
 
+  const article = articleJsonLd({
+    headline: insight.title,
+    description: insight.summary,
+    url: insight.href,
+    datePublished: insight.publishedAt,
+    category: insight.category,
+  });
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "홈", href: "/" },
+    { name: "인사이트", href: "/insights" },
+    { name: insight.title, href: insight.href },
+  ]);
+
   return (
     <Section className="pt-20 pb-20 lg:pt-28">
+      <JsonLd data={article} id="insight-article" />
+      <JsonLd data={breadcrumbs} id="insight-breadcrumbs" />
       <Container size="narrow">
         <Link
           href="/insights"

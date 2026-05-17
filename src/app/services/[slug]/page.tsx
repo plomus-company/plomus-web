@@ -7,6 +7,7 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { services, type Service } from "@/data/services";
+import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
 
 type Params = { slug: Service["slug"] };
 
@@ -37,8 +38,15 @@ export default async function ServiceDetailPage({
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "홈", href: "/" },
+    { name: "서비스", href: "/services" },
+    { name: service.title, href: `/services/${service.slug}` },
+  ]);
+
   return (
     <>
+      <JsonLd data={breadcrumbs} id={`service-${service.slug}-breadcrumbs`} />
       <Section className="pt-20 pb-12 lg:pt-28">
         <Container>
           <div className="max-w-3xl">

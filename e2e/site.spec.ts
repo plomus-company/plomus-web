@@ -145,6 +145,54 @@ test.describe("public pages", () => {
     ).toBeVisible();
   });
 
+  test("demo contact CTA preserves the requested topic", async ({ page }) => {
+    await page.goto("/demos/commerce-admin");
+    await page.getByRole("link", { name: "시연 신청하기" }).click();
+
+    await expect(page).toHaveURL(/\/contact\?topic=commerce-beta&ref=demo-commerce-admin$/);
+    await expect(page.getByLabel(/문의 유형/)).toHaveValue("commerce-beta");
+  });
+
+  test("unknown detail routes render 404", async ({ page }) => {
+    const missingService = await page.goto("/services/not-a-service");
+    expect(missingService?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+
+    const missingInsight = await page.goto("/insights/not-an-insight");
+    expect(missingInsight?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  });
+
+  test("metadata routes expose crawl policy and public URLs", async ({ request }) => {
+    const robots = await request.get("/robots.txt");
+    expect(robots.ok()).toBeTruthy();
+    const robotsText = await robots.text();
+    expect(robotsText).toContain("Disallow: /api/");
+    expect(robotsText).toContain("Disallow: /demos/");
+    expect(robotsText).toContain("Sitemap: https://www.plomus.com/sitemap.xml");
+
+    const manifest = await request.get("/manifest.webmanifest");
+    expect(manifest.ok()).toBeTruthy();
+    await expect(manifest.json()).resolves.toMatchObject({
+      name: "플로머스",
+      short_name: "Plomus",
+      start_url: "/",
+      display: "standalone",
+      lang: "ko",
+    });
+
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBeTruthy();
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain(
+      "<loc>https://www.plomus.com/services/decisioning</loc>",
+    );
+    expect(sitemapText).toContain(
+      "<loc>https://www.plomus.com/insights/3d-printing</loc>",
+    );
+    expect(sitemapText).not.toContain("/demos/");
+  });
+
   test("home page exposes Organization JSON-LD", async ({ page }) => {
     await page.goto("/");
     const blocks = await page
@@ -163,5 +211,63 @@ test.describe("public pages", () => {
     const website = parsed.find((entry) => entry["@type"] === "WebSite");
     expect(website).toBeDefined();
     expect(website.inLanguage).toBe("ko-KR");
+  });
+
+  test("/products exposes ItemList + Breadcrumb JSON-LD", async ({ page }) => {
+    await page.goto("/products");
+    const parsed = (
+      await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents()
+    ).map((b) => JSON.parse(b));
+
+    const itemList = parsed.find((e) => e["@type"] === "ItemList");
+    expect(itemList).toBeDefined();
+    expect(itemList.name).toBe("플로머스 라인업");
+    expect(itemList.itemListElement.length).toBeGreaterThanOrEqual(6);
+
+    const breadcrumbs = parsed.find((e) => e["@type"] === "BreadcrumbList");
+    expect(breadcrumbs).toBeDefined();
+    expect(breadcrumbs.itemListElement[0].name).toBe("홈");
+    expect(breadcrumbs.itemListElement.at(-1).name).toBe("라인업");
+  });
+
+  test("/insights/digital-content exposes Article + Breadcrumb JSON-LD", async ({
+    page,
+  }) => {
+    await page.goto("/insights/digital-content");
+    const parsed = (
+      await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents()
+    ).map((b) => JSON.parse(b));
+
+    const article = parsed.find((e) => e["@type"] === "Article");
+    expect(article).toBeDefined();
+    expect(article.headline).toContain("디지털 콘텐츠");
+    expect(article.inLanguage).toBe("ko-KR");
+    expect(article.author?.name).toBe("플로머스");
+
+    const breadcrumbs = parsed.find((e) => e["@type"] === "BreadcrumbList");
+    expect(breadcrumbs).toBeDefined();
+    expect(breadcrumbs.itemListElement.length).toBe(3);
+    expect(breadcrumbs.itemListElement[1].name).toBe("인사이트");
+  });
+
+  test("/services/decisioning exposes Breadcrumb JSON-LD", async ({ page }) => {
+    await page.goto("/services/decisioning");
+    const parsed = (
+      await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents()
+    ).map((b) => JSON.parse(b));
+
+    const breadcrumbs = parsed.find((e) => e["@type"] === "BreadcrumbList");
+    expect(breadcrumbs).toBeDefined();
+    expect(breadcrumbs.itemListElement.map((it: { name: string }) => it.name)).toEqual([
+      "홈",
+      "서비스",
+      "AI 발주·제안 자동화",
+    ]);
   });
 });

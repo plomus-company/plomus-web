@@ -5,6 +5,11 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { products, productGroups } from "@/data/products";
+import {
+  JsonLd,
+  breadcrumbJsonLd,
+  itemListJsonLd,
+} from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "라인업",
@@ -21,8 +26,24 @@ const toneByStatus = {
 } as const;
 
 export default function ProductsPage() {
+  const itemList = itemListJsonLd({
+    name: "플로머스 라인업",
+    url: "/products",
+    items: products.map((p) => ({
+      name: p.name,
+      description: p.description,
+      href: p.externalHref ?? p.href ?? "/products",
+    })),
+  });
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "홈", href: "/" },
+    { name: "라인업", href: "/products" },
+  ]);
+
   return (
     <>
+      <JsonLd data={itemList} id="products-itemlist" />
+      <JsonLd data={breadcrumbs} id="products-breadcrumbs" />
       <Section className="pt-20 pb-12 lg:pt-28">
         <Container>
           <div className="max-w-3xl">

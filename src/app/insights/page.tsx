@@ -5,15 +5,33 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { insights } from "@/data/insights";
+import { JsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "인사이트",
   description: "플로머스가 현장 운영에서 정리한 플레이북·실험 노트 모음.",
 };
 
+const insightsBreadcrumbs = breadcrumbJsonLd([
+  { name: "홈", href: "/" },
+  { name: "인사이트", href: "/insights" },
+]);
+
+const insightsItemList = itemListJsonLd({
+  name: "플로머스 인사이트",
+  url: "/insights",
+  items: insights.map((i) => ({
+    name: i.title,
+    description: i.summary,
+    href: i.href,
+  })),
+});
+
 export default function InsightsIndexPage() {
   return (
     <Section className="pt-20 pb-20 lg:pt-28">
+      <JsonLd data={insightsBreadcrumbs} id="insights-breadcrumbs" />
+      <JsonLd data={insightsItemList} id="insights-itemlist" />
       <Container>
         <div className="max-w-3xl">
           <Badge tone="accent">Insights</Badge>
