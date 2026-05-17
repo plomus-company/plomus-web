@@ -25,8 +25,9 @@ export function ContactForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setStatus({ kind: "submitting" });
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
     try {
       const response = await fetch("/api/contact", {
@@ -39,7 +40,7 @@ export function ContactForm() {
         throw new Error(body.message ?? "전송에 실패했습니다.");
       }
       setStatus({ kind: "success" });
-      event.currentTarget.reset();
+      form.reset();
     } catch (error) {
       setStatus({
         kind: "error",
