@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
-import { insights } from "@/data/insights";
+import { insights, type InsightSection } from "@/data/insights";
 
 type Params = { slug: string };
 
@@ -22,6 +22,77 @@ export async function generateMetadata({
   const insight = insights.find((i) => i.slug === slug);
   if (!insight) return { title: "인사이트" };
   return { title: insight.title, description: insight.summary };
+}
+
+function renderSection(section: InsightSection, index: number) {
+  switch (section.kind) {
+    case "heading":
+      return (
+        <h2
+          key={index}
+          className="mt-12 text-xl font-semibold tracking-tight text-foreground"
+        >
+          {section.text}
+        </h2>
+      );
+    case "paragraph":
+      return (
+        <p
+          key={index}
+          className="mt-5 text-base leading-7 text-muted-foreground"
+        >
+          {section.text}
+        </p>
+      );
+    case "list":
+      return (
+        <ul
+          key={index}
+          className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground"
+        >
+          {section.items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      );
+    case "table":
+      return (
+        <div
+          key={index}
+          className="mt-5 overflow-x-auto rounded-lg border border-border"
+        >
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-foreground">
+              <tr>
+                {section.columns.map((col, i) => (
+                  <th
+                    key={i}
+                    className="px-4 py-3 text-left font-medium"
+                    scope="col"
+                  >
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {section.rows.map((row, ri) => (
+                <tr
+                  key={ri}
+                  className="border-t border-border text-muted-foreground"
+                >
+                  {row.map((cell, ci) => (
+                    <td key={ci} className="px-4 py-3 align-top">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+  }
 }
 
 export default async function InsightDetailPage({
@@ -49,27 +120,15 @@ export default async function InsightDetailPage({
             {insight.title}
           </h1>
           <p className="mt-4 text-sm text-muted-foreground">
-            {insight.publishedAt}
+            {insight.publishedAt} · 원본: {insight.source}
           </p>
         </div>
-        <p className="mt-10 text-base leading-7 text-muted-foreground">
+        <p className="mt-10 text-base leading-7 text-foreground">
           {insight.summary}
         </p>
-        <div className="mt-12 rounded-xl border border-border bg-card p-6 text-sm leading-6 text-muted-foreground">
-          본문은 워크스페이스의{" "}
-          <code className="rounded bg-muted/60 px-1 py-0.5 font-mono text-xs">
-            digital-content-business-playbook
-          </code>
-          ·{" "}
-          <code className="rounded bg-muted/60 px-1 py-0.5 font-mono text-xs">
-            PLOMUS_3D_PRINTING_PLAYBOOK.md
-          </code>
-          ·{" "}
-          <code className="rounded bg-muted/60 px-1 py-0.5 font-mono text-xs">
-            docs/24_si_poc_3d_playbook.md
-          </code>{" "}
-          원본을 회사 사이트 톤으로 압축해 게재할 예정입니다. Phase 2에서 MDX로 정식 본문이 추가됩니다.
-        </div>
+        <article aria-label="본문">
+          {insight.body.map((section, index) => renderSection(section, index))}
+        </article>
       </Container>
     </Section>
   );

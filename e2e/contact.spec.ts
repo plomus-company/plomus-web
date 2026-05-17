@@ -1,7 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+const PID_BYTE = process.pid % 250;
+
+function fakeIp(
+  testInfo: { parallelIndex: number; retry: number },
+  lane: number,
+) {
+  const a = (PID_BYTE + testInfo.parallelIndex) % 250;
+  const b = (testInfo.retry * 16 + lane) % 250 + 1;
+  return `10.42.${a}.${b}`;
+}
+
 test.describe("contact flow", () => {
-  test("submits the contact form when webhook delivery is not configured", async ({ page }) => {
+  test("submits the contact form when webhook delivery is not configured", async ({
+    page,
+  }, testInfo) => {
+    await page.setExtraHTTPHeaders({ "X-Forwarded-For": fakeIp(testInfo, 0) });
     await page.goto("/contact");
 
     await page.getByLabel(/이름/).fill("E2E Tester");
@@ -17,9 +31,11 @@ test.describe("contact flow", () => {
     await expect(page.getByLabel(/이름/)).toHaveValue("");
   });
 
-  test("rejects malformed contact API requests", async ({ request }) => {
+  test("rejects malformed contact API requests", async ({ request }, testInfo) => {
+    const headers = { "X-Forwarded-For": fakeIp(testInfo, 1) };
     const missingFields = await request.post("/api/contact", {
       data: { name: "E2E Tester" },
+      headers,
     });
     expect(missingFields.status()).toBe(400);
     await expect(missingFields.json()).resolves.toEqual({
@@ -34,11 +50,44 @@ test.describe("contact flow", () => {
         name: "E2E Tester",
         topic: "unsupported",
       },
+      headers,
     });
     expect(unsupportedTopic.status()).toBe(400);
     await expect(unsupportedTopic.json()).resolves.toEqual({
       ok: false,
       message: "지원하지 않는 문의 유형입니다.",
+    });
+  });
+
+  test("rate-limits repeated contact submissions from the same IP", async ({
+    request,
+  }, testInfo) => {
+    const ip = fakeIp(testInfo, 2);
+    const payload = {
+      name: "Rate Tester",
+      email: "rate@example.com",
+      topic: "other",
+      message: "rate limit probe",
+    };
+    const max = 5;
+
+    for (let i = 0; i < max; i += 1) {
+      const response = await request.post("/api/contact", {
+        data: payload,
+        headers: { "X-Forwarded-For": ip },
+      });
+      expect(response.status(), `request ${i + 1} should pass`).toBe(200);
+    }
+
+    const limited = await request.post("/api/contact", {
+      data: payload,
+      headers: { "X-Forwarded-For": ip },
+    });
+    expect(limited.status()).toBe(429);
+    expect(limited.headers()["retry-after"]).toMatch(/^\d+$/);
+    await expect(limited.json()).resolves.toEqual({
+      ok: false,
+      message: "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
     });
   });
 });

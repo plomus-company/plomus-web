@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 const inquiryTypes = [
@@ -10,6 +11,8 @@ const inquiryTypes = [
   { value: "partnership", label: "협력·제휴" },
   { value: "other", label: "기타 문의" },
 ];
+
+const validTopics = new Set(inquiryTypes.map((t) => t.value));
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring";
@@ -22,6 +25,9 @@ type Status =
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const params = useSearchParams();
+  const requested = params?.get("topic") ?? "";
+  const initialTopic = validTopics.has(requested) ? requested : "";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,7 +96,12 @@ export function ContactForm() {
           <span className="mb-1.5 block text-sm font-medium text-foreground">
             문의 유형 <span aria-hidden className="text-accent">*</span>
           </span>
-          <select required name="topic" defaultValue="" className={fieldClass}>
+          <select
+            required
+            name="topic"
+            defaultValue={initialTopic}
+            className={fieldClass}
+          >
             <option value="" disabled>
               유형을 선택해 주세요
             </option>

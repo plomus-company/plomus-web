@@ -16,7 +16,59 @@ const ALLOWED_TOPICS = new Set([
   "other",
 ]);
 
+const RATE_LIMIT_MAX = Number(process.env.CONTACT_RATE_LIMIT_MAX ?? "5");
+const RATE_LIMIT_WINDOW_MS = Number(
+  process.env.CONTACT_RATE_LIMIT_WINDOW_MS ?? "60000",
+);
+
+type Bucket = { count: number; resetAt: number };
+const buckets = new Map<string, Bucket>();
+
+function clientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const real = request.headers.get("x-real-ip");
+  if (real) return real.trim();
+  return "unknown";
+}
+
+function takeToken(key: string, now: number): Bucket {
+  const existing = buckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    const bucket = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    buckets.set(key, bucket);
+    return bucket;
+  }
+  existing.count += 1;
+  return existing;
+}
+
 export async function POST(request: Request) {
+  const now = Date.now();
+  const key = clientKey(request);
+  const bucket = takeToken(key, now);
+  if (bucket.count > RATE_LIMIT_MAX) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((bucket.resetAt - now) / 1000),
+    );
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   let payload: ContactPayload;
   try {
     payload = (await request.json()) as ContactPayload;
