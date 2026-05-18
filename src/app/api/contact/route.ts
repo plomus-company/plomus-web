@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/data/site";
 
 type ContactPayload = {
   name?: string;
@@ -15,6 +16,14 @@ const ALLOWED_TOPICS = new Set([
   "partnership",
   "other",
 ]);
+
+const TOPIC_LABEL: Record<string, string> = {
+  "legal-quote": "등기견적 안내",
+  "decisioning-beta": "AI 발주·제안 베타",
+  "commerce-beta": "모바일 커머스 베타",
+  partnership: "협력·제휴",
+  other: "기타 문의",
+};
 
 const RATE_LIMIT_MAX = Number(process.env.CONTACT_RATE_LIMIT_MAX ?? "5");
 const RATE_LIMIT_WINDOW_MS = Number(
@@ -91,6 +100,68 @@ export async function POST(request: Request) {
       { ok: false, message: "지원하지 않는 문의 유형입니다." },
       { status: 400 },
     );
+  }
+
+  const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
+  if (resendKey) {
+    const from =
+      process.env.CONTACT_RESEND_FROM?.trim() ||
+      "Plomus Contact <onboarding@resend.dev>";
+    const to = (
+      process.env.CONTACT_RESEND_TO?.trim() || siteConfig.email
+    )
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const topicLabel = TOPIC_LABEL[topic] ?? topic;
+    const bodyText = [
+      `문의 유형: ${topicLabel}`,
+      `이름: ${name}`,
+      `회사·소속: ${payload.company?.trim() || "-"}`,
+      `이메일: ${email}`,
+      "",
+      "메시지:",
+      message,
+      "",
+      `수신 시각: ${new Date().toISOString()}`,
+    ].join("\n");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const resendResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to,
+          reply_to: email,
+          subject: `[플로머스 문의 · ${topicLabel}] ${name}`,
+          text: bodyText,
+        }),
+        signal: controller.signal,
+      });
+      if (
+        !resendResponse.ok &&
+        process.env.CONTACT_RESEND_REQUIRED === "true"
+      ) {
+        return NextResponse.json(
+          { ok: false, message: "이메일 전송에 실패했습니다." },
+          { status: 502 },
+        );
+      }
+    } catch {
+      if (process.env.CONTACT_RESEND_REQUIRED === "true") {
+        return NextResponse.json(
+          { ok: false, message: "이메일 전송이 시간 내 완료되지 않았습니다." },
+          { status: 504 },
+        );
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
