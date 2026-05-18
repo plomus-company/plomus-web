@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/data/site";
+import {
+  buildAdminEmail,
+  buildAutoreplyEmail,
+  type ContactInput,
+} from "@/lib/contactEmail";
 
 type ContactPayload = {
   name?: string;
@@ -55,6 +60,49 @@ function takeToken(key: string, now: number): Bucket {
   return existing;
 }
 
+type ResendSendArgs = {
+  apiKey: string;
+  from: string;
+  to: string[];
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
+  timeoutMs?: number;
+};
+
+async function sendResend({
+  apiKey,
+  from,
+  to,
+  replyTo,
+  subject,
+  html,
+  text,
+  timeoutMs = 8000,
+}: ResendSendArgs): Promise<{ ok: boolean; reason?: "abort" | "status" }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const body: Record<string, unknown> = { from, to, subject, html, text };
+    if (replyTo) body.reply_to = replyTo;
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    return response.ok ? { ok: true } : { ok: false, reason: "status" };
+  } catch {
+    return { ok: false, reason: "abort" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function POST(request: Request) {
   const now = Date.now();
   const key = clientKey(request);
@@ -102,65 +150,62 @@ export async function POST(request: Request) {
     );
   }
 
+  const input: ContactInput = {
+    name,
+    email,
+    company: payload.company,
+    topic,
+    message,
+  };
+  const topicLabel = TOPIC_LABEL[topic] ?? topic;
+  const receivedAt = new Date();
+
   const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
   if (resendKey) {
     const from =
       process.env.CONTACT_RESEND_FROM?.trim() ||
       "Plomus Contact <onboarding@resend.dev>";
-    const to = (
+    const adminTo = (
       process.env.CONTACT_RESEND_TO?.trim() || siteConfig.email
     )
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const topicLabel = TOPIC_LABEL[topic] ?? topic;
-    const bodyText = [
-      `문의 유형: ${topicLabel}`,
-      `이름: ${name}`,
-      `회사·소속: ${payload.company?.trim() || "-"}`,
-      `이메일: ${email}`,
-      "",
-      "메시지:",
-      message,
-      "",
-      `수신 시각: ${new Date().toISOString()}`,
-    ].join("\n");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const resendResponse = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to,
-          reply_to: email,
-          subject: `[플로머스 문의 · ${topicLabel}] ${name}`,
-          text: bodyText,
-        }),
-        signal: controller.signal,
+
+    const adminMail = buildAdminEmail(input, topicLabel, receivedAt);
+    const adminResult = await sendResend({
+      apiKey: resendKey,
+      from,
+      to: adminTo,
+      replyTo: email,
+      subject: adminMail.subject,
+      html: adminMail.html,
+      text: adminMail.text,
+    });
+
+    if (!adminResult.ok && process.env.CONTACT_RESEND_REQUIRED === "true") {
+      const status = adminResult.reason === "abort" ? 504 : 502;
+      const message =
+        adminResult.reason === "abort"
+          ? "이메일 전송이 시간 내 완료되지 않았습니다."
+          : "이메일 전송에 실패했습니다.";
+      return NextResponse.json({ ok: false, message }, { status });
+    }
+
+    if (
+      adminResult.ok &&
+      process.env.CONTACT_RESEND_AUTOREPLY_DISABLED !== "true"
+    ) {
+      const autoreply = buildAutoreplyEmail(input, topicLabel);
+      await sendResend({
+        apiKey: resendKey,
+        from,
+        to: [email],
+        replyTo: siteConfig.email,
+        subject: autoreply.subject,
+        html: autoreply.html,
+        text: autoreply.text,
       });
-      if (
-        !resendResponse.ok &&
-        process.env.CONTACT_RESEND_REQUIRED === "true"
-      ) {
-        return NextResponse.json(
-          { ok: false, message: "이메일 전송에 실패했습니다." },
-          { status: 502 },
-        );
-      }
-    } catch {
-      if (process.env.CONTACT_RESEND_REQUIRED === "true") {
-        return NextResponse.json(
-          { ok: false, message: "이메일 전송이 시간 내 완료되지 않았습니다." },
-          { status: 504 },
-        );
-      }
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -181,7 +226,7 @@ export async function POST(request: Request) {
         headers,
         body: JSON.stringify({
           ...payload,
-          receivedAt: new Date().toISOString(),
+          receivedAt: receivedAt.toISOString(),
         }),
         signal: controller.signal,
       });

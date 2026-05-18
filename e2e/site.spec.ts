@@ -341,7 +341,9 @@ test.describe("public pages", () => {
     test(`${detail.path} renders + breadcrumbs`, async ({ page }) => {
       const response = await page.goto(detail.path);
       expect(response?.ok()).toBeTruthy();
-      await expect(page.getByRole("heading", { name: detail.heading })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: detail.heading, exact: true }),
+      ).toBeVisible();
 
       const parsed = (
         await page
@@ -358,7 +360,9 @@ test.describe("public pages", () => {
     await page.goto("/products");
     await page.getByRole("link", { name: "자세히" }).first().click();
     await expect(page).toHaveURL(/\/products\/legal-quote$/);
-    await expect(page.getByRole("heading", { name: "등기견적" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "등기견적", exact: true }),
+    ).toBeVisible();
   });
 
   test("sitemap includes product detail routes", async ({ request }) => {
