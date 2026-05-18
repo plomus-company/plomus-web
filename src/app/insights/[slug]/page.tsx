@@ -137,6 +137,9 @@ export default async function InsightDetailPage({
           </h1>
           <p className="mt-4 text-sm text-muted-foreground">
             {insight.publishedAt} · 원본: {insight.source}
+            {insight.reviewedAt && insight.reviewedAt !== insight.publishedAt
+              ? ` · 마지막 검토: ${insight.reviewedAt}`
+              : null}
           </p>
         </div>
         <p className="mt-10 text-base leading-7 text-foreground">
@@ -145,6 +148,30 @@ export default async function InsightDetailPage({
         <article aria-label="본문">
           {insight.body.map((section, index) => renderSection(section, index))}
         </article>
+        {insight.references && insight.references.length > 0 ? (
+          <aside
+            aria-label="참고 자료"
+            className="mt-16 rounded-lg border border-border bg-card/40 p-6"
+          >
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              참고 자료
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {insight.references.map((ref) => (
+                <li key={ref.href}>
+                  <a
+                    href={ref.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    {ref.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
       </Container>
     </Section>
   );

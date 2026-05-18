@@ -4,15 +4,22 @@ export type InsightSection =
   | { kind: "list"; items: string[] }
   | { kind: "table"; columns: string[]; rows: string[][] };
 
+export type InsightReference = {
+  label: string;
+  href: string;
+};
+
 export type Insight = {
   slug: string;
   title: string;
   summary: string;
   category: string;
   publishedAt: string;
+  reviewedAt?: string;
   href: string;
   source: string;
   body: InsightSection[];
+  references?: InsightReference[];
 };
 
 export const insights: Insight[] = [
@@ -23,6 +30,7 @@ export const insights: Insight[] = [
       "운영 ledger 9건, KPI 9건으로 30일 실험을 어떻게 측정 가능한 형태로 잘게 쪼개는지 정리했습니다.",
     category: "운영",
     publishedAt: "2026-05",
+    reviewedAt: "2026-05-18",
     href: "/insights/digital-content",
     source: "digital-content-business-playbook · 첫 30일 실행 계획",
     body: [
@@ -93,6 +101,7 @@ export const insights: Insight[] = [
       "메이크올·3D상상포털·GBSA·마포 3D-FAB·인천TP를 자산 단계별로 선택하는 의사결정 매트릭스.",
     category: "플레이북",
     publishedAt: "2026-04",
+    reviewedAt: "2026-05-18",
     href: "/insights/3d-printing",
     source: "PLOMUS_3D_PRINTING_PLAYBOOK.md · 2026-04-26 갱신",
     body: [
@@ -149,6 +158,14 @@ export const insights: Insight[] = [
         text: "출력처는 'modelium 1차 SKU 3종 → SI PoC → IoT 디바이스 케이스 → 통신판매 샘플' 순서로 다단 적용합니다. 무료 출력을 끝까지 찾기보다 1주일 안에 만질 수 있는 형태가 나오는 곳을 선택하는 것이 SI 제안의 신뢰 형성에 더 결정적입니다.",
       },
     ],
+    references: [
+      { label: "메이크올 (전국 메이커스페이스 예약)", href: "https://www.makeall.com" },
+      { label: "3D상상포털", href: "https://3dimagine.kr" },
+      { label: "공공데이터포털 (장비/공간 원천 CSV)", href: "https://www.data.go.kr" },
+      { label: "GBSA 3D프린팅 통합센터 (경기도경제과학진흥원)", href: "https://www.gbsa.or.kr" },
+      { label: "인천테크노파크 디자인지원센터", href: "https://www.itp.or.kr" },
+      { label: "K-Startup (메이커스페이스 공고)", href: "https://www.k-startup.go.kr" },
+    ],
   },
   {
     slug: "si-3d-synergy",
@@ -157,6 +174,7 @@ export const insights: Insight[] = [
       "RFP → 자산 결정 → 발주 → 검수 → 제안서 통합 → 본 계약까지 6단계 흐름과 비용 회수 모델.",
     category: "플레이북",
     publishedAt: "2026-04",
+    reviewedAt: "2026-05-18",
     href: "/insights/si-3d-synergy",
     source: "modelium-smartstore/docs/24_si_poc_3d_playbook.md",
     body: [
@@ -203,6 +221,12 @@ export const insights: Insight[] = [
         kind: "paragraph",
         text: "이 흐름은 modelium 단독 사업이 아닌 플로머스 본업 시너지를 다룹니다. SI 제안의 신뢰 생성을 자산 단가가 아니라 발주 일정과 검수 무결성에서 끌어내는 것이 핵심입니다.",
       },
+    ],
+    references: [
+      { label: "메이크올 (출력 발주 1차 후보 탐색)", href: "https://www.makeall.com" },
+      { label: "GBSA (정밀 SLA/MJP 출력)", href: "https://www.gbsa.or.kr" },
+      { label: "인천테크노파크 디자인지원센터 (J55P 컬러·Markforged X7)", href: "https://www.itp.or.kr" },
+      { label: "Apple AR Quick Look (USDZ)", href: "https://developer.apple.com/augmented-reality/quick-look/" },
     ],
   },
 ];
