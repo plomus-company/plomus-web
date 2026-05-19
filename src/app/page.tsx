@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Compass, FileText, Scale, ShoppingBag } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  FileText,
+  Scale,
+  ShoppingBag,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
@@ -7,6 +14,7 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { siteConfig } from "@/data/site";
 import { services } from "@/data/services";
 import { products } from "@/data/products";
+import { portfolioServices } from "@/data/portfolio";
 import { insights } from "@/data/insights";
 
 const operatingPrinciples = [
@@ -107,6 +115,50 @@ export default function Home() {
           </Container>
         </Section>
       ) : null}
+
+      <Section className="pt-0 pb-16 lg:pb-20">
+        <Container>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <SectionHeader
+              eyebrow="포트폴리오"
+              title="운영 URL이 확인된 형제 프로젝트"
+              description="작업공간의 형제 프로젝트 중 공개 URL이 HTTP 200으로 확인된 서비스만 대표 도메인으로 연결합니다."
+            />
+            <Button href="/portfolio" variant="outline">
+              전체 포트폴리오
+              <ArrowRight size={16} strokeWidth={1.5} />
+            </Button>
+          </div>
+          <ul className="mt-10 grid gap-6 lg:grid-cols-4">
+            {portfolioServices.map((service) => (
+              <li
+                key={service.slug}
+                className="flex flex-col rounded-xl border border-border bg-card p-5"
+              >
+                <Badge tone={service.tone}>{service.status}</Badge>
+                <h3 className="mt-4 text-lg font-semibold text-foreground">
+                  {service.name}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                  {service.summary}
+                </p>
+                <p className="mt-4 text-xs font-medium text-muted-foreground">
+                  {service.category}
+                </p>
+                <a
+                  href={service.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+                >
+                  {service.displayUrl}
+                  <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
 
       <Section tone="elevated">
         <Container>

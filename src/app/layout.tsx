@@ -46,6 +46,33 @@ const organizationJsonLd = {
   ],
 };
 
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${siteConfig.url}/#localbusiness`,
+  name: siteConfig.name,
+  alternateName: siteConfig.englishName,
+  url: siteConfig.url,
+  image: absoluteUrl("/opengraph-image"),
+  email: siteConfig.email,
+  telephone: siteConfig.phone,
+  priceRange: "문의",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: siteConfig.address,
+    addressCountry: "KR",
+    addressRegion: "서울특별시",
+    addressLocality: "서초구",
+  },
+  areaServed: siteConfig.serviceAreas,
+  serviceType: [
+    "디지털 채널 구축",
+    "AI 발주·제안 자동화",
+    "모바일 커머스 운영",
+    "등기견적 비교 베타",
+  ],
+};
+
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -63,8 +90,30 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const defaultOgImage = {
+  url: absoluteUrl("/opengraph-image"),
+  width: 1200,
+  height: 630,
+  alt: `${siteConfig.name} — 디지털 채널 자립을 지원합니다`,
+};
+
+const verificationOther = {
+  ...(siteConfig.searchVerification.bing
+    ? { "msvalidate.01": siteConfig.searchVerification.bing }
+    : {}),
+  ...(siteConfig.searchVerification.naver
+    ? { "naver-site-verification": siteConfig.searchVerification.naver }
+    : {}),
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.representativeName, url: siteConfig.url }],
+  creator: siteConfig.representativeName,
+  publisher: siteConfig.name,
+  category: "technology",
+  keywords: [...siteConfig.keywords],
   title: {
     default: `${siteConfig.name} · 디지털 채널 자립을 지원합니다`,
     template: `%s · ${siteConfig.name}`,
@@ -78,24 +127,33 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} · 디지털 채널 자립을 지원합니다`,
     description: siteConfig.description,
     locale: "ko_KR",
+    images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [defaultOgImage.url],
   },
   robots: {
     index: true,
     follow: true,
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
-      : undefined,
+    google: siteConfig.searchVerification.google,
+    other:
+      Object.keys(verificationOther).length > 0 ? verificationOther : undefined,
   },
   formatDetection: {
     telephone: false,
+  },
+  other: {
+    "geo.region": siteConfig.region,
+    "geo.placename": siteConfig.locality,
+    "business:contact_data:country_name": "대한민국",
+    "business:contact_data:region": "서울특별시",
+    "business:contact_data:locality": "서초구",
+    "business:contact_data:email": siteConfig.email,
   },
 };
 
@@ -121,6 +179,12 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
         />
         <a className="skip-to-content" href="#main">
           본문으로 건너뛰기

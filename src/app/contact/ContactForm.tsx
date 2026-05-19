@@ -28,6 +28,7 @@ export function ContactForm() {
   const params = useSearchParams();
   const requested = params?.get("topic") ?? "";
   const initialTopic = validTopics.has(requested) ? requested : "";
+  const ref = params?.get("ref")?.slice(0, 120) ?? "";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +68,7 @@ export function ContactForm() {
       <p id="contact-help" className="text-xs text-muted-foreground">
         모든 필드는 응답 SLA 준수에 필요한 최소 정보입니다.
       </p>
+      {ref ? <input type="hidden" name="ref" value={ref} /> : null}
       <div className="mt-6 grid gap-5">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">

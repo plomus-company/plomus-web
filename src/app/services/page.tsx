@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Compass, ShoppingBag } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -6,12 +5,14 @@ import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { services } from "@/data/services";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "서비스",
   description:
     "두 축의 서비스 — AI 발주·제안 자동화(트랙 A)와 모바일 커머스 운영 플랫폼(트랙 B).",
-};
+  path: "/services",
+});
 
 const icons = {
   decisioning: Compass,

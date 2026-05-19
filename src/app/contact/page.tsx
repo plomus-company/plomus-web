@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { siteConfig } from "@/data/site";
 import { ContactForm } from "./ContactForm";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "문의하기",
   description:
     "등기견적 안내·AI 발주·제안 베타·커머스 베타·협력 제안 등 문의 유형을 선택해 연락 주세요.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

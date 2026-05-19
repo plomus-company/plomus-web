@@ -5,6 +5,9 @@ import {
   buildAutoreplyEmail,
   type ContactInput,
 } from "@/lib/contactEmail";
+import { appendContactToGoogleSheet } from "@/lib/googleSheets";
+
+export const runtime = "nodejs";
 
 type ContactPayload = {
   name?: string;
@@ -12,6 +15,7 @@ type ContactPayload = {
   company?: string;
   topic?: string;
   message?: string;
+  ref?: string;
 };
 
 const ALLOWED_TOPICS = new Set([
@@ -156,9 +160,28 @@ export async function POST(request: Request) {
     company: payload.company,
     topic,
     message,
+    ref: payload.ref,
   };
   const topicLabel = TOPIC_LABEL[topic] ?? topic;
   const receivedAt = new Date();
+  const sheetsResult = await appendContactToGoogleSheet(
+    input,
+    topicLabel,
+    receivedAt,
+  );
+  const sheetsRequired =
+    process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
+
+  if (!sheetsResult.ok && sheetsRequired) {
+    const message =
+      sheetsResult.reason === "config"
+        ? "문의 기록 저장 설정이 누락되었습니다."
+        : sheetsResult.reason === "abort"
+          ? "문의 기록 저장이 시간 내 완료되지 않았습니다."
+          : "문의 기록 저장에 실패했습니다.";
+    const status = sheetsResult.reason === "config" ? 500 : 502;
+    return NextResponse.json({ ok: false, message }, { status });
+  }
 
   const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
   if (resendKey) {

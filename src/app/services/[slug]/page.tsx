@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { services, type Service } from "@/data/services";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
 type Params = { slug: Service["slug"] };
 
@@ -23,10 +24,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = services.find((s) => s.slug === slug);
   if (!service) return { title: "서비스" };
-  return {
+  return createPageMetadata({
     title: service.title,
     description: service.tagline,
-  };
+    path: `/services/${service.slug}`,
+  });
 }
 
 export default async function ServiceDetailPage({

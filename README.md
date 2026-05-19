@@ -8,10 +8,12 @@
 
 - [PLAN.md](PLAN.md) — 사이트맵, 페이지별 섹션 정의, 단계별 로드맵, 확정 결정
 - [STYLE_GUIDE.md](STYLE_GUIDE.md) — 컬러·타이포·컴포넌트 토큰, 톤앤매너, 접근성 기준
+- [docs/contact-routing.md](docs/contact-routing.md) — 문의 폼의 Google Sheets 기록과 이메일 전송 설정
+- [docs/search-engine-registration.md](docs/search-engine-registration.md) — Google, Bing, Naver, Daum 검색 등록 상태와 검증 절차
 
 ## 상태
 
-Phase 0 의사결정 완료, Phase 1 스캐폴드 진입 전. 코드 없음.
+회사 홈페이지 운영 배포 중. `/portfolio`, `/robots.txt`, `/sitemap.xml`, `/llms.txt` 검색 노출 표면을 포함합니다.
 
 ## 기술 스택 (예정)
 

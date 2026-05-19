@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { insights, type InsightSection } from "@/data/insights";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
 type Params = { slug: string };
 
@@ -22,7 +23,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const insight = insights.find((i) => i.slug === slug);
   if (!insight) return { title: "인사이트" };
-  return { title: insight.title, description: insight.summary };
+  return createPageMetadata({
+    title: insight.title,
+    description: insight.summary,
+    path: insight.href,
+    type: "article",
+    publishedTime: insight.publishedAt,
+    modifiedTime: insight.reviewedAt ?? insight.publishedAt,
+  });
 }
 
 function renderSection(section: InsightSection, index: number) {

@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { DemoLanding } from "@/components/marketing/DemoLanding";
 import { CommerceMvpDemo } from "@/components/marketing/CommerceMvpDemo";
 import { getDemo } from "@/data/demos";
+import { createPageMetadata } from "@/lib/metadata";
 
 const demo = getDemo("commerce-admin")!;
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: demo.title,
   description: demo.description,
-  robots: { index: false, follow: false },
-};
+  path: "/demos/commerce-admin",
+  noIndex: true,
+});
 
 export default function CommerceAdminDemoPage() {
   return (

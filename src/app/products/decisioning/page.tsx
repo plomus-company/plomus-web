@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/marketing/ProductDetail";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 import { products } from "@/data/products";
 
 const product = products.find((p) => p.slug === "decisioning");
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: product?.name ?? "AI 발주·제안 자동화",
-  description: product?.description,
-};
+  description: product?.description ?? "AI 발주·제안 자동화 베타 안내.",
+  path: "/products/decisioning",
+});
 
 const breadcrumbs = breadcrumbJsonLd([
   { name: "홈", href: "/" },

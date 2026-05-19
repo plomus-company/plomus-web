@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { DemoLanding } from "@/components/marketing/DemoLanding";
 import { AiMvpDemo } from "@/components/marketing/AiMvpDemo";
 import { getDemo } from "@/data/demos";
+import { createPageMetadata } from "@/lib/metadata";
 
 const demo = getDemo("ai-mvp")!;
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: demo.title,
   description: demo.description,
-  robots: { index: false, follow: false },
-};
+  path: "/demos/ai-mvp",
+  noIndex: true,
+});
 
 export default function AiMvpDemoPage() {
   return (

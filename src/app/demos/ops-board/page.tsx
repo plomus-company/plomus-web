@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { DemoLanding } from "@/components/marketing/DemoLanding";
 import { ModooMvpDemo } from "@/components/marketing/ModooMvpDemo";
 import { getDemo } from "@/data/demos";
+import { createPageMetadata } from "@/lib/metadata";
 
 const demo = getDemo("ops-board")!;
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: demo.title,
   description: demo.description,
-  robots: { index: false, follow: false },
-};
+  path: "/demos/ops-board",
+  noIndex: true,
+});
 
 export default function OpsBoardDemoPage() {
   return (

@@ -5,6 +5,7 @@ const htmlRoutes = [
   { path: "/services", heading: "두 축의 서비스" },
   { path: "/services/decisioning", heading: "AI 발주·제안 자동화" },
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
+  { path: "/portfolio", heading: "외부 배포 포트폴리오" },
   { path: "/products", heading: "운영 중 · 베타 · Labs" },
   { path: "/about", heading: "회사 소개" },
   { path: "/contact", heading: "문의하기" },
@@ -40,12 +41,46 @@ test.describe("public pages", () => {
     await expect(page).toHaveURL(/\/services$/);
     await expect(page.getByRole("heading", { name: "두 축의 서비스" })).toBeVisible();
 
-    await primaryNav.getByRole("link", { name: "라인업" }).click();
-    await expect(page).toHaveURL(/\/products$/);
-    await expect(page.getByRole("heading", { name: "운영 중 · 베타 · Labs" })).toBeVisible();
+    await primaryNav.getByRole("link", { name: "포트폴리오" }).click();
+    await expect(page).toHaveURL(/\/portfolio$/);
+    await expect(page.getByRole("heading", { name: "외부 배포 포트폴리오" })).toBeVisible();
 
     await page.getByLabel("플로머스 홈").click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("portfolio exposes verified external service links", async ({ page }) => {
+    await page.goto("/portfolio");
+
+    await expect(
+      page.getByText("대표 도메인으로 바로 열리는 운영 포트폴리오"),
+    ).toBeVisible();
+    await expect(page.getByText("확인 결과").first()).toBeVisible();
+    await expect(page.getByText("작업 폴더").first()).toBeVisible();
+    await expect(page.getByText("Repository")).toHaveCount(0);
+    await expect(page.getByText("URL Check")).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.plomus.com/portfolio",
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      "https://www.plomus.com/portfolio",
+    );
+
+    const links = [
+      ["등기견적 플랫폼 열기", "https://legal-quote.plomus.com"],
+      ["Plomus MVP Starter 열기", "https://mvp.plomus.com"],
+      ["MarketTwin Korea 열기", "https://markettwin-korea.plomus.com"],
+      ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
+    ] as const;
+
+    for (const [name, href] of links) {
+      await expect(page.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
   });
 
   test("mobile menu moves to contact", async ({ page, isMobile }) => {
@@ -228,8 +263,15 @@ test.describe("public pages", () => {
     expect(robots.ok()).toBeTruthy();
     const robotsText = await robots.text();
     expect(robotsText).toContain("Disallow: /api/");
-    expect(robotsText).toContain("Disallow: /demos/");
+    expect(robotsText).not.toContain("Disallow: /demos/");
     expect(robotsText).toContain("Sitemap: https://www.plomus.com/sitemap.xml");
+    expect(robotsText).toContain("# LLMs: https://www.plomus.com/llms.txt");
+
+    const llms = await request.get("/llms.txt");
+    expect(llms.ok()).toBeTruthy();
+    const llmsText = await llms.text();
+    expect(llmsText).toContain("Official site: https://www.plomus.com");
+    expect(llmsText).toContain("## Verified External Portfolio");
 
     const manifest = await request.get("/manifest.webmanifest");
     expect(manifest.ok()).toBeTruthy();
@@ -244,6 +286,9 @@ test.describe("public pages", () => {
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.ok()).toBeTruthy();
     const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain(
+      "<loc>https://www.plomus.com/portfolio</loc>",
+    );
     expect(sitemapText).toContain(
       "<loc>https://www.plomus.com/services/decisioning</loc>",
     );
@@ -271,6 +316,12 @@ test.describe("public pages", () => {
     const website = parsed.find((entry) => entry["@type"] === "WebSite");
     expect(website).toBeDefined();
     expect(website.inLanguage).toBe("ko-KR");
+
+    const localBusiness = parsed.find(
+      (entry) => entry["@type"] === "ProfessionalService",
+    );
+    expect(localBusiness).toBeDefined();
+    expect(localBusiness.address?.addressLocality).toBe("서초구");
   });
 
   test("/products exposes ItemList + Breadcrumb JSON-LD", async ({ page }) => {

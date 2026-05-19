@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { siteConfig } from "@/data/site";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "회사 소개",
   description:
     "플로머스의 미션·대표 소개·사업 영역·운영 원칙과 공공 부문 경험 요약입니다.",
-};
+  path: "/about",
+});
 
 const aboutBreadcrumbs = breadcrumbJsonLd([
   { name: "홈", href: "/" },

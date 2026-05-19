@@ -6,7 +6,7 @@ export type NavItem = {
 
 export const primaryNav: NavItem[] = [
   { label: "서비스", href: "/services" },
-  { label: "라인업", href: "/products" },
+  { label: "포트폴리오", href: "/portfolio" },
   { label: "회사 소개", href: "/about" },
   { label: "문의", href: "/contact" },
 ];
@@ -17,6 +17,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "AI 발주·제안 자동화", href: "/services/decisioning" },
       { label: "모바일 커머스 운영", href: "/services/commerce" },
+      { label: "외부 배포 포트폴리오", href: "/portfolio" },
       { label: "전체 라인업", href: "/products" },
     ],
   },

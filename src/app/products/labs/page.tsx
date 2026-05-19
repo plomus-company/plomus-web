@@ -1,19 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FlaskConical } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { JsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 import { products } from "@/data/products";
 
 const labsItems = products.filter((p) => p.category === "Labs / Concept");
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Labs / Concept",
   description:
     "워크스페이스에서 자체 검증 중인 사이드 라인 — GG Copilot, MarketTwin Korea, Modelium Smartstore.",
-};
+  path: "/products/labs",
+});
 
 const breadcrumbs = breadcrumbJsonLd([
   { name: "홈", href: "/" },

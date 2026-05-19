@@ -6,6 +6,7 @@ export type ContactInput = {
   company?: string;
   topic: string;
   message: string;
+  ref?: string;
 };
 
 export type RenderedEmail = {
@@ -68,6 +69,7 @@ export function buildAdminEmail(
   receivedAt: Date,
 ): RenderedEmail {
   const company = payload.company?.trim() || "-";
+  const ref = payload.ref?.trim() || "-";
   const received = formatReceivedAt(receivedAt);
   const subject = `[플로머스 문의 · ${topicLabel}] ${payload.name}`;
   const bodyHtml = [
@@ -81,6 +83,7 @@ export function buildAdminEmail(
     field("회사·소속", company),
     field("이메일", payload.email),
     field("문의 유형", topicLabel),
+    field("유입 경로", ref),
     field("수신 시각", received),
     "</table>",
     "</div>",
@@ -94,6 +97,7 @@ export function buildAdminEmail(
     `이름: ${payload.name}`,
     `회사·소속: ${company}`,
     `이메일: ${payload.email}`,
+    `유입 경로: ${ref}`,
     "",
     "메시지:",
     payload.message,

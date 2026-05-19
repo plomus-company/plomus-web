@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -11,6 +10,7 @@ import {
   breadcrumbJsonLd,
   itemListJsonLd,
 } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
 const detailHrefBySlug: Record<string, string> = {
   "legal-quote": "/products/legal-quote",
@@ -18,11 +18,12 @@ const detailHrefBySlug: Record<string, string> = {
   commerce: "/products/commerce",
 };
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "라인업",
   description:
     "운영 중·베타·실험실 라인업을 한눈에 확인할 수 있는 플로머스 제품 허브입니다.",
-};
+  path: "/products",
+});
 
 const toneByStatus = {
   live: "success",

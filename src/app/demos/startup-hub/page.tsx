@@ -1,18 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { demos, getDemo } from "@/data/demos";
+import { createPageMetadata } from "@/lib/metadata";
 
 const hub = getDemo("startup-hub")!;
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: hub.title,
   description: hub.description,
-  robots: { index: false, follow: false },
-};
+  path: "/demos/startup-hub",
+  noIndex: true,
+});
 
 const linked = ["ai-mvp", "commerce-admin", "ops-board"] as const;
 

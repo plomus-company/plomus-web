@@ -20,6 +20,14 @@ function getContactEmail() {
   return candidate || "admin.plomus@gmail.com";
 }
 
+function getFirstEnv(...keys: string[]) {
+  for (const key of keys) {
+    const value = process.env[key]?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
 export const siteConfig = {
   name: "플로머스",
   englishName: "Plomus",
@@ -36,12 +44,24 @@ export const siteConfig = {
     "개발팀이 없어도 자기 디지털 채널을 가질 수 있게.",
   description:
     "플로머스는 등기견적 비교 베타와 두 축의 디지털 채널 서비스(AI 발주·제안 자동화, 모바일 커머스 운영 플랫폼)를 통해 소상공인과 중소사업자의 디지털 자립을 지원합니다.",
+  keywords: [
+    "플로머스",
+    "Plomus",
+    "등기견적",
+    "AI 발주 자동화",
+    "제안 자동화",
+    "모바일 커머스",
+    "소상공인 디지털 채널",
+    "웹서비스 MVP",
+  ],
   email: getContactEmail(),
   phone: "010-2168-4565",
   address: "서울특별시 서초구 동광로11길 40, B02호(방배동)",
+  region: "KR-11",
+  locality: "서울특별시 서초구 방배동",
   responseWindow: "영업일 기준 24시간 이내 1차 회신",
   serviceAreas: ["대한민국"],
-  updatedAt: "2026-05-17",
+  updatedAt: "2026-05-19",
   businessCategories: [
     {
       type: "도매 및 소매업",
@@ -69,6 +89,24 @@ export const siteConfig = {
       code: "",
     },
   ],
+  searchVerification: {
+    google: getFirstEnv(
+      "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
+      "GOOGLE_SITE_VERIFICATION",
+    ),
+    bing: getFirstEnv(
+      "NEXT_PUBLIC_BING_SITE_VERIFICATION",
+      "BING_SITE_VERIFICATION",
+    ),
+    naver: getFirstEnv(
+      "NEXT_PUBLIC_NAVER_SITE_VERIFICATION",
+      "NAVER_SITE_VERIFICATION",
+    ),
+    daumWebmasterTool: getFirstEnv(
+      "DAUM_WEBMASTER_TOOL_TOKEN",
+      "NEXT_PUBLIC_DAUM_WEBMASTER_TOOL_TOKEN",
+    ),
+  },
   social: {} as Record<string, string>,
 } as const;
 

@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { siteConfig } from "@/data/site";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "이용약관",
   description: "플로머스 회사 사이트 이용약관 (임시 초안).",
-};
+  path: "/terms",
+});
 
 const sections = [
   {

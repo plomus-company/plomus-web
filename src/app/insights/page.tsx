@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -6,11 +5,13 @@ import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { insights } from "@/data/insights";
 import { JsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonLd";
+import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "인사이트",
   description: "플로머스가 현장 운영에서 정리한 플레이북·실험 노트 모음.",
-};
+  path: "/insights",
+});
 
 const insightsBreadcrumbs = breadcrumbJsonLd([
   { name: "홈", href: "/" },
