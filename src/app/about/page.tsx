@@ -21,7 +21,7 @@ const principles = [
   {
     title: "1인 운영, 분명한 책임 경계",
     detail:
-      "현재 단계에서는 대표가 직접 기획·개발·운영을 수행합니다. 외주·협력사가 필요한 영역은 계약 단위로 명확히 분리합니다.",
+      "상담, 범위 정의, 구현, 운영 확인을 대표가 직접 이어받습니다. 외주·협력사가 필요한 영역은 계약 단위로 분리해 책임 경계를 남깁니다.",
   },
   {
     title: "공공과 민간을 같은 운영 원칙으로",
@@ -63,11 +63,11 @@ export default function AboutPage() {
 
       <Section>
         <Container>
-          <SectionHeader
-            eyebrow="대표"
-            title="윤승범, 대표 / 사업·운영 총괄"
-            description="앱유통·통신판매·업체주선·상품판매·SI 관련 업무를 검토·수행하며 운영 병목과 구축 요구를 정리한 경험을 바탕으로 플로머스를 운영합니다."
-          />
+            <SectionHeader
+              eyebrow="대표"
+              title="윤승범, 대표 / 사업·운영 총괄"
+              description="디지털 채널을 만들 때 반복되는 견적·제안·운영 병목을 작게 쪼개고, 실제 배포 URL과 운영 원장으로 검증 가능한 형태까지 직접 정리합니다."
+            />
         </Container>
       </Section>
 

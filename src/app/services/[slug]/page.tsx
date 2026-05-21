@@ -7,7 +7,7 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { services, type Service } from "@/data/services";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
+import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonLd";
 import { createPageMetadata } from "@/lib/metadata";
 
 type Params = { slug: Service["slug"] };
@@ -45,10 +45,22 @@ export default async function ServiceDetailPage({
     { name: "서비스", href: "/services" },
     { name: service.title, href: `/services/${service.slug}` },
   ]);
+  const serviceSchema = serviceJsonLd({
+    name: service.title,
+    description: `${service.tagline} ${service.oneLiner}`,
+    url: `/services/${service.slug}`,
+    audience: service.audience,
+    serviceType: service.title,
+  });
+  const contactHref =
+    service.slug === "decisioning"
+      ? "/contact?topic=decisioning-beta"
+      : "/contact?topic=commerce-beta";
 
   return (
     <>
       <JsonLd data={breadcrumbs} id={`service-${service.slug}-breadcrumbs`} />
+      <JsonLd data={serviceSchema} id={`service-${service.slug}-schema`} />
       <Section className="pt-20 pb-12 lg:pt-28">
         <Container>
           <div className="max-w-3xl">
@@ -68,7 +80,7 @@ export default async function ServiceDetailPage({
               {service.oneLiner}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" href="/contact">
+              <Button size="lg" href={contactHref}>
                 베타 신청하기
                 <ArrowRight size={18} strokeWidth={1.5} />
               </Button>
@@ -142,7 +154,7 @@ export default async function ServiceDetailPage({
                 문의 유형에서 해당 베타를 선택하면 영업일 24시간 이내 1차 회신을 드립니다.
               </p>
             </div>
-            <Button size="lg" href="/contact">
+            <Button size="lg" href={contactHref}>
               베타 신청하기
               <ArrowRight size={18} strokeWidth={1.5} />
             </Button>

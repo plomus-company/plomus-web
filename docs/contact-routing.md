@@ -1,6 +1,6 @@
 # Contact Routing
 
-Last updated: 2026-05-19
+Last updated: 2026-05-20
 
 `/contact` submissions are handled by `POST /api/contact`.
 
@@ -28,13 +28,19 @@ CONTACT_RESEND_REQUIRED=true
 
 Create a Google Cloud service account, enable Google Sheets API, and share the target spreadsheet with the service account email as an editor.
 
-Recommended service account:
+Current production sheet:
 
 ```text
-plomus-web-contact-sheets@plomus-web-prod.iam.gserviceaccount.com
+https://docs.google.com/spreadsheets/d/1DMoh636y61XoM-GkXAVynQp108gaxOIvSFuF83r2zzI/edit
 ```
 
-The email above is valid after creating service account ID `plomus-web-contact-sheets` in Google Cloud project `plomus-web-prod`.
+Current service account:
+
+```text
+firebase-adminsdk-fbsvc@plomus-web-prod.iam.gserviceaccount.com
+```
+
+Do not document or commit the private key. Keep it only in local ignored env files and Vercel environment variables.
 
 B mode is the primary configuration for this project, matching `plomus-mvp-starter`.
 
@@ -84,6 +90,19 @@ npm run sheets:contact:migrate
 
 `sheets:contact:migrate` writes row 1 only. It does not create the spreadsheet or share access.
 
+Current row 1 has been created with the headers above.
+
+## Contact Topic Prefill
+
+Service pages link to `/contact` with a `topic` query parameter so the inquiry type is selected before the user types:
+
+| Source | URL | Selected topic |
+| --- | --- | --- |
+| AI 발주·제안 자동화 | `/contact?topic=decisioning-beta` | AI 발주·제안 베타 |
+| 모바일 커머스 운영 플랫폼 | `/contact?topic=commerce-beta` | 커머스 베타 |
+
+The form also asks for current situation, desired schedule, reference URL, and budget range in the message placeholder. This improves first-response quality without adding more required fields.
+
 ## Firebase CLI Notes
 
 This repository is linked locally to Firebase project `plomus-web-prod` for Firebase CLI operations. Firebase CLI can select the project and manage Firebase Hosting/App Hosting resources, but it does not create Google Cloud IAM service accounts. Service account creation and JSON key download must be done in Google Cloud IAM or with `gcloud`.
@@ -106,6 +125,12 @@ npm run typecheck
 npx playwright test e2e/contact.spec.ts --project=chromium
 ```
 
+Environment validation:
+
+```bash
+npm run sheets:contact:check
+```
+
 Production validation after Google Sheets env is configured:
 
 ```bash
@@ -117,3 +142,5 @@ Then submit a controlled test inquiry from the live form and confirm:
 - A new row appears in the Google Sheet.
 - `admin.plomus@gmail.com` receives the admin notification email.
 - The submitter receives the autoreply unless `CONTACT_RESEND_AUTOREPLY_DISABLED=true`.
+
+Latest production evidence: a controlled live inquiry returned `200 {"ok":true}` and the Google Sheet row count increased on 2026-05-20.

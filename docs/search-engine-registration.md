@@ -1,6 +1,6 @@
 # Search Engine Registration
 
-Last verified: 2026-05-19
+Last verified: 2026-05-20
 
 ## Live URLs
 
@@ -14,10 +14,22 @@ Last verified: 2026-05-19
 
 | Engine | Ownership signal | Production status | Next action |
 | --- | --- | --- | --- |
-| Google | `google-site-verification` meta | Present | Add `https://www.plomus.com` in Search Console and submit `/sitemap.xml`. |
+| Google | `google-site-verification` meta | Present | Add or confirm `https://www.plomus.com` in Search Console and submit `/sitemap.xml`. |
 | Bing | `msvalidate.01` meta | Present | Add/import site in Bing Webmaster Tools and submit `/sitemap.xml`. |
 | Naver | `naver-site-verification` meta | Present; ownership confirmed by operator | Submit `/sitemap.xml` in Search Advisor and monitor collection status. |
 | Daum | Search Registration | Registered by operator | Monitor Daum search exposure. `DAUM_WEBMASTER_TOOL_TOKEN` is optional only if using Daum Webmaster Tool PIN verification. |
+
+## Implemented Search Surfaces
+
+- Canonical URLs are generated from `NEXT_PUBLIC_SITE_URL`, with production expected to be `https://www.plomus.com`.
+- Root metadata includes Google/Bing/Naver ownership verification meta tags when env values are set.
+- Public pages use `index, follow`; noindex pages keep crawler access so robots meta can be discovered.
+- Googlebot serving directives are emitted through metadata: `max-snippet:-1`, `max-image-preview:large`, `max-video-preview:-1`.
+- `/portfolio` exposes verified external portfolio links, OG metadata, geo meta, and a persuasive H1 used by `seo:check`.
+- `/services/decisioning` and `/services/commerce` include `Service` JSON-LD and prefilled contact CTA links.
+- `/robots.txt` references `/sitemap.xml` and `/llms.txt`.
+- `/sitemap.xml` includes public conversion/search pages and excludes `/demos/*`.
+- `/llms.txt` summarizes the company, verified external portfolio, and response target for AI retrieval surfaces.
 
 ## Vercel Environment Variables
 
@@ -82,3 +94,19 @@ Expected results:
 - `/demos/` does not appear in the sitemap.
 - `robots.txt` references `https://www.plomus.com/sitemap.xml`.
 - `llms.txt` lists the verified external portfolio URLs.
+
+Run the full smoke check against production:
+
+```bash
+SEO_CHECK_BASE_URL=https://www.plomus.com npm run seo:check
+```
+
+Run the full smoke check against a local production build while keeping production canonical expectations:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://www.plomus.com npm run build
+npm run start -- -H 127.0.0.1 -p 3111
+SEO_CHECK_FETCH_BASE_URL=http://127.0.0.1:3111 SEO_CHECK_BASE_URL=https://www.plomus.com npm run seo:check
+```
+
+Latest local evidence: 48 SEO smoke checks passed on 2026-05-20.

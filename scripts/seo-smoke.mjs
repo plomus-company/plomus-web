@@ -1,10 +1,15 @@
 const baseUrl = (process.env.SEO_CHECK_BASE_URL ?? "https://www.plomus.com").replace(/\/$/, "");
+const fetchBaseUrl = (process.env.SEO_CHECK_FETCH_BASE_URL ?? baseUrl).replace(/\/$/, "");
 
 const requiredPortfolioUrls = [
   "https://legal-quote.plomus.com",
+  "https://linkstand.plomus.com",
+  "https://matching.plomus.com",
   "https://mvp.plomus.com",
   "https://markettwin-korea.plomus.com",
+  "https://gg-copilot.plomus.com",
   "https://hira-data-hub.plomus.com",
+  "https://realtime.plomus.com",
 ];
 
 const requiredSitemapPaths = [
@@ -36,7 +41,7 @@ function requireIncludes(source, value, label) {
 }
 
 async function getText(path, init) {
-  const url = path.startsWith("http") ? path : `${baseUrl}${path}`;
+  const url = path.startsWith("http") ? path : `${fetchBaseUrl}${path}`;
   const response = await fetch(url, init);
   if (!response.ok) {
     throw new Error(`${url} returned ${response.status}`);
@@ -52,6 +57,8 @@ async function checkHead() {
   requireIncludes(html, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"', "Organization JSON-LD");
   requireIncludes(html, '"@type":"WebSite"', "WebSite JSON-LD");
   requireIncludes(html, '"@type":"ProfessionalService"', "ProfessionalService JSON-LD");
+  requireIncludes(html, "max-image-preview:large", "Googlebot large image preview");
+  requireIncludes(html, "max-snippet:-1", "Googlebot unlimited snippet");
 }
 
 async function checkPortfolio() {
@@ -60,9 +67,19 @@ async function checkPortfolio() {
   requireIncludes(html, `<meta property="og:url" content="${baseUrl}/portfolio"`, "Portfolio og:url");
   requireIncludes(html, '<meta property="og:image"', "Portfolio og:image");
   requireIncludes(html, '<meta name="geo.region" content="KR-11"', "GEO region meta");
+  requireIncludes(html, "실제 운영 URL로 확인하는 포트폴리오", "Portfolio persuasive H1");
 
   for (const url of requiredPortfolioUrls) {
     requireIncludes(html, url, `Portfolio link ${url}`);
+  }
+}
+
+async function checkServices() {
+  for (const path of ["/services/decisioning", "/services/commerce"]) {
+    const html = await getText(path);
+    requireIncludes(html, '"@type":"Service"', `Service JSON-LD ${path}`);
+    requireIncludes(html, "베타 신청하기", `Service CTA ${path}`);
+    requireIncludes(html, "/contact?topic=", `Service prefilled contact ${path}`);
   }
 }
 
@@ -95,6 +112,7 @@ async function checkLlms() {
   const llms = await getText("/llms.txt");
   requireIncludes(llms, `Official site: ${baseUrl}`, "llms.txt official site");
   requireIncludes(llms, "## Verified External Portfolio", "llms.txt portfolio section");
+  requireIncludes(llms, "Response target:", "llms.txt response target");
   for (const url of requiredPortfolioUrls) {
     requireIncludes(llms, url, `llms.txt link ${url}`);
   }
@@ -102,7 +120,7 @@ async function checkLlms() {
 
 async function checkCrawlerAccess() {
   for (const userAgent of crawlerUserAgents) {
-    const response = await fetch(`${baseUrl}/portfolio`, {
+    const response = await fetch(`${fetchBaseUrl}/portfolio`, {
       headers: { "user-agent": userAgent },
     });
 
@@ -129,6 +147,7 @@ async function checkExternalPortfolio() {
 async function main() {
   await checkHead();
   await checkPortfolio();
+  await checkServices();
   await checkRobots();
   await checkSitemap();
   await checkLlms();
@@ -145,7 +164,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\n${checks.length} SEO smoke checks passed for ${baseUrl}.`);
+  console.log(`\n${checks.length} SEO smoke checks passed for ${fetchBaseUrl} against ${baseUrl}.`);
 }
 
 main().catch((error) => {

@@ -1,7 +1,6 @@
 import {
   ArrowUpRight,
   CheckCircle2,
-  FolderGit2,
   Globe2,
   ListChecks,
   Server,
@@ -27,7 +26,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "형제 프로젝트 중 외부 배포 URL이 확인된 플로머스 운영 서비스 포트폴리오입니다.",
+    "등기견적, QR 문의 접점, 고객·파트너 매칭, MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스 8선.",
   path: "/portfolio",
 });
 
@@ -55,16 +54,25 @@ export default function PortfolioPage() {
           <div className="max-w-3xl">
             <Badge tone="accent">배포 포트폴리오</Badge>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              외부 배포 포트폴리오
+              실제 운영 URL로 확인하는 포트폴리오
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              작업공간의 형제 프로젝트 중 실제 공개 URL이 살아 있고 운영 문서나 배포 설정으로 대표 도메인을 확인할 수 있는 서비스만 정리했습니다.
+              법률 견적, MVP 운영 템플릿, 시장조사 파일럿, 공공데이터 데모까지
+              외부 사용자가 직접 열어볼 수 있는 서비스만 모았습니다.
             </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button href="/contact" size="lg">
+                비슷한 MVP 문의하기
+              </Button>
+              <Button href="/services" variant="outline" size="lg">
+                서비스 방향 보기
+              </Button>
+            </div>
           </div>
           <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="border-l border-border pl-4">
               <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                서비스 수
+                운영 서비스
               </dt>
               <dd className="mt-2 text-2xl font-semibold text-foreground">
                 {portfolioServices.length}
@@ -72,7 +80,7 @@ export default function PortfolioPage() {
             </div>
             <div className="border-l border-border pl-4">
               <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                URL 확인
+                검증 기준
               </dt>
               <dd className="mt-2 text-2xl font-semibold text-foreground">
                 HTTP 200
@@ -88,10 +96,10 @@ export default function PortfolioPage() {
             </div>
             <div className="border-l border-border pl-4">
               <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                대상
+                분류 기준
               </dt>
               <dd className="mt-2 text-2xl font-semibold text-foreground">
-                형제 프로젝트
+                외부 공개 URL
               </dd>
             </div>
           </dl>
@@ -109,7 +117,8 @@ export default function PortfolioPage() {
                 포트폴리오 포함 기준
               </h2>
               <p className="mt-4 text-base leading-7 text-muted-foreground">
-                회사 홈페이지 자체나 문서 보관소는 제외하고, 외부 사용자가 대표 URL로 직접 열 수 있는 운영·공개 서비스만 남겼습니다.
+                고객이 확인할 수 없는 내부 실험은 제외하고, 대표 URL·운영 범위·확인
+                근거가 남아 있는 서비스만 포트폴리오에 포함했습니다.
               </p>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
@@ -136,8 +145,8 @@ export default function PortfolioPage() {
         <Container>
           <SectionHeader
             eyebrow="운영 서비스"
-            title="대표 도메인으로 바로 열리는 운영 포트폴리오"
-            description="서비스별 중복 배포 주소는 제외하고, 커스텀 도메인이 확인된 경우 커스텀 도메인을 우선 노출합니다."
+            title="무엇을 만들고 운영했는지 먼저 보여드립니다"
+            description="각 카드에는 해결 대상, 운영 범위, 확인 가능한 대표 URL, 검증 근거를 함께 둡니다."
           />
           <ul className="mt-10 grid gap-6 lg:grid-cols-2">
             {portfolioServices.map((service) => (
@@ -147,10 +156,6 @@ export default function PortfolioPage() {
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge tone={service.tone}>{service.status}</Badge>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <FolderGit2 size={13} strokeWidth={1.5} aria-hidden />
-                    ../{service.sourceProject}
-                  </span>
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <Server size={13} strokeWidth={1.5} aria-hidden />
                     {service.domainKind}

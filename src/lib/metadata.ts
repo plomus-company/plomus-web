@@ -56,6 +56,22 @@ export function createPageMetadata({
       description,
       images: [image],
     },
+    robots: noIndex
+      ? {
+          index: false,
+          follow: false,
+        }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
+          },
+        },
   };
 
   if (type === "article") {
@@ -64,13 +80,6 @@ export function createPageMetadata({
       type: "article",
       publishedTime,
       modifiedTime,
-    };
-  }
-
-  if (noIndex) {
-    base.robots = {
-      index: false,
-      follow: false,
     };
   }
 

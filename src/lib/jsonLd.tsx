@@ -72,3 +72,27 @@ export function itemListJsonLd(input: {
     })),
   };
 }
+
+export function serviceJsonLd(input: {
+  name: string;
+  description: string;
+  url: string;
+  audience: string;
+  serviceType: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: input.name,
+    description: input.description,
+    url: absoluteUrl(input.url),
+    serviceType: input.serviceType,
+    areaServed: siteConfig.serviceAreas,
+    audience: {
+      "@type": "Audience",
+      audienceType: input.audience,
+    },
+    provider: { "@id": `${siteConfig.url}/#organization` },
+    inLanguage: "ko-KR",
+  };
+}

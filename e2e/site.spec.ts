@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 
 const htmlRoutes = [
   { path: "/", heading: /개발팀이 없어도/ },
-  { path: "/services", heading: "두 축의 서비스" },
+  { path: "/services", heading: "지금 막힌 지점에 맞춰 선택하는 두 서비스" },
   { path: "/services/decisioning", heading: "AI 발주·제안 자동화" },
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
-  { path: "/portfolio", heading: "외부 배포 포트폴리오" },
-  { path: "/products", heading: "운영 중 · 베타 · Labs" },
+  { path: "/portfolio", heading: "실제 운영 URL로 확인하는 포트폴리오" },
+  { path: "/products", heading: "운영 중인 서비스와 베타 라인업" },
   { path: "/about", heading: "회사 소개" },
-  { path: "/contact", heading: "문의하기" },
+  { path: "/contact", heading: "지금 필요한 디지털 채널을 알려주세요" },
   { path: "/insights", heading: "현장 운영 플레이북" },
   {
     path: "/insights/digital-content",
@@ -39,11 +39,15 @@ test.describe("public pages", () => {
     const primaryNav = page.getByRole("navigation", { name: "주 메뉴" });
     await primaryNav.getByRole("link", { name: "서비스" }).click();
     await expect(page).toHaveURL(/\/services$/);
-    await expect(page.getByRole("heading", { name: "두 축의 서비스" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "지금 막힌 지점에 맞춰 선택하는 두 서비스" }),
+    ).toBeVisible();
 
     await primaryNav.getByRole("link", { name: "포트폴리오" }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
-    await expect(page.getByRole("heading", { name: "외부 배포 포트폴리오" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "실제 운영 URL로 확인하는 포트폴리오" }),
+    ).toBeVisible();
 
     await page.getByLabel("플로머스 홈").click();
     await expect(page).toHaveURL(/\/$/);
@@ -53,7 +57,7 @@ test.describe("public pages", () => {
     await page.goto("/portfolio");
 
     await expect(
-      page.getByText("대표 도메인으로 바로 열리는 운영 포트폴리오"),
+      page.getByText("무엇을 만들고 운영했는지 먼저 보여드립니다"),
     ).toBeVisible();
     await expect(page.getByText("확인 결과").first()).toBeVisible();
     await expect(page.getByText("작업 폴더").first()).toBeVisible();
@@ -70,9 +74,13 @@ test.describe("public pages", () => {
 
     const links = [
       ["등기견적 플랫폼 열기", "https://legal-quote.plomus.com"],
+      ["플로머스 링크스탠드 열기", "https://linkstand.plomus.com"],
+      ["Plomus Matching 열기", "https://matching.plomus.com"],
       ["Plomus MVP Starter 열기", "https://mvp.plomus.com"],
       ["MarketTwin Korea 열기", "https://markettwin-korea.plomus.com"],
+      ["GG Copilot 열기", "https://gg-copilot.plomus.com"],
       ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
+      ["Plomus Realtime 열기", "https://realtime.plomus.com"],
     ] as const;
 
     for (const [name, href] of links) {
@@ -94,15 +102,19 @@ test.describe("public pages", () => {
       .click();
 
     await expect(page).toHaveURL(/\/contact$/);
-    await expect(page.getByRole("heading", { name: "문의하기" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "지금 필요한 디지털 채널을 알려주세요" }),
+    ).toBeVisible();
   });
 
   test("service detail pages link to the contact flow", async ({ page }) => {
     await page.goto("/services/decisioning");
     await page.getByRole("link", { name: /베타 신청하기/ }).first().click();
 
-    await expect(page).toHaveURL(/\/contact$/);
-    await expect(page.getByRole("heading", { name: "문의하기" })).toBeVisible();
+    await expect(page).toHaveURL(/\/contact(\?|$)/);
+    await expect(
+      page.getByRole("heading", { name: "지금 필요한 디지털 채널을 알려주세요" }),
+    ).toBeVisible();
     await expect(page.getByLabel(/문의 유형/)).toBeVisible();
   });
 

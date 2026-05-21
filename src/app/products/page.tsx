@@ -21,7 +21,7 @@ const detailHrefBySlug: Record<string, string> = {
 export const metadata = createPageMetadata({
   title: "라인업",
   description:
-    "운영 중·베타·실험실 라인업을 한눈에 확인할 수 있는 플로머스 제품 허브입니다.",
+    "운영 중인 등기견적 서비스와 베타 단계의 AI 발주·제안 자동화, 모바일 커머스 운영 라인업을 확인하세요.",
   path: "/products",
 });
 
@@ -57,10 +57,11 @@ export default function ProductsPage() {
           <div className="max-w-3xl">
             <Badge tone="accent">Lineup</Badge>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              운영 중 · 베타 · Labs
+              운영 중인 서비스와 베타 라인업
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              플로머스가 책임지는 라인업을 3단계로 분류합니다. 게이트를 통과한 라인만 본 라인업으로 승격합니다.
+              지금 바로 열 수 있는 서비스, 도입 상담이 가능한 베타, 내부 검증 중인
+              Labs를 분리해 현재 활용 가능한 선택지를 먼저 보여드립니다.
             </p>
           </div>
         </Container>

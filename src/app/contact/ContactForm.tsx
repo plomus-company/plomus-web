@@ -12,6 +12,9 @@ const inquiryTypes = [
   { value: "other", label: "기타 문의" },
 ];
 
+const messagePlaceholder =
+  "예) 현재 운영 중인 서비스/매장/상품, 만들고 싶은 화면이나 기능, 원하는 일정, 참고 URL, 예산 범위를 알려주세요.";
+
 const validTopics = new Set(inquiryTypes.map((t) => t.value));
 
 const fieldClass =
@@ -66,7 +69,7 @@ export function ContactForm() {
       aria-describedby="contact-help"
     >
       <p id="contact-help" className="text-xs text-muted-foreground">
-        모든 필드는 응답 SLA 준수에 필요한 최소 정보입니다.
+        상황과 목표가 구체적일수록 첫 회신에서 적용 가능한 경로를 더 좁혀드릴 수 있습니다.
       </p>
       {ref ? <input type="hidden" name="ref" value={ref} /> : null}
       <div className="mt-6 grid gap-5">
@@ -74,13 +77,24 @@ export function ContactForm() {
           <span className="mb-1.5 block text-sm font-medium text-foreground">
             이름 <span aria-hidden className="text-accent">*</span>
           </span>
-          <input required name="name" autoComplete="name" className={fieldClass} />
+          <input
+            required
+            name="name"
+            autoComplete="name"
+            placeholder="성함"
+            className={fieldClass}
+          />
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
             회사·소속 (선택)
           </span>
-          <input name="company" autoComplete="organization" className={fieldClass} />
+          <input
+            name="company"
+            autoComplete="organization"
+            placeholder="회사명 또는 브랜드명"
+            className={fieldClass}
+          />
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -91,6 +105,7 @@ export function ContactForm() {
             type="email"
             name="email"
             autoComplete="email"
+            placeholder="회신받을 이메일"
             className={fieldClass}
           />
         </label>
@@ -122,6 +137,7 @@ export function ContactForm() {
             required
             name="message"
             rows={5}
+            placeholder={messagePlaceholder}
             className={`${fieldClass} resize-y`}
           />
         </label>

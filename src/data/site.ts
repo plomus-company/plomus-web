@@ -43,7 +43,7 @@ export const siteConfig = {
   shortDescription:
     "개발팀이 없어도 자기 디지털 채널을 가질 수 있게.",
   description:
-    "플로머스는 등기견적 비교 베타와 두 축의 디지털 채널 서비스(AI 발주·제안 자동화, 모바일 커머스 운영 플랫폼)를 통해 소상공인과 중소사업자의 디지털 자립을 지원합니다.",
+    "플로머스는 운영 URL로 검증된 MVP와 AI 발주·제안 자동화, 모바일 커머스 운영 플랫폼을 통해 소상공인과 중소사업자가 문의·견적·판매 채널을 직접 구축하고 운영하도록 돕습니다.",
   keywords: [
     "플로머스",
     "Plomus",
@@ -53,6 +53,10 @@ export const siteConfig = {
     "모바일 커머스",
     "소상공인 디지털 채널",
     "웹서비스 MVP",
+    "QR 문의 접점",
+    "고객 파트너 매칭",
+    "공공데이터 AI",
+    "실시간 이벤트 레이어",
   ],
   email: getContactEmail(),
   phone: "010-2168-4565",
@@ -61,7 +65,7 @@ export const siteConfig = {
   locality: "서울특별시 서초구 방배동",
   responseWindow: "영업일 기준 24시간 이내 1차 회신",
   serviceAreas: ["대한민국"],
-  updatedAt: "2026-05-19",
+  updatedAt: "2026-05-22",
   businessCategories: [
     {
       type: "도매 및 소매업",

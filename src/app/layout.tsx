@@ -70,6 +70,10 @@ const localBusinessJsonLd = {
     "AI 발주·제안 자동화",
     "모바일 커머스 운영",
     "등기견적 비교 베타",
+    "QR 문의 접점 운영",
+    "고객·파트너 매칭 운영",
+    "공공데이터 AI 데이터허브",
+    "실시간 이벤트 레이어",
   ],
 };
 
@@ -138,6 +142,13 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
   },
   verification: {
     google: siteConfig.searchVerification.google,

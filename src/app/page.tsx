@@ -54,23 +54,23 @@ export default function Home() {
         />
         <Container>
           <div className="max-w-3xl">
-            <Badge tone="accent">2026 · 베타 운영 중</Badge>
+            <Badge tone="accent">운영 포트폴리오 · 베타 상담</Badge>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               개발팀이 없어도,
               <br />
               자기 디지털 채널을 가질 수 있게.
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              플로머스는 소상공인·중소사업자가 별도 개발조직 없이도 자기
-              디지털 채널을 구축하고 운영할 수 있도록 지원합니다.
+              운영 URL로 검증된 MVP와 자동화 경험을 바탕으로 문의·견적·판매
+              채널을 빠르게 만들고, 실제 운영까지 이어지도록 돕습니다.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" href="https://legal-quote.plomus.com" external>
-                등기견적 의뢰하기
+              <Button size="lg" href="/contact">
+                도입 문의하기
                 <ArrowRight size={18} strokeWidth={1.5} />
               </Button>
-              <Button size="lg" variant="outline" href="/services">
-                서비스 자세히 보기
+              <Button size="lg" variant="outline" href="/portfolio">
+                운영 포트폴리오 보기
               </Button>
             </div>
           </div>
@@ -121,8 +121,8 @@ export default function Home() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeader
               eyebrow="포트폴리오"
-              title="운영 URL이 확인된 형제 프로젝트"
-              description="작업공간의 형제 프로젝트 중 공개 URL이 HTTP 200으로 확인된 서비스만 대표 도메인으로 연결합니다."
+              title="실제로 열리는 서비스로 역량을 증명합니다"
+              description="코드와 운영 문서가 남아 있고 대표 도메인으로 접속 가능한 프로젝트만 모았습니다. 말보다 먼저 확인할 수 있는 증거입니다."
             />
             <Button href="/portfolio" variant="outline">
               전체 포트폴리오
@@ -130,7 +130,7 @@ export default function Home() {
             </Button>
           </div>
           <ul className="mt-10 grid gap-6 lg:grid-cols-4">
-            {portfolioServices.map((service) => (
+            {portfolioServices.slice(0, 4).map((service) => (
               <li
                 key={service.slug}
                 className="flex flex-col rounded-xl border border-border bg-card p-5"
@@ -164,8 +164,8 @@ export default function Home() {
         <Container>
           <SectionHeader
             eyebrow="두 축의 서비스"
-            title="디지털 채널 가치사슬의 두 단계를 함께 다룹니다"
-            description="플로머스는 같은 핵심 고객의 두 단계 — 구축 의사결정과 채널 운영 — 을 한 회사 안에서 책임집니다."
+            title="견적·제안 병목과 자체 채널 운영을 함께 줄입니다"
+            description="도입 전에는 요구와 견적을 구조화하고, 도입 후에는 판매·고객·재구매 운영을 단순하게 만듭니다."
           />
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {services.map((service) => (
@@ -300,10 +300,11 @@ export default function Home() {
           <div className="flex flex-col items-start gap-6 rounded-xl border border-border bg-card p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
             <div className="max-w-xl">
               <h2 className="text-2xl font-bold text-foreground lg:text-3xl">
-                협업·베타·견적 의뢰
+                지금 상황을 알려주면 적용 가능한 경로를 골라드립니다
               </h2>
               <p className="mt-3 text-base leading-7 text-muted-foreground">
-                문의 유형을 선택하면 영업일 24시간 이내 1차 회신을 드립니다.
+                기존 웹서비스 개선, 신규 MVP, 베타 도입, 제휴 제안 중 어디에 가까운지
+                분류해 영업일 24시간 이내 1차 회신을 드립니다.
               </p>
             </div>
             <Button size="lg" href="/contact">

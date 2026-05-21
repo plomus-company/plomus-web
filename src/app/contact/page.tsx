@@ -9,7 +9,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "문의하기",
   description:
-    "등기견적 안내·AI 발주·제안 베타·커머스 베타·협력 제안 등 문의 유형을 선택해 연락 주세요.",
+    "MVP 구축, AI 발주·제안 자동화, 모바일 커머스 운영, 등기견적 안내와 제휴 문의를 접수합니다.",
   path: "/contact",
 });
 
@@ -21,10 +21,11 @@ export default function ContactPage() {
           <div>
             <Badge tone="accent">Contact</Badge>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              문의하기
+              지금 필요한 디지털 채널을 알려주세요
             </h1>
             <p className="mt-6 text-base leading-7 text-muted-foreground">
-              문의 유형을 선택하면 담당 흐름으로 분류합니다. 평일 기준 24시간 이내 1차 회신을 드립니다.
+              현재 상황, 필요한 일정, 참고 URL을 함께 보내주시면 어떤 방식으로
+              작게 시작할 수 있을지 영업일 기준 24시간 이내 1차 회신드립니다.
             </p>
             <dl className="mt-10 space-y-4 text-sm">
               <div>

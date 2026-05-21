@@ -35,6 +35,8 @@ export function GET() {
     "## Summary",
     siteConfig.description,
     "",
+    "Plomus focuses on small, verifiable digital-channel launches: inquiry and quotation intake, AI-assisted proposal workflows, mobile commerce operations, and externally deployed MVP proof points.",
+    "",
     "## Primary Pages",
     `- Home: ${siteConfig.url}`,
     `- Services: ${absoluteUrl("/services")}`,
@@ -55,6 +57,7 @@ export function GET() {
     "## Contact",
     `- Email: ${siteConfig.email}`,
     `- Address: ${siteConfig.address}`,
+    `- Response target: ${siteConfig.responseWindow}`,
     "",
   ].join("\n");
 

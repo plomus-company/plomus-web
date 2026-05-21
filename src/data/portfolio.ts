@@ -18,11 +18,11 @@ export type PortfolioService = {
   verification: string;
 };
 
-export const portfolioVerifiedAt = "2026-05-19";
+export const portfolioVerifiedAt = "2026-05-22";
 
 export const portfolioSelectionCriteria = [
-  "형제 프로젝트에 실제 코드와 운영 문서가 남아 있는 서비스",
-  "대표 외부 도메인이 2026-05-19 기준 HTTP 200으로 응답",
+  "실제 코드와 운영 문서가 남아 있어 재현 가능한 서비스",
+  "대표 외부 도메인이 2026-05-22 기준 HTTP 200으로 응답",
   "로컬 전용·제출 문서 전용·보존용·중복 배포 주소는 제외",
   "의료·법률 영역은 판단이 아니라 정보 탐색·견적 비교 보조 경계로 표현",
 ];
@@ -53,9 +53,67 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 도메인과 Firebase 승인 도메인을 문서화",
       "견적 요청·답변그룹 신청·SEO 경로 회귀 테스트 보유",
-      "2026-05-19 대표 도메인 HTTP 200 확인",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: 등기견적 플랫폼",
+  },
+  {
+    slug: "linkstand",
+    name: "플로머스 링크스탠드",
+    sourceProject: "plomus-linkstand-mvp",
+    repository: "plomus-company/plomus-linkstand-mvp",
+    status: "운영 중",
+    tone: "success",
+    category: "소상공인 QR 문의 접점",
+    platform: "Vercel · Next.js · Firebase Auth · Postgres",
+    url: "https://linkstand.plomus.com",
+    displayUrl: "linkstand.plomus.com",
+    domainKind: "Vercel 운영 CNAME",
+    audience: "매장·공방·팝업스토어·1인샵 운영자",
+    summary:
+      "매장 QR 한 장으로 예약·문의·주문요청·견적요청을 한곳에 모으고, 운영자는 관리자 화면에서 상담을 5단계 상태로 진행하는 모바일 문의 접점입니다.",
+    outcome:
+      "랜딩, 매장 미니페이지, 관리자 대시보드, 문의·업체 상세, QR 발급까지 production URL 기준으로 운영합니다.",
+    operatingScope: [
+      "고객 모바일 매장 페이지·문의 폼",
+      "관리자 대시보드·문의 5단계 상태 관리",
+      "업체 QR 발급·누적 스캔 통계",
+    ],
+    evidence: [
+      "샘플 매장(/s/demo-cafe)을 공개 시연 경로로 문서화",
+      "관리자 ALLOWLIST 기반 인증 경계 명시",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: 플로머스 링크스탠드",
+  },
+  {
+    slug: "matching",
+    name: "Plomus Matching",
+    sourceProject: "plomus-matching-mvp",
+    repository: "plomus-company/plomus-matching-mvp",
+    status: "운영 중",
+    tone: "success",
+    category: "고객·파트너 매칭 운영",
+    platform: "Vercel · Next.js · Neon Postgres · Firebase Auth · Resend · Vercel Cron",
+    url: "https://matching.plomus.com",
+    displayUrl: "matching.plomus.com",
+    domainKind: "Vercel 운영 CNAME",
+    audience: "QR/링크로 들어온 견적·문의·예약 요청을 처리하는 운영자와 파트너 업체",
+    summary:
+      "고객 요청을 운영자가 검토한 뒤 카테고리·지역·검증 등급·응답 속도 등을 종합해 상위 10개 파트너 후보를 자동 산정·배정하고, 파트너는 별도 포털에서 본인 배정 건만 처리하는 운영형 매칭 시스템입니다.",
+    outcome:
+      "요청 수집·스팸 가드·우선순위 산정·배정·SLA 자동 처리까지 production URL에서 운영하며 25 단위 + 25 e2e 테스트로 보호합니다.",
+    operatingScope: [
+      "사이트 미니페이지·고객 문의 폼",
+      "운영자 검토·후보 채점·배정 흐름",
+      "파트너 포털·magic link 인증·5종 cron",
+    ],
+    evidence: [
+      "공개 도메인과 4축(GitHub/Vercel/CF/Firebase) 동기화 기준 문서화",
+      "honeypot·키워드 스팸·IP 해시 Rate Limit 가드 명시",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: Plomus Matching MVP",
   },
   {
     slug: "plomus-mvp-starter",
@@ -82,7 +140,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "README와 운영 런북에서 대표 도메인 기준을 고정",
       "문의·견적·제휴·관리자 지표 흐름을 운영 URL 기준으로 검증",
-      "2026-05-19 대표 도메인 HTTP 200 확인",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: plomus | 최소 운영비 웹서비스 MVP",
   },
@@ -111,9 +169,38 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "커스텀 도메인을 권장 정식 URL로 문서화",
       "Vercel·Firebase 공개 alias 운영 상태 기록",
-      "2026-05-19 대표 도메인 HTTP 200 확인",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: MarketTwin Korea",
+  },
+  {
+    slug: "gg-copilot",
+    name: "GG Copilot",
+    sourceProject: "gg-copilot",
+    repository: "plomus-company/gg-copilot",
+    status: "공개 데모",
+    tone: "info",
+    category: "공공데이터 AI / 경기도 창업 데이터허브",
+    platform: "Vercel · Next.js · 결정론적 AI · Playwright",
+    url: "https://gg-copilot.plomus.com",
+    displayUrl: "gg-copilot.plomus.com",
+    domainKind: "Vercel 운영 CNAME",
+    audience: "경기도 창업·사업화 지원사업을 탐색·신청하려는 예비창업자·소상공인·중소기업",
+    summary:
+      "경기데이터드림·공공데이터포털·VWorld 등 27종 공공데이터를 결정론적 AI로 결합해 지원사업 탐색부터 사업계획서 초안까지 한 화면에서 끝내는 데이터허브입니다.",
+    outcome:
+      "사업상황 입력에서 GG Evidence Envelope 응답·실행 리포트·캡처 자동화까지 production 도메인에서 재현 가능한 시연 흐름을 운영합니다.",
+    operatingScope: [
+      "사업상황 입력·기업 프로필 구조화",
+      "27종 공공데이터 통합·시군구×업종 매칭",
+      "GG Evidence Envelope 응답·실행 리포트 생성",
+    ],
+    evidence: [
+      "운영 URL과 데이터 기준일(2026-05-15)을 함께 문서화",
+      "API 회귀 320+·audit-all 9단계 자동화 보유",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: GG Copilot",
   },
   {
     slug: "hira-data-hub",
@@ -140,8 +227,37 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 화면 캡처 기준 문서화",
       "trace ID·기준일·주의사항을 포함한 공개 데모 응답 경계",
-      "2026-05-19 대표 도메인 HTTP 200 확인",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: HIRA Data Hub",
+  },
+  {
+    slug: "realtime",
+    name: "Plomus Realtime",
+    sourceProject: "plomus-websocket-mvp",
+    repository: "plomus-company/plomus-websocket-mvp",
+    status: "공개 데모",
+    tone: "info",
+    category: "실시간 이벤트 레이어 / WebSocket MVP",
+    platform: "Cloudflare Workers · Durable Objects · Next.js · Firebase Auth",
+    url: "https://realtime.plomus.com",
+    displayUrl: "realtime.plomus.com",
+    domainKind: "Cloudflare 운영 도메인 → Next.js Web/Admin",
+    audience: "앱유통·통신판매·업체주선·SI 업무에 실시간 이벤트 레이어를 붙이려는 팀",
+    summary:
+      "Cloudflare Workers + Durable Objects 위에서 동작하는 room 기반 실시간 이벤트 레이어로, Redis·Kafka 없이 broadcast·presence·webhook·archive를 묶은 최소비용 WebSocket MVP입니다.",
+    outcome:
+      "Realtime Web, Admin Dashboard, Worker 데모, server-token broadcast API, webhook fan-out, 영구 archive까지 외부 도메인에서 시연합니다.",
+    operatingScope: [
+      "room broadcast·presence·rate limit",
+      "server-token broadcast API·webhook fan-out",
+      "recent_events·archive·delivery 로그",
+    ],
+    evidence: [
+      "Realtime Web과 Worker 데모(ws.plomus.com) 두 진입점을 함께 노출",
+      "HMAC short-lived token·4단계 role·Idempotency-Key 가드 명시",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: Plomus Realtime",
   },
 ];
