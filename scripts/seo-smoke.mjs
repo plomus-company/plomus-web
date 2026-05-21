@@ -10,6 +10,8 @@ const requiredPortfolioUrls = [
   "https://gg-copilot.plomus.com",
   "https://hira-data-hub.plomus.com",
   "https://realtime.plomus.com",
+  "https://puzzle-universe.plomus.com",
+  "https://newunivers-creator-os.plomus.com",
 ];
 
 const requiredSitemapPaths = [

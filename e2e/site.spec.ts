@@ -81,6 +81,8 @@ test.describe("public pages", () => {
       ["GG Copilot 열기", "https://gg-copilot.plomus.com"],
       ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
       ["Plomus Realtime 열기", "https://realtime.plomus.com"],
+      ["Puzzle Universe 열기", "https://puzzle-universe.plomus.com"],
+      ["NewUnivers Creator OS 열기", "https://newunivers-creator-os.plomus.com"],
     ] as const;
 
     for (const [name, href] of links) {

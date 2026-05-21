@@ -57,6 +57,8 @@ export const siteConfig = {
     "고객 파트너 매칭",
     "공공데이터 AI",
     "실시간 이벤트 레이어",
+    "모바일 퍼즐 게임",
+    "AI 숏폼 제작",
   ],
   email: getContactEmail(),
   phone: "010-2168-4565",

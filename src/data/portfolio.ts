@@ -260,4 +260,62 @@ export const portfolioServices: PortfolioService[] = [
     ],
     verification: "응답 200 · 페이지 제목: Plomus Realtime",
   },
+  {
+    slug: "puzzle-universe",
+    name: "Puzzle Universe",
+    sourceProject: "puzzle-universe",
+    repository: "plomus-company/puzzle-universe",
+    status: "공개 데모",
+    tone: "info",
+    category: "모바일 매치-3 퍼즐 게임",
+    platform: "Vercel · Next.js · Phaser · Firebase Auth",
+    url: "https://puzzle-universe.plomus.com",
+    displayUrl: "puzzle-universe.plomus.com",
+    domainKind: "Vercel 운영 CNAME",
+    audience: "모바일·웹에서 매치-3 퍼즐을 즐기는 플레이어와 게임 운영자",
+    summary:
+      "매치-3 퍼즐 플레이 화면, 105-step 맵 파이프라인, 캠페인·스타패스 운영 콘솔을 하나의 모노레포로 묶은 모바일·웹 게임입니다.",
+    outcome:
+      "360px~1280px+ 반응형 플레이 보드와 Google 로그인 기반 운영 콘솔을 외부 도메인에서 바로 플레이·검증할 수 있습니다.",
+    operatingScope: [
+      "반응형 매치-3 플레이 보드·HUD",
+      "105-step 맵 파이프라인",
+      "캠페인·스타패스 운영 콘솔",
+    ],
+    evidence: [
+      "플레이 화면과 /admin 콘솔 진입점을 문서화",
+      "Desktop·iPhone·Pixel 캡처로 반응형 레이아웃 기록",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: Puzzle Universe",
+  },
+  {
+    slug: "newunivers-creator-os",
+    name: "NewUnivers Creator OS",
+    sourceProject: "newunivers-creator-os",
+    repository: "plomus-company/newunivers-creator-os",
+    status: "공개 데모",
+    tone: "info",
+    category: "AI 숏폼 제작 / 창작 판단 데이터셋",
+    platform: "Vercel · Next.js · pnpm monorepo · Postgres",
+    url: "https://newunivers-creator-os.plomus.com",
+    displayUrl: "newunivers-creator-os.plomus.com",
+    domainKind: "Vercel 운영 CNAME",
+    audience: "AI-native 숏폼 드라마 제작 워크플로우를 운영하는 창작자와 데이터셋 수요자",
+    summary:
+      "AI 숏폼 드라마 제작 과정에서 인간 창작자의 선택·폐기·수정·편집 판단을 구조화하고, 권리 검증을 거쳐 멀티모달 학습 데이터셋으로 전환하는 Creator OS입니다.",
+    outcome:
+      "스토리 후보 선택부터 타임라인·export·리뷰·데이터셋 export까지 단일 흐름을 외부 도메인에서 시연합니다.",
+    operatingScope: [
+      "스토리·영상 후보 선택·폐기 + reason code",
+      "권리·동의 검증 envelope",
+      "PII/UUID 스캔 후 데이터셋 export",
+    ],
+    evidence: [
+      "MVP North Star 단일 흐름과 demo seed 시나리오를 문서화",
+      "manifest·rights·quality·audit 패키지 경계 명시",
+      "2026-05-22 대표 도메인 HTTP 200 확인",
+    ],
+    verification: "응답 200 · 페이지 제목: NewUnivers Creator OS",
+  },
 ];

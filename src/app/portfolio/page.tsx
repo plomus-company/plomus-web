@@ -26,7 +26,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "등기견적, QR 문의 접점, 고객·파트너 매칭, MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스 8선.",
+    "등기견적, QR 문의 접점, 고객·파트너 매칭, MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임, AI 숏폼 제작 OS까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스 10선.",
   path: "/portfolio",
 });
 
