@@ -1,1 +1,1 @@
-pacpik-games-verification=9284362b48b73454cf76e5c7c0e29bd0b4491874bb44c427
+pacpik-games-verification=6406d662c7e152361a3c62a9bb323dfea8c54a74ae8aeada
