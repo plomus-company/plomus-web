@@ -24,9 +24,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/:path*",
+        // Keep /.well-known/* served directly on the apex host so ownership
+        // verifiers that do not follow redirects can read it.
+        source: "/:path((?!\\.well-known/).*)",
         has: [{ type: "host", value: "plomus.com" }],
-        destination: "https://www.plomus.com/:path*",
+        destination: "https://www.plomus.com/:path",
         permanent: true,
       },
     ];
