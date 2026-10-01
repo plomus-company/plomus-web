@@ -13,7 +13,7 @@ type SheetsConfig = ServiceAccountCredentials & {
 
 type AppendResult =
   | { configured: false; ok: true }
-  | { configured: true; ok: true }
+  | { configured: true; ok: true; receipt: { updatedRange: string } }
   | {
       configured: boolean;
       ok: false;
@@ -94,6 +94,10 @@ function getSheetsConfig(): SheetsConfig | undefined {
   };
 }
 
+export function isGoogleSheetsConfigured(): boolean {
+  return Boolean(getSheetsConfig());
+}
+
 function hasPartialSheetsConfig() {
   return Boolean(
     process.env.CONTACT_GOOGLE_SHEETS_SPREADSHEET_ID ||
@@ -138,27 +142,26 @@ async function getAccessToken(
   }
 
   const assertion = buildJwt(credentials);
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
-    }),
-  });
-
-  if (!response.ok) return undefined;
-  const body = (await response.json()) as {
-    access_token?: string;
-    expires_in?: number;
-  };
-  if (!body.access_token) return undefined;
-
-  cachedToken = {
-    accessToken: body.access_token,
-    expiresAt: now + (body.expires_in ?? 3600) * 1000,
-  };
-  return body.access_token;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) return undefined;
+    const body = (await response.json()) as { access_token?: string; expires_in?: number };
+    if (!body.access_token) return undefined;
+    cachedToken = { accessToken: body.access_token, expiresAt: now + (body.expires_in ?? 3600) * 1000 };
+    return body.access_token;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function formatKst(date: Date) {
@@ -249,9 +252,13 @@ export async function appendContactToGoogleSheet(
       signal: controller.signal,
     });
 
-    return response.ok
-      ? { configured: true, ok: true }
-      : { configured: true, ok: false, reason: "status" };
+    if (!response.ok) return { configured: true, ok: false, reason: "status" };
+    const body = await response.json() as { spreadsheetId?: unknown; updates?: { updatedRows?: unknown; updatedRange?: unknown } };
+    if (body.spreadsheetId !== config.spreadsheetId || body.updates?.updatedRows !== 1 ||
+        typeof body.updates.updatedRange !== "string" || !body.updates.updatedRange) {
+      return { configured: true, ok: false, reason: "status" };
+    }
+    return { configured: true, ok: true, receipt: { updatedRange: body.updates.updatedRange } };
   } catch {
     return { configured: true, ok: false, reason: "abort" };
   } finally {
