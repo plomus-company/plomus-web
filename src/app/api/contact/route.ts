@@ -5,7 +5,7 @@ import {
   buildAutoreplyEmail,
   type ContactInput,
 } from "@/lib/contactEmail";
-import { appendContactToGoogleSheet } from "@/lib/googleSheets";
+import { appendContactToGoogleSheet, isGoogleSheetsConfigured } from "@/lib/googleSheets";
 
 export const runtime = "nodejs";
 
@@ -73,6 +73,7 @@ type ResendSendArgs = {
   html: string;
   text: string;
   timeoutMs?: number;
+  idempotencyKey: string;
 };
 
 async function sendResend({
@@ -84,6 +85,7 @@ async function sendResend({
   html,
   text,
   timeoutMs = 8000,
+  idempotencyKey,
 }: ResendSendArgs): Promise<{ ok: boolean; reason?: "abort" | "status" }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -94,6 +96,7 @@ async function sendResend({
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
+        "Idempotency-Key": idempotencyKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -118,7 +121,7 @@ export async function POST(request: Request) {
     );
     return NextResponse.json(
       {
-        ok: false,
+        ok: false, accepted: false, delivery: "not_started",
         message: "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
       },
       {
@@ -130,30 +133,72 @@ export async function POST(request: Request) {
     );
   }
 
-  let payload: ContactPayload;
+  let rawPayload: unknown;
   try {
-    payload = (await request.json()) as ContactPayload;
+    rawPayload = await request.json();
   } catch {
     return NextResponse.json(
-      { ok: false, message: "잘못된 요청 형식입니다." },
+      { ok: false, accepted: false, delivery: "not_started", message: "잘못된 요청 형식입니다." },
       { status: 400 },
     );
   }
 
+  if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "잘못된 요청 형식입니다." }, { status: 400 });
+  }
+  const raw = rawPayload as Record<string, unknown>;
+  const limits = { name: 120, email: 254, company: 200, topic: 80, message: 10000, ref: 120 };
+  const payload: ContactPayload = {};
+  for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
+    const value = raw[field];
+    if (value === undefined && (field === "company" || field === "ref")) continue;
+    if (typeof value !== "string" || value.trim().length > limits[field]) {
+      return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "입력 항목을 확인해 주세요." }, { status: 400 });
+    }
+    payload[field] = value.trim();
+  }
   const { name, email, topic, message } = payload;
-  if (!name || !email || !topic || !message) {
-    return NextResponse.json(
-      { ok: false, message: "필수 항목이 누락되었습니다." },
-      { status: 400 },
-    );
+  if (!name || !email || !topic || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "필수 항목과 이메일을 확인해 주세요." }, { status: 400 });
   }
   if (!ALLOWED_TOPICS.has(topic)) {
     return NextResponse.json(
-      { ok: false, message: "지원하지 않는 문의 유형입니다." },
+      { ok: false, accepted: false, delivery: "not_started", message: "지원하지 않는 문의 유형입니다." },
       { status: 400 },
     );
   }
 
+  const attemptKey = request.headers.get("Idempotency-Key") ?? "";
+  const action = request.headers.get("X-Contact-Action") ?? "submit";
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptKey) ||
+      (action !== "submit" && action !== "check")) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 요청 식별자를 확인해 주세요." }, { status: 400 });
+  }
+  // This direct-Sheets variant has no durable request ledger. A check NEVER appends,
+  // retries a notification, or pretends to know whether a prior request committed.
+  if (action === "check") {
+    return NextResponse.json({ ok: false, delivery: "needs_review", code: "manual_review",
+      message: "자동 재전송하지 않았습니다. 이전 문의가 접수되었을 수 있어 담당자의 확인이 필요합니다." },
+      { status: 202, headers: { "Cache-Control": "no-store" } });
+  }
+  const sheetsRequired = process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
+  const resendRequired = process.env.CONTACT_RESEND_REQUIRED === "true";
+  const webhookRequired = process.env.CONTACT_WEBHOOK_REQUIRED === "true";
+  const sheetsConfigured = isGoogleSheetsConfigured();
+  const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
+  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
+  if ((sheetsRequired && !sheetsConfigured) || (resendRequired && !resendKey) || (webhookRequired && !webhookUrl)) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 전달 설정이 누락되었습니다." }, { status: 500 });
+  }
+  if (!sheetsConfigured && !resendKey && !webhookUrl) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요." }, { status: 503 });
+  }
+  // Sheets is the requested primary destination. Email alone cannot establish intake.
+  if (!sheetsConfigured) {
+    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 기록 저장 설정이 필요합니다." }, { status: 503 });
+  }
+  const channels: Record<string, "confirmed" | "unknown" | "not_started"> = {};
+  let requiredFailed = false;
   const input: ContactInput = {
     name,
     email,
@@ -169,21 +214,18 @@ export async function POST(request: Request) {
     topicLabel,
     receivedAt,
   );
-  const sheetsRequired =
-    process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
-
-  if (!sheetsResult.ok && sheetsRequired) {
-    const message =
-      sheetsResult.reason === "config"
-        ? "문의 기록 저장 설정이 누락되었습니다."
-        : sheetsResult.reason === "abort"
-          ? "문의 기록 저장이 시간 내 완료되지 않았습니다."
-          : "문의 기록 저장에 실패했습니다.";
-    const status = sheetsResult.reason === "config" ? 500 : 502;
-    return NextResponse.json({ ok: false, message }, { status });
+  if (!sheetsResult.configured || !sheetsResult.ok) {
+    const notStarted = !sheetsResult.configured || (!sheetsResult.ok && (sheetsResult.reason === "config" || sheetsResult.reason === "token"));
+    return NextResponse.json({ ok: false, ...(notStarted ? { accepted: false } : {}),
+      delivery: notStarted ? "not_started" : "needs_review",
+      channels: { sheets: notStarted ? "not_started" : "unknown" },
+      code: notStarted ? "sheets_unavailable" : "sheets_status_unknown",
+      message: notStarted ? "문의 기록을 저장하지 못했습니다. 설정을 확인해 주세요." :
+        "Google Sheets 저장 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동 재전송하지 않습니다." },
+      { status: notStarted ? 503 : 202, headers: { "Cache-Control": "no-store" } });
   }
+  channels.sheets = "confirmed";
 
-  const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
   if (resendKey) {
     const from =
       process.env.CONTACT_RESEND_FROM?.trim() ||
@@ -204,23 +246,18 @@ export async function POST(request: Request) {
       subject: adminMail.subject,
       html: adminMail.html,
       text: adminMail.text,
+      idempotencyKey: `contact/admin/${attemptKey.toLowerCase()}`,
     });
 
-    if (!adminResult.ok && process.env.CONTACT_RESEND_REQUIRED === "true") {
-      const status = adminResult.reason === "abort" ? 504 : 502;
-      const message =
-        adminResult.reason === "abort"
-          ? "이메일 전송이 시간 내 완료되지 않았습니다."
-          : "이메일 전송에 실패했습니다.";
-      return NextResponse.json({ ok: false, message }, { status });
-    }
+    channels.adminEmail = adminResult.ok ? "confirmed" : "unknown";
+    if (!adminResult.ok && resendRequired) requiredFailed = true;
 
     if (
       adminResult.ok &&
       process.env.CONTACT_RESEND_AUTOREPLY_DISABLED !== "true"
     ) {
       const autoreply = buildAutoreplyEmail(input, topicLabel);
-      await sendResend({
+      const autoreplyResult = await sendResend({
         apiKey: resendKey,
         from,
         to: [email],
@@ -228,11 +265,12 @@ export async function POST(request: Request) {
         subject: autoreply.subject,
         html: autoreply.html,
         text: autoreply.text,
+        idempotencyKey: `contact/autoreply/${attemptKey.toLowerCase()}`,
       });
+      channels.autoreply = autoreplyResult.ok ? "confirmed" : "unknown";
     }
   }
 
-  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
   if (webhookUrl) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -253,23 +291,21 @@ export async function POST(request: Request) {
         }),
         signal: controller.signal,
       });
-      if (!webhookResponse.ok && process.env.CONTACT_WEBHOOK_REQUIRED === "true") {
-        return NextResponse.json(
-          { ok: false, message: "웹훅 전달에 실패했습니다." },
-          { status: 502 },
-        );
-      }
+      channels.webhook = webhookResponse.ok ? "confirmed" : "unknown";
+      if (!webhookResponse.ok && webhookRequired) requiredFailed = true;
     } catch {
-      if (process.env.CONTACT_WEBHOOK_REQUIRED === "true") {
-        return NextResponse.json(
-          { ok: false, message: "웹훅 전달이 시간 내 완료되지 않았습니다." },
-          { status: 504 },
-        );
-      }
+      channels.webhook = "unknown";
+      if (webhookRequired) requiredFailed = true;
     } finally {
       clearTimeout(timer);
     }
   }
 
-  return NextResponse.json({ ok: true });
+  if (requiredFailed) {
+    return NextResponse.json({ ok: false, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "needs_review", channels,
+      message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 같은 문의를 다시 저장하지 않습니다." },
+      { status: 202, headers: { "Cache-Control": "no-store" } });
+  }
+  return NextResponse.json({ ok: true, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "complete", channels },
+    { headers: { "Cache-Control": "no-store" } });
 }
