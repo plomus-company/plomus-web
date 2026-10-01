@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/isolated";
 
 const htmlRoutes = [
   { path: "/", heading: /개발팀이 없어도/ },
