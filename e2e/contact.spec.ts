@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/isolated";
 
+const REQUEST_KEY = "2f91390e-3a35-4e77-aef8-84e85d421f17";
 const PID_BYTE = process.pid % 250;
 
 function fakeIp(
@@ -12,7 +13,7 @@ function fakeIp(
 }
 
 test.describe("contact flow", () => {
-  test("submits the contact form when webhook delivery is not configured", async ({
+  test("rejects an unconfigured real API and preserves contact inputs", async ({
     page,
   }, testInfo) => {
     await page.setExtraHTTPHeaders({ "X-Forwarded-For": fakeIp(testInfo, 0) });
@@ -23,12 +24,66 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("e2e@example.com");
     await page.getByLabel(/문의 유형/).selectOption("decisioning-beta");
     await page.getByLabel(/메시지/).fill("E2E 문의 전송 테스트입니다.");
+    const response = page.waitForResponse((response) => response.url().endsWith("/api/contact"));
     await page.getByRole("button", { name: "문의 보내기" }).click();
+    expect((await response).status()).toBe(503);
+    await expect(page.getByRole("status")).toContainText("현재 문의를 접수할 수 없습니다.");
+    await expect(page.getByLabel(/이름/)).toHaveValue("E2E Tester");
+    await expect(page.getByLabel(/메시지/)).toHaveValue("E2E 문의 전송 테스트입니다.");
+    await expect(page.getByRole("button", { name: "문의 보내기" })).toBeEnabled();
+  });
 
-    await expect(page.getByRole("status")).toContainText(
-      "문의가 정상적으로 접수되었습니다.",
-    );
+  test("resets only after explicit mocked delivery success", async ({ page }) => {
+    let requests = 0;
+    await page.route("**/api/contact", async (route) => {
+      requests += 1;
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, accepted: true, delivery: "complete", channels: { sheets: "confirmed" } }) });
+    });
+    await page.goto("/contact");
+    await page.getByLabel(/이름/).fill("Synthetic Tester");
+    await page.getByLabel(/이메일/).fill("qa@example.invalid");
+    await page.getByLabel(/문의 유형/).selectOption("other");
+    await page.getByLabel(/메시지/).fill("Synthetic UI-only inquiry");
+    await page.getByRole("button", { name: "문의 보내기" }).click();
+    await expect(page.getByRole("status")).toContainText("문의가 정상적으로 접수되었습니다.");
     await expect(page.getByLabel(/이름/)).toHaveValue("");
+    expect(requests).toBe(1);
+  });
+
+  test("preserves inputs for a mocked 2xx business failure", async ({ page }) => {
+    await page.route("**/api/contact", async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Synthetic failure" }) });
+    });
+    await page.goto("/contact");
+    await page.getByLabel(/이름/).fill("Synthetic Tester");
+    await page.getByLabel(/이메일/).fill("qa@example.invalid");
+    await page.getByLabel(/문의 유형/).selectOption("other");
+    await page.getByLabel(/메시지/).fill("Keep this input");
+    await page.getByRole("button", { name: "문의 보내기" }).click();
+    await expect(page.getByRole("status")).toContainText("Synthetic failure");
+    await expect(page.getByLabel(/메시지/)).toHaveValue("Keep this input");
+  });
+
+  test("uncertain retry stays local with no second request, retaining input", async ({ page }) => {
+    const sent: Array<{ action?: string; key?: string }> = [];
+    await page.route("**/api/contact", async route => {
+      const headers = route.request().headers();
+      sent.push({ action: headers["x-contact-action"], key: headers["idempotency-key"] });
+      await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ ok: false, delivery: "needs_review", message: "담당자의 확인이 필요합니다." }) });
+    });
+    await page.goto("/contact");
+    await page.getByLabel(/이름/).fill("Synthetic Tester");
+    await page.getByLabel(/이메일/).fill("qa@example.invalid");
+    await page.getByLabel(/문의 유형/).selectOption("other");
+    await page.getByLabel(/메시지/).fill("Preserve uncertain inquiry");
+    await page.getByRole("button", { name: "문의 보내기" }).click();
+    await expect(page.getByRole("status")).toContainText("담당자의 확인");
+    await page.getByRole("button", { name: "재전송 중단 · 확인 필요" }).click();
+    await expect(page.getByRole("status")).toContainText("자동 재전송하지 않았습니다.");
+    expect(sent).toHaveLength(1);
+    expect(sent[0].action).toBe("submit");
+    expect(sent[0].key).toMatch(/^[0-9a-f-]{36}$/i);
+    await expect(page.getByLabel(/메시지/)).toHaveValue("Preserve uncertain inquiry");
   });
 
   test("rejects malformed contact API requests", async ({ request }, testInfo) => {
@@ -42,7 +97,7 @@ test.describe("contact flow", () => {
     });
     expect(invalidJson.status()).toBe(400);
     await expect(invalidJson.json()).resolves.toEqual({
-      ok: false,
+      ok: false, accepted: false, delivery: "not_started",
       message: "잘못된 요청 형식입니다.",
     });
 
@@ -52,8 +107,8 @@ test.describe("contact flow", () => {
     });
     expect(missingFields.status()).toBe(400);
     await expect(missingFields.json()).resolves.toEqual({
-      ok: false,
-      message: "필수 항목이 누락되었습니다.",
+      ok: false, accepted: false, delivery: "not_started",
+      message: "입력 항목을 확인해 주세요.",
     });
 
     const unsupportedTopic = await request.post("/api/contact", {
@@ -67,7 +122,7 @@ test.describe("contact flow", () => {
     });
     expect(unsupportedTopic.status()).toBe(400);
     await expect(unsupportedTopic.json()).resolves.toEqual({
-      ok: false,
+      ok: false, accepted: false, delivery: "not_started",
       message: "지원하지 않는 문의 유형입니다.",
     });
   });
@@ -104,9 +159,10 @@ test.describe("contact flow", () => {
     await page.getByRole("button", { name: "문의 보내기" }).click();
 
     await expect(page.getByRole("status")).toContainText(
-      "전송에 실패했습니다. 웹훅 전달에 실패했습니다.",
+      "웹훅 전달에 실패했습니다.",
     );
-    await expect(page.getByRole("button", { name: "문의 보내기" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "재전송 중단 · 확인 필요" })).toBeEnabled();
+    await expect(page.getByLabel(/메시지/)).toHaveValue("에러 표시 확인용 문의입니다.");
   });
 
   test("rate-limits repeated contact submissions from the same IP", async ({
@@ -124,19 +180,20 @@ test.describe("contact flow", () => {
     for (let i = 0; i < max; i += 1) {
       const response = await request.post("/api/contact", {
         data: payload,
-        headers: { "X-Forwarded-For": ip },
+        headers: { "Idempotency-Key": REQUEST_KEY, "X-Forwarded-For": ip },
       });
-      expect(response.status(), `request ${i + 1} should pass`).toBe(200);
+      expect(response.status(), `request ${i + 1} is not rate-limited but has no delivery channel`).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({ ok: false });
     }
 
     const limited = await request.post("/api/contact", {
       data: payload,
-      headers: { "X-Forwarded-For": ip },
+      headers: { "Idempotency-Key": REQUEST_KEY, "X-Forwarded-For": ip },
     });
     expect(limited.status()).toBe(429);
     expect(limited.headers()["retry-after"]).toMatch(/^\d+$/);
     await expect(limited.json()).resolves.toEqual({
-      ok: false,
+      ok: false, accepted: false, delivery: "not_started",
       message: "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
     });
   });
@@ -155,14 +212,15 @@ test.describe("contact flow", () => {
     for (let i = 0; i < 5; i += 1) {
       const response = await request.post("/api/contact", {
         data: payload,
-        headers: { "X-Forwarded-For": `${firstIp}, 203.0.113.${i + 1}` },
+        headers: { "Idempotency-Key": REQUEST_KEY, "X-Forwarded-For": `${firstIp}, 203.0.113.${i + 1}` },
       });
-      expect(response.status(), `request ${i + 1} should pass`).toBe(200);
+      expect(response.status(), `request ${i + 1} is not rate-limited but has no delivery channel`).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({ ok: false });
     }
 
     const limited = await request.post("/api/contact", {
       data: payload,
-      headers: { "X-Forwarded-For": `${firstIp}, 198.51.100.25` },
+      headers: { "Idempotency-Key": REQUEST_KEY, "X-Forwarded-For": `${firstIp}, 198.51.100.25` },
     });
 
     expect(limited.status()).toBe(429);
