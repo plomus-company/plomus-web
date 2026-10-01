@@ -1,9 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
-const baseURL =
-  process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
-const hasExternalServer = Boolean(process.env.PLAYWRIGHT_BASE_URL);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid E2E port");
+if (process.env.PLAYWRIGHT_BASE_URL) throw new Error("External or reused E2E servers are prohibited; use the isolated loopback launcher");
+const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -18,6 +18,7 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "ko-KR",
+    serviceWorkers: "block",
     screenshot: "only-on-failure",
     trace: "on-first-retry",
     video: "retain-on-failure",
@@ -32,20 +33,10 @@ export default defineConfig({
       use: { ...devices["Pixel 5"] },
     },
   ],
-  ...(hasExternalServer
-    ? {}
-    : {
-        webServer: {
-          command: `npm run start -- --hostname 127.0.0.1 -p ${port}`,
-          env: {
-            CONTACT_WEBHOOK_REQUIRED: "false",
-            CONTACT_WEBHOOK_URL: "",
-            NEXT_PUBLIC_CONTACT_EMAIL: "admin.plomus@gmail.com",
-            NEXT_PUBLIC_SITE_URL: baseURL,
-          },
-          reuseExistingServer: !process.env.CI,
-          timeout: 120_000,
-          url: baseURL,
-        },
-      }),
+  webServer: {
+    command: `node scripts/e2e-isolated-server.mjs ${port}`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+    url: baseURL,
+  },
 });
