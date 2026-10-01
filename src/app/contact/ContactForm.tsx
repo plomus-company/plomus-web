@@ -1,8 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import {
+  contactFieldLimits,
+  focusFirstContactError,
+  getContactFieldErrors,
+  type ContactFieldErrors,
+  type ContactTextField,
+} from "@/lib/contactValidation";
 
 const inquiryTypes = [
   { value: "legal-quote", label: "등기견적 안내" },
@@ -29,12 +36,45 @@ type Status =
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusErrorsRef = useRef(false);
   const inFlight = useRef(false);
   const attempt = useRef<{ key: string; payload: string; sent: boolean; stored?: boolean; receivedAt?: string } | null>(null);
   const params = useSearchParams();
   const requested = params?.get("topic") ?? "";
   const initialTopic = validTopics.has(requested) ? requested : "";
   const ref = params?.get("ref")?.slice(0, 120) ?? "";
+
+  useEffect(() => {
+    // Focus only after submit errors and their descriptions have been committed.
+    if (focusErrorsRef.current && formRef.current) {
+      focusErrorsRef.current = false;
+      focusFirstContactError(formRef.current, fieldErrors);
+    }
+  }, [fieldErrors]);
+
+  function clearEditedError(event: React.FormEvent<HTMLFormElement>) {
+    const field = (event.target as HTMLInputElement).name as ContactTextField;
+    if (fieldErrors[field]) {
+      setFieldErrors((errors) => ({ ...errors, [field]: undefined }));
+    }
+  }
+
+  function fieldFeedback(field: ContactTextField) {
+    return (
+      <>
+        <span id={`contact-${field}-hint`} className="mt-1 block text-xs text-muted-foreground">
+          최대 {contactFieldLimits[field]}자 (앞뒤 공백 제외)
+        </span>
+        {fieldErrors[field] ? (
+          <span id={`contact-${field}-error`} className="mt-1 block text-sm text-destructive">
+            {fieldErrors[field]}
+          </span>
+        ) : null}
+      </>
+    );
+  }
 
   function startNewInquiry() {
     if (inFlight.current) return;
@@ -59,6 +99,12 @@ export function ContactForm() {
       const serialized = JSON.stringify(payload);
       if (attempt.current && attempt.current.payload !== serialized) {
         throw new Error("이전 문의의 접수 상태가 아직 확정되지 않았습니다. 이전 내용으로 되돌려 다시 확인하거나, 별도 문의라면 ‘새 문의로 시작’을 선택해 주세요.");
+      }
+      const errors = getContactFieldErrors(payload);
+      setFieldErrors(errors);
+      if (Object.keys(errors).length) {
+        focusErrorsRef.current = true;
+        return;
       }
       if (!attempt.current) {
         attempt.current = { key: crypto.randomUUID(), payload: serialized, sent: false };
@@ -124,12 +170,15 @@ export function ContactForm() {
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
+      onChange={clearEditedError}
       className="rounded-xl border border-border bg-card p-6 lg:p-8"
       aria-describedby="contact-help"
     >
       <p id="contact-help" className="text-xs text-muted-foreground">
         상황과 목표가 구체적일수록 첫 회신에서 적용 가능한 경로를 더 좁혀드릴 수 있습니다.
+        글자 수에는 줄바꿈이 포함되며, 이모지는 2자 이상으로 계산될 수 있습니다.
       </p>
       {ref ? <input type="hidden" name="ref" value={ref} /> : null}
       <div className="mt-6 grid gap-5">
@@ -140,10 +189,13 @@ export function ContactForm() {
           <input
             required
             name="name"
+            aria-invalid={Boolean(fieldErrors.name)}
+            aria-describedby={`contact-name-hint${fieldErrors.name ? " contact-name-error" : ""}`}
             autoComplete="name"
             placeholder="성함"
             className={fieldClass}
           />
+          {fieldFeedback("name")}
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -151,10 +203,13 @@ export function ContactForm() {
           </span>
           <input
             name="company"
+            aria-invalid={Boolean(fieldErrors.company)}
+            aria-describedby={`contact-company-hint${fieldErrors.company ? " contact-company-error" : ""}`}
             autoComplete="organization"
             placeholder="회사명 또는 브랜드명"
             className={fieldClass}
           />
+          {fieldFeedback("company")}
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -164,10 +219,13 @@ export function ContactForm() {
             required
             type="email"
             name="email"
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={`contact-email-hint${fieldErrors.email ? " contact-email-error" : ""}`}
             autoComplete="email"
             placeholder="회신받을 이메일"
             className={fieldClass}
           />
+          {fieldFeedback("email")}
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -196,10 +254,13 @@ export function ContactForm() {
           <textarea
             required
             name="message"
+            aria-invalid={Boolean(fieldErrors.message)}
+            aria-describedby={`contact-message-hint${fieldErrors.message ? " contact-message-error" : ""}`}
             rows={5}
             placeholder={messagePlaceholder}
             className={`${fieldClass} resize-y`}
           />
+          {fieldFeedback("message")}
         </label>
       </div>
 
