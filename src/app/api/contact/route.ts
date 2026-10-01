@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { contactFieldLimits } from "@/lib/contactValidation";
 import { siteConfig } from "@/data/site";
 import {
   buildAdminEmail,
@@ -147,7 +148,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "잘못된 요청 형식입니다." }, { status: 400 });
   }
   const raw = rawPayload as Record<string, unknown>;
-  const limits = { name: 120, email: 254, company: 200, topic: 80, message: 10000, ref: 120 };
+  const limits = contactFieldLimits;
   const payload: ContactPayload = {};
   for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
     const value = raw[field];
