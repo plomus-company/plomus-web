@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/products", priority: 0.75 },
     { path: "/insights", priority: 0.65 },
     { path: "/contact", priority: 0.7 },
+    { path: "/links", priority: 0.5 },
     { path: "/privacy", priority: 0.3 },
     { path: "/terms", priority: 0.3 },
   ].map(({ path, priority, lastModified = siteLastModified }) => ({
