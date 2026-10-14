@@ -35,7 +35,7 @@ const links = [
   { label: "Instagram", href: "https://www.instagram.com/plomus_official" },
   { label: "Threads", href: "https://www.threads.com/@plomus_official" },
   { label: "YouTube 플로머스 실용픽", href: "https://www.youtube.com/@plomuspick" },
-  { label: "YouTube 플로머스 워크기어", href: "https://www.youtube.com/@plomusworkgear" },
+  { label: "YouTube PLoMUS Music", href: "https://www.youtube.com/@plomusmusic" },
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
   { label: "네이버 블로그", href: "https://blog.naver.com/plomuslab" },
   { label: "LINE 스티커", href: "https://line.me/S/sticker/37065860" },
