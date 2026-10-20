@@ -28,7 +28,8 @@ export const metadata: Metadata = {
   },
 };
 
-// Order matters: rendered top to bottom (promo-strategy-1021 §3 버튼 순서).
+// Order matters: rendered top to bottom. promo-strategy-1021 §3 order, but
+// LINE moved above KDP during LINE week-1 promo (10/20 request).
 // Store buttons go through /go/<slug> (click log + 302); destinations live in
 // the allow-list in src/lib/goLinks.ts.
 type HubLink =
@@ -37,13 +38,13 @@ type HubLink =
 
 const links: readonly HubLink[] = [
   { label: "레진 출력 기록장 $2.99", note: "Payhip · A4 PDF 84회분", slug: "resin-logbook" },
-  { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
   { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
   { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
-  { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
   { label: "LINE 스티커 전체 보기", slug: "line-stickers" },
   { label: "LINE 이모지 전체 보기", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
+  { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
+  { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
   { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
   { label: "Payhip 상점 전체", note: "PLoMUS Creator Utility Hub", slug: "payhip-store" },
   { label: "WEBTOON Hogu Escape", note: "영어 CANVAS · 50화 완결 · 성인 작품", slug: "webtoon-hogu-escape", adult: true },

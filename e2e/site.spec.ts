@@ -460,13 +460,13 @@ test.describe("/links link-in-bio", () => {
   // [accessible name, /go slug, allow-listed destination]
   const storeButtons = [
     ["레진 출력 기록장 $2.99", "resin-logbook", "https://payhip.com/b/YhSPC"],
-    ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
     ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
-    ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
     ["LINE 스티커 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
     ["LINE 이모지 전체 보기", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
+    ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
+    ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
     ["Payhip 상점 전체", "payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
     ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
