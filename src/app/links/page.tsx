@@ -30,6 +30,8 @@ export const metadata: Metadata = {
 // Order matters: rendered top to bottom.
 // utm_source=linkinbio only on our own site (other platforms ignore/strip it).
 const links = [
+  { label: "LINE 스티커 전체 보기", href: "https://store.line.me/stickershop/author/6584850/ko" },
+  { label: "LINE 이모지 전체 보기", href: "https://store.line.me/emojishop/author/12802706/ko" },
   { label: "홈페이지", href: "https://plomus.com/?utm_source=linkinbio&utm_medium=social&utm_campaign=links" },
   { label: "X", href: "https://x.com/plomus_official" },
   { label: "Instagram", href: "https://www.instagram.com/plomus_official" },
