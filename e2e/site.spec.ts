@@ -462,6 +462,7 @@ test.describe("/links link-in-bio", () => {
     ["레진 출력 기록장 $2.99", "resin-logbook", "https://payhip.com/b/YhSPC"],
     ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
     ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
+    ["Spotify에서 PLOMUS 듣기", "spotify", "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa"],
     ["LINE 스티커 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
     ["LINE 이모지 전체 보기", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
@@ -518,6 +519,15 @@ test.describe("/links link-in-bio", () => {
     });
   }
 
+  test("meta, OG and Twitter descriptions name what the page links to", async ({ page }) => {
+    await page.goto("/links");
+    const description =
+      "앨범 사전 저장·Spotify 음악, 레진 출력 기록장·무료 점검표, Little Fixers 그림책, LINE 스티커 — PLoMUS 공식 링크 모음";
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
+    await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", description);
+  });
+
   test("webtoon button shows a visible 18+ badge", async ({ page }) => {
     await page.goto("/links");
     const webtoon = page.getByRole("link", { name: "WEBTOON Hogu Escape (18세 이상)", exact: true });
@@ -546,6 +556,7 @@ test.describe("/go click redirects", () => {
     ["line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
     ["line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["line-dubu-cat", "https://line.me/S/sticker/37065860"],
+    ["spotify", "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa"],
     ["deezer", "https://www.deezer.com/artist/421403982"],
     ["payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
     ["webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],

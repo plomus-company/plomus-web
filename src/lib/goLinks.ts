@@ -5,6 +5,7 @@
 // - /workspace/shared/promo-strategy-1021.md §2 (출시 상품 현황표)
 // - /workspace/p6/drafts-1020/link-hub-draft.html
 // - existing /links buttons (PR #5, 7c824a9)
+// - /workspace/shared/promo2/promo-plan-v2-1020.md (Spotify artist, 개발 봇 항목)
 // Buttons whose destination is not documented yet are listed at the bottom
 // as comments and are NOT routable ("목적지 URL 필요").
 
@@ -22,6 +23,8 @@ export const goLinks = {
   "line-stickers": "https://store.line.me/stickershop/author/6584850/ko",
   "line-emoji": "https://store.line.me/emojishop/author/12802706/ko",
   "line-dubu-cat": "https://line.me/S/sticker/37065860",
+  // Spotify artist PLOMUS (promo-plan-v2-1020.md, P4-audit-1020.md)
+  spotify: "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa",
   // Deezer artist PLOMUS (promo-strategy §2)
   deezer: "https://www.deezer.com/artist/421403982",
   // Payhip store (promo-strategy §2, link-hub-draft.html)

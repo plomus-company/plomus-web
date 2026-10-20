@@ -24,7 +24,10 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('kdp-little-fixers'), 'https://www.amazon.com/dp/B0HMK8HD7D');
   assert.equal(go.resolveGoSlug('line-dubu-cat'), 'https://line.me/S/sticker/37065860');
   assert.equal(go.resolveGoSlug('resin-checklist'), 'https://payhip.com/b/GZ1Kx');
-  assert.equal(Object.keys(go.goLinks).length, 11);
+  assert.equal(go.resolveGoSlug('spotify'), 'https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa');
+  assert.equal(go.resolveGoSlug('album-a-presave'), 'https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings');
+  assert.equal(go.resolveGoSlug('album-b-presave'), 'https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave');
+  assert.equal(Object.keys(go.goLinks).length, 12);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
 });
 

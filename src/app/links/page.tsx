@@ -5,31 +5,37 @@ import { type GoSlug, goHref, pickUtm } from "@/lib/goLinks";
 
 const title = "PLoMUS 플로머스";
 const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
+// Meta description: DRAFT for CEO review (promo-plan-v2 개발 봇 항목). Based on
+// the P6 [제안] copy in promo2/P6-audit-1020.md §3-3 plus the music buttons;
+// it names only what this page links to. Not approved yet.
+const description =
+  "앨범 사전 저장·Spotify 음악, 레진 출력 기록장·무료 점검표, Little Fixers 그림책, LINE 스티커 — PLoMUS 공식 링크 모음";
 const ogImage = absoluteUrl("/links/plomus-logo-512.png");
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Links` },
-  description: tagline,
+  description,
   alternates: { canonical: "/links" },
   openGraph: {
     type: "website",
     url: absoluteUrl("/links"),
     siteName: siteConfig.name,
     title,
-    description: tagline,
+    description,
     locale: "ko_KR",
     images: [{ url: ogImage, width: 512, height: 512, alt: title }],
   },
   twitter: {
     card: "summary",
     title,
-    description: tagline,
+    description,
     images: [ogImage],
   },
 };
 
 // Order matters: rendered top to bottom. promo-strategy-1021 §3 order, but
-// LINE moved above KDP during LINE week-1 promo (10/20 request).
+// LINE moved above KDP during LINE week-1 promo (10/20 request). Music block
+// (album A/B pre-save + Spotify artist) stays together (promo-plan-v2-1020).
 // Store buttons go through /go/<slug> (click log + 302); destinations live in
 // the allow-list in src/lib/goLinks.ts.
 type HubLink =
@@ -40,6 +46,7 @@ const links: readonly HubLink[] = [
   { label: "레진 출력 기록장 $2.99", note: "Payhip · A4 PDF 84회분", slug: "resin-logbook" },
   { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
   { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
+  { label: "Spotify에서 PLOMUS 듣기", note: "Spotify 아티스트 페이지", slug: "spotify" },
   { label: "LINE 스티커 전체 보기", slug: "line-stickers" },
   { label: "LINE 이모지 전체 보기", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
