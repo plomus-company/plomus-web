@@ -1,0 +1,116 @@
+// /go/[slug] click-tracking redirects for the /links hub.
+//
+// Destinations come ONLY from this allow-list (no open redirect). Every URL
+// below is copied from the source documents, never constructed:
+// - /workspace/shared/promo-strategy-1021.md §2 (출시 상품 현황표)
+// - /workspace/p6/drafts-1020/link-hub-draft.html
+// - existing /links buttons (PR #5, 7c824a9)
+// Buttons whose destination is not documented yet are listed at the bottom
+// as comments and are NOT routable ("목적지 URL 필요").
+
+export const goLinks = {
+  // Payhip 레진 출력 기록장 US$2.99 (promo-strategy §2)
+  "resin-logbook": "https://payhip.com/b/YhSPC",
+  // DistroKid HyperFollow 사전 저장 (promo-strategy §2)
+  "album-a-presave": "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings",
+  "album-b-presave": "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave",
+  // Amazon KDP Little Fixers series page (promo-strategy §2)
+  "kdp-little-fixers": "https://www.amazon.com/dp/B0HMK8HD7D",
+  // LINE (existing /links buttons, PR #5)
+  "line-stickers": "https://store.line.me/stickershop/author/6584850/ko",
+  "line-emoji": "https://store.line.me/emojishop/author/12802706/ko",
+  "line-dubu-cat": "https://line.me/S/sticker/37065860",
+  // Deezer artist PLOMUS (promo-strategy §2)
+  deezer: "https://www.deezer.com/artist/421403982",
+  // Payhip store (promo-strategy §2, link-hub-draft.html)
+  "payhip-store": "https://payhip.com/PlomusCreatorUtilityHub",
+  // WEBTOON CANVAS Hogu Escape, 18+ (promo-strategy §2)
+  "webtoon-hogu-escape": "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921",
+  // 목적지 URL 필요 (not routable until a documented URL exists):
+  // "resin-checklist": 무료 레진 출력 사전 점검표 — 개별 Payhip URL [미확인]
+} as const satisfies Record<string, string>;
+
+export type GoSlug = keyof typeof goLinks;
+
+export function resolveGoSlug(slug: string): string | null {
+  return Object.hasOwn(goLinks, slug) ? goLinks[slug as GoSlug] : null;
+}
+
+export const utmKeys = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
+type UtmKey = (typeof utmKeys)[number];
+export type Utm = Partial<Record<UtmKey, string>>;
+
+// Accept only short tag-like values (utm-rules.md: lowercase/hyphen, work_id
+// like P6-0101). Anything else (emails, free text, long strings) is dropped.
+const utmValue = /^[A-Za-z0-9._-]{1,64}$/;
+
+type ParamSource =
+  | URLSearchParams
+  | Record<string, string | string[] | undefined>;
+
+function readParam(source: ParamSource, key: string): string | undefined {
+  const raw =
+    source instanceof URLSearchParams ? source.get(key) ?? undefined : source[key];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value !== undefined && utmValue.test(value) ? value : undefined;
+}
+
+export function pickUtm(source: ParamSource): Utm {
+  const utm: Utm = {};
+  for (const key of utmKeys) {
+    const value = readParam(source, key);
+    if (value) utm[key] = value;
+  }
+  return utm;
+}
+
+// /links buttons: forward incoming UTM; without an incoming source the click
+// is tagged as an internal hub click (utm-rules.md §3: utm_source=hub&utm_medium=bio).
+export function goHref(slug: GoSlug, incoming: Utm): string {
+  const utm: Utm = incoming.utm_source ? incoming : { utm_source: "hub", utm_medium: "bio" };
+  const query = new URLSearchParams();
+  for (const key of utmKeys) {
+    const value = utm[key];
+    if (value) query.set(key, value);
+  }
+  const qs = query.toString();
+  return `/go/${slug}${qs ? `?${qs}` : ""}`;
+}
+
+// Referer is reduced to its origin so paths/queries (which may carry personal
+// data) never reach the log. No IP, user agent or cookies are logged.
+export function refererOrigin(referer: string | null): string | null {
+  if (!referer) return null;
+  try {
+    const url = new URL(referer);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildClickLog(input: {
+  slug: string;
+  searchParams: URLSearchParams;
+  referer: string | null;
+  now: Date;
+}) {
+  const utm = pickUtm(input.searchParams);
+  return {
+    event: "go_click",
+    slug: input.slug,
+    utm_source: utm.utm_source ?? null,
+    utm_medium: utm.utm_medium ?? null,
+    utm_campaign: utm.utm_campaign ?? null,
+    utm_content: utm.utm_content ?? null,
+    referer: refererOrigin(input.referer),
+    ts: input.now.toISOString(),
+  };
+}

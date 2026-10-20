@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ts = require('typescript');
+const root = path.resolve(__dirname, '..');
+
+function load(relativePath) {
+  const output = ts.transpileModule(fs.readFileSync(path.join(root, relativePath), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const moduleExports = {};
+  vm.runInNewContext(output, {
+    exports: moduleExports, URL, URLSearchParams,
+    require(id) { throw Error(`Unexpected dependency: ${id}`); },
+  }, { filename: relativePath });
+  return moduleExports;
+}
+const go = load('src/lib/goLinks.ts');
+const plain = value => JSON.parse(JSON.stringify(value));
+
+test('allow-listed slugs resolve to exact documented URLs', () => {
+  assert.equal(go.resolveGoSlug('kdp-little-fixers'), 'https://www.amazon.com/dp/B0HMK8HD7D');
+  assert.equal(go.resolveGoSlug('line-dubu-cat'), 'https://line.me/S/sticker/37065860');
+  for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
+});
+
+test('unknown or prototype slugs do not resolve', () => {
+  for (const slug of ['unknown', 'resin-checklist', '__proto__', 'constructor', 'toString', 'https://evil.example', '']) {
+    assert.equal(go.resolveGoSlug(slug), null, slug);
+  }
+});
+
+test('goHref forwards incoming UTM and defaults to hub/bio', () => {
+  assert.equal(go.goHref('deezer', {}), '/go/deezer?utm_source=hub&utm_medium=bio');
+  assert.equal(
+    go.goHref('deezer', { utm_source: 'instagram', utm_medium: 'bio', utm_campaign: 'hub', utm_content: 'P6-0101' }),
+    '/go/deezer?utm_source=instagram&utm_medium=bio&utm_campaign=hub&utm_content=P6-0101',
+  );
+});
+
+test('pickUtm drops non tag-like values', () => {
+  assert.deepEqual(plain(go.pickUtm({ utm_source: 'a@b.com', utm_medium: ['bio', 'x'], utm_campaign: 'x'.repeat(65), other: 'y' })), { utm_medium: 'bio' });
+});
+
+test('click log keeps only slug, UTM, referer origin and time', () => {
+  const entry = go.buildClickLog({
+    slug: 'deezer',
+    searchParams: new URLSearchParams('utm_source=x&utm_medium=bio&utm_campaign=hub&email=a@b.com'),
+    referer: 'https://www.instagram.com/some/path?user=kim',
+    now: new Date('2026-10-20T05:00:00Z'),
+  });
+  assert.deepEqual(plain(entry), {
+    event: 'go_click', slug: 'deezer', utm_source: 'x', utm_medium: 'bio', utm_campaign: 'hub',
+    utm_content: null, referer: 'https://www.instagram.com', ts: '2026-10-20T05:00:00.000Z',
+  });
+  assert.equal(go.refererOrigin('javascript:alert(1)'), null);
+  assert.equal(go.refererOrigin('not a url'), null);
+  assert.equal(go.refererOrigin(null), null);
+});

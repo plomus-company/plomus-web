@@ -457,16 +457,30 @@ test.describe("public pages", () => {
 });
 
 test.describe("/links link-in-bio", () => {
-  const lineStoreLinks = [
-    ["LINE 스티커 전체 보기", "https://store.line.me/stickershop/author/6584850/ko"],
-    ["LINE 이모지 전체 보기", "https://store.line.me/emojishop/author/12802706/ko"],
+  // [accessible name, /go slug, allow-listed destination]
+  const storeButtons = [
+    ["레진 출력 기록장 $2.99", "resin-logbook", "https://payhip.com/b/YhSPC"],
+    ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
+    ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
+    ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
+    ["LINE 스티커 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
+    ["LINE 이모지 전체 보기", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
+    ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
+    ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
+    ["Payhip 상점 전체", "payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
+    ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
   ] as const;
 
-  for (const path of [
-    "/links",
-    "/links?utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
-  ]) {
-    test(`${path} renders LINE store buttons`, async ({ page }) => {
+  const cases = [
+    { path: "/links", forwarded: "utm_source=hub&utm_medium=bio" },
+    {
+      path: "/links?utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
+      forwarded: "utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
+    },
+  ];
+
+  for (const { path, forwarded } of cases) {
+    test(`${path} renders store buttons via /go with UTM`, async ({ page }) => {
       const response = await page.goto(path);
 
       expect(response?.status()).toBe(200);
@@ -475,20 +489,91 @@ test.describe("/links link-in-bio", () => {
 
       const list = page.getByTestId("links-list");
       const items = list.getByRole("link");
-      for (const [index, [name, href]] of lineStoreLinks.entries()) {
+      for (const [index, [name, slug]] of storeButtons.entries()) {
         const link = list.getByRole("link", { name, exact: true });
         await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toHaveAttribute("href", `/go/${slug}?${forwarded}`);
         await expect(link).toHaveAttribute("target", "_blank");
         await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-        await expect(items.nth(index)).toHaveText(name);
+        await expect(items.nth(index)).toHaveAccessibleName(name);
       }
 
-      // Existing Dubu Cat sticker link stays unchanged.
-      await expect(list.getByRole("link", { name: "LINE 스티커", exact: true })).toHaveAttribute(
+      // Checklist has no documented destination yet, so it stays hidden.
+      await expect(list.getByText("사전 점검표")).toHaveCount(0);
+      // Social links stay direct.
+      await expect(list.getByRole("link", { name: "YouTube PLoMUS Music", exact: true })).toHaveAttribute(
         "href",
-        "https://line.me/S/sticker/37065860",
+        "https://www.youtube.com/@plomusmusic",
       );
+      await expect(list.getByRole("link", { name: "홈페이지", exact: true })).toHaveAttribute(
+        "href",
+        "https://www.plomus.com/",
+      );
+    });
+  }
+
+  test("webtoon button shows a visible 18+ badge", async ({ page }) => {
+    await page.goto("/links");
+    const webtoon = page.getByRole("link", { name: "WEBTOON Hogu Escape (18세 이상)", exact: true });
+    const badge = webtoon.getByTestId("adult-badge");
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveText("18+");
+    await expect(page.getByTestId("adult-badge")).toHaveCount(1);
+  });
+
+  test("unsafe incoming UTM values are not forwarded", async ({ page }) => {
+    await page.goto("/links?utm_source=a%40b.com&utm_medium=bio&utm_campaign=hub");
+    await expect(page.getByRole("link", { name: "Payhip 상점 전체", exact: true })).toHaveAttribute(
+      "href",
+      "/go/payhip-store?utm_source=hub&utm_medium=bio",
+    );
+  });
+});
+
+test.describe("/go click redirects", () => {
+  const allowed = [
+    ["resin-logbook", "https://payhip.com/b/YhSPC"],
+    ["album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
+    ["album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
+    ["kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
+    ["line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
+    ["line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
+    ["line-dubu-cat", "https://line.me/S/sticker/37065860"],
+    ["deezer", "https://www.deezer.com/artist/421403982"],
+    ["payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
+    ["webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
+  ] as const;
+
+  for (const [slug, destination] of allowed) {
+    test(`/go/${slug} answers 302 to its allow-listed destination`, async ({ request }) => {
+      const response = await request.get(`/go/${slug}?utm_source=instagram&utm_medium=bio&utm_campaign=hub`, {
+        maxRedirects: 0,
+      });
+      expect(response.status()).toBe(302);
+      expect(response.headers()["location"]).toBe(destination);
+      expect(response.headers()["cache-control"]).toContain("no-store");
+    });
+  }
+
+  test("HEAD redirects the same way", async ({ request }) => {
+    const response = await request.head("/go/deezer", { maxRedirects: 0 });
+    expect(response.status()).toBe(302);
+    expect(response.headers()["location"]).toBe("https://www.deezer.com/artist/421403982");
+    expect((await request.head("/go/unknown", { maxRedirects: 0 })).status()).toBe(404);
+  });
+
+  for (const slug of [
+    "unknown",
+    "resin-checklist",
+    "__proto__",
+    "constructor",
+    "https%3A%2F%2Fevil.example",
+    "%2F%2Fevil.example",
+  ]) {
+    test(`/go/${slug} is 404 (no open redirect)`, async ({ request }) => {
+      const response = await request.get(`/go/${slug}`, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
+      expect(response.headers()["location"]).toBeUndefined();
     });
   }
 });

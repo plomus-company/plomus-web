@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { absoluteUrl, siteConfig } from "@/data/site";
+import { type GoSlug, goHref, pickUtm } from "@/lib/goLinks";
 
 const title = "PLoMUS 플로머스";
 const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
@@ -27,12 +28,27 @@ export const metadata: Metadata = {
   },
 };
 
-// Order matters: rendered top to bottom.
-// utm_source=linkinbio only on our own site (other platforms ignore/strip it).
-const links = [
-  { label: "LINE 스티커 전체 보기", href: "https://store.line.me/stickershop/author/6584850/ko" },
-  { label: "LINE 이모지 전체 보기", href: "https://store.line.me/emojishop/author/12802706/ko" },
-  { label: "홈페이지", href: "https://plomus.com/?utm_source=linkinbio&utm_medium=social&utm_campaign=links" },
+// Order matters: rendered top to bottom (promo-strategy-1021 §3 버튼 순서).
+// Store buttons go through /go/<slug> (click log + 302); destinations live in
+// the allow-list in src/lib/goLinks.ts.
+type HubLink =
+  | { label: string; note?: string; slug: GoSlug; adult?: boolean }
+  | { label: string; note?: string; href: string };
+
+const links: readonly HubLink[] = [
+  { label: "레진 출력 기록장 $2.99", note: "Payhip · A4 PDF 84회분", slug: "resin-logbook" },
+  // 목적지 URL 필요: 무료 레진 출력 사전 점검표 — 개별 Payhip URL [미확인]이라 숨김.
+  // { label: "무료 레진 출력 사전 점검표", slug: "resin-checklist" },
+  { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
+  { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
+  { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
+  { label: "LINE 스티커 전체 보기", slug: "line-stickers" },
+  { label: "LINE 이모지 전체 보기", slug: "line-emoji" },
+  { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
+  { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
+  { label: "Payhip 상점 전체", note: "PLoMUS Creator Utility Hub", slug: "payhip-store" },
+  { label: "WEBTOON Hogu Escape", note: "영어 CANVAS · 50화 완결 · 성인 작품", slug: "webtoon-hogu-escape", adult: true },
+  { label: "홈페이지", href: "https://www.plomus.com/" },
   { label: "X", href: "https://x.com/plomus_official" },
   { label: "Instagram", href: "https://www.instagram.com/plomus_official" },
   { label: "Threads", href: "https://www.threads.com/@plomus_official" },
@@ -40,10 +56,14 @@ const links = [
   { label: "YouTube PLoMUS Music", href: "https://www.youtube.com/@plomusmusic" },
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
   { label: "네이버 블로그", href: "https://blog.naver.com/plomuslab" },
-  { label: "LINE 스티커", href: "https://line.me/S/sticker/37065860" },
-] as const;
+];
 
-export default function LinksPage() {
+type LinksPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function LinksPage({ searchParams }: LinksPageProps) {
+  const utm = pickUtm(await searchParams);
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center px-5 py-10">
       <Image
@@ -58,18 +78,39 @@ export default function LinksPage() {
       <h1 className="mt-4 text-2xl font-bold tracking-[-0.02em]">{title}</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">{tagline}</p>
       <ul className="mt-8 flex w-full flex-col gap-3" data-testid="links-list">
-        {links.map((link) => (
-          <li key={link.href}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full rounded-xl border border-border bg-background px-4 py-3.5 text-center text-base font-semibold transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2"
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
+        {links.map((link) => {
+          const href = "slug" in link ? goHref(link.slug, utm) : link.href;
+          const adult = "slug" in link && link.adult;
+          const noteId = link.note ? `note-${"slug" in link ? link.slug : link.label}` : undefined;
+          return (
+            <li key={link.label}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={adult ? `${link.label} (18세 이상)` : link.label}
+                aria-describedby={noteId}
+                className="block w-full rounded-xl border border-border bg-background px-4 py-3.5 text-center text-base font-semibold transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2"
+              >
+                <span className="inline-flex items-center justify-center gap-2">
+                  {link.label}
+                  {adult ? (
+                    <span
+                      data-testid="adult-badge"
+                      aria-hidden="true"
+                      className="rounded-md bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white"
+                    >
+                      18+
+                    </span>
+                  ) : null}
+                </span>
+                {link.note ? (
+                  <span id={noteId} className="mt-0.5 block text-xs font-normal opacity-70">{link.note}</span>
+                ) : null}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
