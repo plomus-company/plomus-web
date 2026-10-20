@@ -455,3 +455,40 @@ test.describe("public pages", () => {
     ]);
   });
 });
+
+test.describe("/links link-in-bio", () => {
+  const lineStoreLinks = [
+    ["LINE 스티커 전체 보기", "https://store.line.me/stickershop/author/6584850/ko"],
+    ["LINE 이모지 전체 보기", "https://store.line.me/emojishop/author/12802706/ko"],
+  ] as const;
+
+  for (const path of [
+    "/links",
+    "/links?utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
+  ]) {
+    test(`${path} renders LINE store buttons`, async ({ page }) => {
+      const response = await page.goto(path);
+
+      expect(response?.status()).toBe(200);
+      // UTM query strings must survive (no redirect or rewrite drops them).
+      expect(new URL(page.url()).search).toBe(new URL(path, "http://x").search);
+
+      const list = page.getByTestId("links-list");
+      const items = list.getByRole("link");
+      for (const [index, [name, href]] of lineStoreLinks.entries()) {
+        const link = list.getByRole("link", { name, exact: true });
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        await expect(items.nth(index)).toHaveText(name);
+      }
+
+      // Existing Dubu Cat sticker link stays unchanged.
+      await expect(list.getByRole("link", { name: "LINE 스티커", exact: true })).toHaveAttribute(
+        "href",
+        "https://line.me/S/sticker/37065860",
+      );
+    });
+  }
+});
