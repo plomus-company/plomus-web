@@ -460,6 +460,7 @@ test.describe("/links link-in-bio", () => {
   // [accessible name, /go slug, allow-listed destination]
   const storeButtons = [
     ["레진 출력 기록장 $2.99", "resin-logbook", "https://payhip.com/b/YhSPC"],
+    ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
     ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
     ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
@@ -498,8 +499,13 @@ test.describe("/links link-in-bio", () => {
         await expect(items.nth(index)).toHaveAccessibleName(name);
       }
 
-      // Checklist has no documented destination yet, so it stays hidden.
-      await expect(list.getByText("사전 점검표")).toHaveCount(0);
+      // Checklist button is shown and its /go link answers 302 to Payhip.
+      const checklist = list.getByRole("link", { name: "무료 레진 출력 사전 점검표", exact: true });
+      await expect(checklist).toBeVisible();
+      const checklistHref = await checklist.getAttribute("href");
+      const checklistGo = await page.request.get(checklistHref!, { maxRedirects: 0 });
+      expect(checklistGo.status()).toBe(302);
+      expect(checklistGo.headers()["location"]).toBe("https://payhip.com/b/GZ1Kx");
       // Social links stay direct.
       await expect(list.getByRole("link", { name: "YouTube PLoMUS Music", exact: true })).toHaveAttribute(
         "href",
@@ -533,6 +539,7 @@ test.describe("/links link-in-bio", () => {
 test.describe("/go click redirects", () => {
   const allowed = [
     ["resin-logbook", "https://payhip.com/b/YhSPC"],
+    ["resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
     ["album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
     ["kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
@@ -564,7 +571,7 @@ test.describe("/go click redirects", () => {
 
   for (const slug of [
     "unknown",
-    "resin-checklist",
+    "VzfuS",
     "__proto__",
     "constructor",
     "https%3A%2F%2Fevil.example",

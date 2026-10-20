@@ -37,8 +37,7 @@ type HubLink =
 
 const links: readonly HubLink[] = [
   { label: "레진 출력 기록장 $2.99", note: "Payhip · A4 PDF 84회분", slug: "resin-logbook" },
-  // 목적지 URL 필요: 무료 레진 출력 사전 점검표 — 개별 Payhip URL [미확인]이라 숨김.
-  // { label: "무료 레진 출력 사전 점검표", slug: "resin-checklist" },
+  { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
   { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
   { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
   { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },

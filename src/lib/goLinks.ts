@@ -11,6 +11,8 @@
 export const goLinks = {
   // Payhip 레진 출력 기록장 US$2.99 (promo-strategy §2)
   "resin-logbook": "https://payhip.com/b/YhSPC",
+  // Payhip 무료 레진 출력 사전 점검표 (P6 확정 10/20 14:30 KST, Payhip Active)
+  "resin-checklist": "https://payhip.com/b/GZ1Kx",
   // DistroKid HyperFollow 사전 저장 (promo-strategy §2)
   "album-a-presave": "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings",
   "album-b-presave": "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave",
@@ -26,8 +28,6 @@ export const goLinks = {
   "payhip-store": "https://payhip.com/PlomusCreatorUtilityHub",
   // WEBTOON CANVAS Hogu Escape, 18+ (promo-strategy §2)
   "webtoon-hogu-escape": "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921",
-  // 목적지 URL 필요 (not routable until a documented URL exists):
-  // "resin-checklist": 무료 레진 출력 사전 점검표 — 개별 Payhip URL [미확인]
 } as const satisfies Record<string, string>;
 
 export type GoSlug = keyof typeof goLinks;

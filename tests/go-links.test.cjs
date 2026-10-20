@@ -23,11 +23,13 @@ const plain = value => JSON.parse(JSON.stringify(value));
 test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('kdp-little-fixers'), 'https://www.amazon.com/dp/B0HMK8HD7D');
   assert.equal(go.resolveGoSlug('line-dubu-cat'), 'https://line.me/S/sticker/37065860');
+  assert.equal(go.resolveGoSlug('resin-checklist'), 'https://payhip.com/b/GZ1Kx');
+  assert.equal(Object.keys(go.goLinks).length, 11);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
 });
 
 test('unknown or prototype slugs do not resolve', () => {
-  for (const slug of ['unknown', 'resin-checklist', '__proto__', 'constructor', 'toString', 'https://evil.example', '']) {
+  for (const slug of ['unknown', 'VzfuS', 'dECb7', '__proto__', 'constructor', 'toString', 'https://evil.example', '']) {
     assert.equal(go.resolveGoSlug(slug), null, slug);
   }
 });
