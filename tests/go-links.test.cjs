@@ -27,8 +27,24 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('spotify'), 'https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa');
   assert.equal(go.resolveGoSlug('album-a-presave'), 'https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings');
   assert.equal(go.resolveGoSlug('album-b-presave'), 'https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave');
-  assert.equal(Object.keys(go.goLinks).length, 12);
+  assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO');
+  assert.equal(Object.keys(go.goLinks).length, 13);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
+});
+
+test('new-release slug reads the single newRelease entry and keeps the artist slug separate', () => {
+  assert.deepEqual(plain(go.newRelease), {
+    title: 'Backyard Signals', workId: 'P1-7016', url: 'https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO',
+  });
+  assert.equal(go.resolveGoSlug('new-release'), go.newRelease.url);
+  // The existing "Spotify에서 PLOMUS 듣기" button keeps the artist page.
+  assert.equal(go.resolveGoSlug('spotify'), 'https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa');
+  // Hub default: no campaign for the new release, work_id P6-0006; incoming UTM passes through.
+  assert.equal(go.goHref('new-release', {}), '/go/new-release?utm_source=hub&utm_medium=bio&utm_content=P6-0006');
+  assert.equal(
+    go.goHref('new-release', { utm_source: 'x', utm_medium: 'bio', utm_campaign: 'hub', utm_content: 'P6-0009' }),
+    '/go/new-release?utm_source=x&utm_medium=bio&utm_campaign=hub&utm_content=P6-0009',
+  );
 });
 
 test('unknown or prototype slugs do not resolve', () => {
@@ -64,7 +80,7 @@ test('hub default adds the mapped campaign and P6-0006; incoming UTM is never ov
     '/go/line-stickers?utm_source=hub&utm_medium=bio&utm_campaign=line-stickers&utm_content=P6-0006',
   );
   // Buttons not in the rule table get no campaign.
-  for (const slug of ['album-a-presave', 'album-b-presave', 'spotify', 'line-emoji', 'line-dubu-cat', 'deezer', 'payhip-store', 'webtoon-hogu-escape']) {
+  for (const slug of ['new-release', 'album-a-presave', 'album-b-presave', 'spotify', 'line-emoji', 'line-dubu-cat', 'deezer', 'payhip-store', 'webtoon-hogu-escape']) {
     assert.equal(go.goHref(slug, {}), `/go/${slug}?utm_source=hub&utm_medium=bio&utm_content=P6-0006`, slug);
   }
   // Incoming UTM (X / YouTube profile links) passes through untouched, even for mapped buttons.

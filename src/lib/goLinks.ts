@@ -9,7 +9,19 @@
 // Buttons whose destination is not documented yet are listed at the bottom
 // as comments and are NOT routable ("목적지 URL 필요").
 
+// New-release card at the top of /links (CEO approved via coordinator, 10/21).
+// Swap the release here ONLY: the card text and the stable /go/new-release
+// slug both read from this one entry. Spotify URL verified 10/21 12:1x KST
+// (og:title "Backyard Signals - EP by PLOMUS"). Next: "Letters by the Water".
+export const newRelease = {
+  title: "Backyard Signals",
+  workId: "P1-7016",
+  url: "https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO",
+} as const;
+
 export const goLinks = {
+  // Current new release (see newRelease above; stable slug for swapping)
+  "new-release": newRelease.url,
   // Payhip 레진 출력 기록장 US$2.99 (promo-strategy §2)
   "resin-logbook": "https://payhip.com/b/YhSPC",
   // Payhip 무료 레진 출력 사전 점검표 (P6 확정 10/20 14:30 KST, Payhip Active)

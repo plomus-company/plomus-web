@@ -504,6 +504,18 @@ test.describe("/links link-in-bio", () => {
       // UTM query strings must survive (no redirect or rewrite drops them).
       expect(new URL(page.url()).search).toBe(new URL(path, "http://x").search);
 
+      // New-release card is the first link on the page, above every button.
+      const card = page.getByTestId("new-release").getByRole("link", { name: "신곡 Backyard Signals", exact: true });
+      await expect(card).toBeVisible();
+      await expect(card).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
+      await expect(card).toHaveAttribute("target", "_blank");
+      await expect(card).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(card).toContainText("Spotify에서 듣기");
+      await expect(page.locator("main a[href]").first()).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
+      const cardGo = await page.request.get((await card.getAttribute("href"))!, { maxRedirects: 0 });
+      expect(cardGo.status()).toBe(302);
+      expect(cardGo.headers()["location"]).toBe("https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO");
+
       const list = page.getByTestId("links-list");
       const items = list.getByRole("link");
       for (const [index, [name, slug]] of storeButtons.entries()) {
@@ -567,6 +579,7 @@ test.describe("/links link-in-bio", () => {
 
 test.describe("/go click redirects", () => {
   const allowed = [
+    ["new-release", "https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO"],
     ["resin-logbook", "https://payhip.com/b/YhSPC"],
     ["resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],

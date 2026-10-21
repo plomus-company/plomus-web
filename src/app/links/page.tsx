@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { absoluteUrl, siteConfig } from "@/data/site";
-import { type GoSlug, goHref, pickUtm } from "@/lib/goLinks";
+import { type GoSlug, goHref, newRelease, pickUtm } from "@/lib/goLinks";
 
 const title = "PLoMUS 플로머스";
 const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
@@ -84,7 +84,23 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
       />
       <h1 className="mt-4 text-2xl font-bold tracking-[-0.02em]">{title}</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">{tagline}</p>
-      <ul className="mt-8 flex w-full flex-col gap-3" data-testid="links-list">
+      {/* New-release card: always first, above every other button. Data comes
+          from `newRelease` in src/lib/goLinks.ts (one entry to swap). */}
+      <section className="mt-8 w-full" aria-label="신곡" data-testid="new-release">
+        <a
+          href={goHref("new-release", utm)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`신곡 ${newRelease.title}`}
+          aria-describedby="note-new-release"
+          className="block w-full rounded-xl border-2 border-foreground bg-foreground px-4 py-4 text-center text-background transition-opacity hover:opacity-85 focus-visible:outline-2"
+        >
+          <span className="block text-xs font-bold uppercase tracking-[0.12em] opacity-80">New</span>
+          <span className="mt-1 block text-lg font-bold">신곡 {newRelease.title}</span>
+          <span id="note-new-release" className="mt-0.5 block text-sm font-normal opacity-80">Spotify에서 듣기</span>
+        </a>
+      </section>
+      <ul className="mt-3 flex w-full flex-col gap-3" data-testid="links-list">
         {links.map((link) => {
           const href = "slug" in link ? goHref(link.slug, utm) : link.href;
           const adult = "slug" in link && link.adult;
