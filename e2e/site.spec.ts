@@ -473,11 +473,26 @@ test.describe("/links link-in-bio", () => {
     ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
   ] as const;
 
-  const cases = [
-    { path: "/links", forwarded: "utm_source=hub&utm_medium=bio" },
+  // Hub default (no incoming UTM): utm_campaign only for the buttons listed in
+  // P6-promo-workid-1021.md §1, utm_content = hub work_id P6-0006.
+  const hubCampaigns: Record<string, string> = {
+    "resin-logbook": "resin-logbook",
+    "resin-checklist": "resin-checklist",
+    "kdp-little-fixers": "little-fixers",
+    "line-stickers": "line-stickers",
+  };
+  const hubDefault = (slug: string) =>
+    `utm_source=hub&utm_medium=bio${hubCampaigns[slug] ? `&utm_campaign=${hubCampaigns[slug]}` : ""}&utm_content=P6-0006`;
+
+  const cases: { path: string; forwarded: (slug: string) => string }[] = [
+    { path: "/links", forwarded: hubDefault },
     {
       path: "/links?utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
-      forwarded: "utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
+      forwarded: () => "utm_source=x&utm_medium=social&utm_campaign=P4-line-promo",
+    },
+    {
+      path: "/links?utm_source=x&utm_medium=bio&utm_campaign=hub&utm_content=P6-0009",
+      forwarded: () => "utm_source=x&utm_medium=bio&utm_campaign=hub&utm_content=P6-0009",
     },
   ];
 
@@ -494,7 +509,7 @@ test.describe("/links link-in-bio", () => {
       for (const [index, [name, slug]] of storeButtons.entries()) {
         const link = list.getByRole("link", { name, exact: true });
         await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", `/go/${slug}?${forwarded}`);
+        await expect(link).toHaveAttribute("href", `/go/${slug}?${forwarded(slug)}`);
         await expect(link).toHaveAttribute("target", "_blank");
         await expect(link).toHaveAttribute("rel", "noopener noreferrer");
         await expect(items.nth(index)).toHaveAccessibleName(name);
@@ -541,7 +556,11 @@ test.describe("/links link-in-bio", () => {
     await page.goto("/links?utm_source=a%40b.com&utm_medium=bio&utm_campaign=hub");
     await expect(page.getByRole("link", { name: "Payhip 상점 전체", exact: true })).toHaveAttribute(
       "href",
-      "/go/payhip-store?utm_source=hub&utm_medium=bio",
+      "/go/payhip-store?utm_source=hub&utm_medium=bio&utm_content=P6-0006",
+    );
+    await expect(page.getByRole("link", { name: "레진 출력 기록장 $2.99", exact: true })).toHaveAttribute(
+      "href",
+      "/go/resin-logbook?utm_source=hub&utm_medium=bio&utm_campaign=resin-logbook&utm_content=P6-0006",
     );
   });
 });

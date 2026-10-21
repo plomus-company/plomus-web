@@ -38,11 +38,46 @@ test('unknown or prototype slugs do not resolve', () => {
 });
 
 test('goHref forwards incoming UTM and defaults to hub/bio', () => {
-  assert.equal(go.goHref('deezer', {}), '/go/deezer?utm_source=hub&utm_medium=bio');
+  assert.equal(go.goHref('deezer', {}), '/go/deezer?utm_source=hub&utm_medium=bio&utm_content=P6-0006');
   assert.equal(
     go.goHref('deezer', { utm_source: 'instagram', utm_medium: 'bio', utm_campaign: 'hub', utm_content: 'P6-0101' }),
     '/go/deezer?utm_source=instagram&utm_medium=bio&utm_campaign=hub&utm_content=P6-0101',
   );
+});
+
+test('hub default adds the mapped campaign and P6-0006; incoming UTM is never overwritten', () => {
+  assert.equal(go.hubWorkId, 'P6-0006');
+  assert.equal(
+    go.goHref('resin-logbook', {}),
+    '/go/resin-logbook?utm_source=hub&utm_medium=bio&utm_campaign=resin-logbook&utm_content=P6-0006',
+  );
+  assert.equal(
+    go.goHref('resin-checklist', {}),
+    '/go/resin-checklist?utm_source=hub&utm_medium=bio&utm_campaign=resin-checklist&utm_content=P6-0006',
+  );
+  assert.equal(
+    go.goHref('kdp-little-fixers', {}),
+    '/go/kdp-little-fixers?utm_source=hub&utm_medium=bio&utm_campaign=little-fixers&utm_content=P6-0006',
+  );
+  assert.equal(
+    go.goHref('line-stickers', {}),
+    '/go/line-stickers?utm_source=hub&utm_medium=bio&utm_campaign=line-stickers&utm_content=P6-0006',
+  );
+  // Buttons not in the rule table get no campaign.
+  for (const slug of ['album-a-presave', 'album-b-presave', 'spotify', 'line-emoji', 'line-dubu-cat', 'deezer', 'payhip-store', 'webtoon-hogu-escape']) {
+    assert.equal(go.goHref(slug, {}), `/go/${slug}?utm_source=hub&utm_medium=bio&utm_content=P6-0006`, slug);
+  }
+  // Incoming UTM (X / YouTube profile links) passes through untouched, even for mapped buttons.
+  assert.equal(
+    go.goHref('resin-logbook', { utm_source: 'x', utm_medium: 'bio', utm_campaign: 'hub', utm_content: 'P6-0009' }),
+    '/go/resin-logbook?utm_source=x&utm_medium=bio&utm_campaign=hub&utm_content=P6-0009',
+  );
+  assert.equal(
+    go.goHref('line-stickers', { utm_source: 'youtube', utm_medium: 'bio', utm_campaign: 'hub', utm_content: 'P6-0010' }),
+    '/go/line-stickers?utm_source=youtube&utm_medium=bio&utm_campaign=hub&utm_content=P6-0010',
+  );
+  // Incoming source without campaign/content gets neither added.
+  assert.equal(go.goHref('resin-checklist', { utm_source: 'x', utm_medium: 'bio' }), '/go/resin-checklist?utm_source=x&utm_medium=bio');
 });
 
 test('pickUtm drops non tag-like values', () => {

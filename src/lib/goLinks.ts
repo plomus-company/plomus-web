@@ -74,10 +74,33 @@ export function pickUtm(source: ParamSource): Utm {
   return utm;
 }
 
-// /links buttons: forward incoming UTM; without an incoming source the click
-// is tagged as an internal hub click (utm-rules.md §3: utm_source=hub&utm_medium=bio).
+// work_id of the /links hub page itself (P6-promo-workid-1021.md §1: P6-0006 is
+// the one number for every /links hub button; utm-rules.md §2: work_id stays
+// uppercase).
+export const hubWorkId = "P6-0006";
+
+// Per-button utm_campaign for hub clicks, ONLY for the buttons whose full link
+// is listed in P6-promo-workid-1021.md §1 (U1, U2, U10, U12). Other buttons get
+// no campaign.
+export const hubCampaigns: Partial<Record<GoSlug, string>> = {
+  "resin-logbook": "resin-logbook",
+  "resin-checklist": "resin-checklist",
+  "kdp-little-fixers": "little-fixers",
+  "line-stickers": "line-stickers",
+};
+
+// /links buttons: forward incoming UTM untouched; without an incoming source the
+// click is tagged as an internal hub click (utm-rules.md §3:
+// utm_source=hub&utm_medium=bio, plus the button's campaign and the hub work_id).
 export function goHref(slug: GoSlug, incoming: Utm): string {
-  const utm: Utm = incoming.utm_source ? incoming : { utm_source: "hub", utm_medium: "bio" };
+  const utm: Utm = incoming.utm_source
+    ? incoming
+    : {
+        utm_source: "hub",
+        utm_medium: "bio",
+        utm_campaign: Object.hasOwn(hubCampaigns, slug) ? hubCampaigns[slug] : undefined,
+        utm_content: hubWorkId,
+      };
   const query = new URLSearchParams();
   for (const key of utmKeys) {
     const value = utm[key];
