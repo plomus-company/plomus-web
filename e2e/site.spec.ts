@@ -456,6 +456,24 @@ test.describe("public pages", () => {
   });
 });
 
+test.describe("/links Spotify artist button", () => {
+  test("links to the PLOMUS Spotify artist page next to YouTube PLoMUS Music", async ({ page }) => {
+    const response = await page.goto("/links");
+    expect(response?.status()).toBe(200);
+
+    const list = page.getByTestId("links-list");
+    const spotify = list.getByRole("link", { name: "Spotify에서 PLOMUS 듣기", exact: true });
+    await expect(spotify).toBeVisible();
+    await expect(spotify).toHaveAttribute("href", "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa");
+    await expect(spotify).toHaveAttribute("target", "_blank");
+    await expect(spotify).toHaveAttribute("rel", "noopener noreferrer");
+
+    // Music links stay together: Spotify comes right after YouTube PLoMUS Music.
+    const labels = await list.getByRole("link").allTextContents();
+    expect(labels.indexOf("Spotify에서 PLOMUS 듣기")).toBe(labels.indexOf("YouTube PLoMUS Music") + 1);
+  });
+});
+
 test.describe("/links link-in-bio", () => {
   const lineStoreLinks = [
     ["LINE 스티커 전체 보기", "https://store.line.me/stickershop/author/6584850/ko"],

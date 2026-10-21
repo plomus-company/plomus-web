@@ -38,6 +38,7 @@ const links = [
   { label: "Threads", href: "https://www.threads.com/@plomus_official" },
   { label: "YouTube 플로머스 실용픽", href: "https://www.youtube.com/@plomuspick" },
   { label: "YouTube PLoMUS Music", href: "https://www.youtube.com/@plomusmusic" },
+  { label: "Spotify에서 PLOMUS 듣기", href: "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa" },
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
   { label: "네이버 블로그", href: "https://blog.naver.com/plomuslab" },
   { label: "LINE 스티커", href: "https://line.me/S/sticker/37065860" },
