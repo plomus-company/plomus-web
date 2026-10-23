@@ -10,7 +10,7 @@ const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
 // it names only what this page links to. Not approved yet.
 const description =
   "앨범 사전 저장·Spotify 음악, 레진 출력 기록장·무료 점검표, Little Fixers 그림책, LINE 스티커 — PLoMUS 공식 링크 모음";
-const ogImage = absoluteUrl("/links/plomus-logo-512.png");
+const ogImage = absoluteUrl("/links/plomus-avatar.png");
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Links` },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title,
     description,
     locale: "ko_KR",
-    images: [{ url: ogImage, width: 512, height: 512, alt: title }],
+    images: [{ url: ogImage, width: 1080, height: 1080, alt: title }],
   },
   twitter: {
     card: "summary",
@@ -62,7 +62,9 @@ const links: readonly HubLink[] = [
   { label: "YouTube 플로머스 실용픽", href: "https://www.youtube.com/@plomuspick" },
   { label: "YouTube PLoMUS Music", href: "https://www.youtube.com/@plomusmusic" },
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/admin-plomus-0799a643b/" },
   { label: "네이버 블로그", href: "https://blog.naver.com/plomuslab" },
+  { label: "Blogger", href: "https://plomus-creator-utility.blogspot.com/" },
 ];
 
 type LinksPageProps = {
@@ -74,7 +76,7 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center px-5 py-10">
       <Image
-        src="/links/plomus-logo.webp"
+        src="/links/plomus-avatar.png"
         alt="PLoMUS 로고"
         width={96}
         height={96}
