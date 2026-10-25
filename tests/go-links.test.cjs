@@ -27,14 +27,14 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('spotify'), 'https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa');
   assert.equal(go.resolveGoSlug('album-a-presave'), 'https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings');
   assert.equal(go.resolveGoSlug('album-b-presave'), 'https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave');
-  assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO');
+  assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu');
   assert.equal(Object.keys(go.goLinks).length, 13);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
 });
 
 test('new-release slug reads the single newRelease entry and keeps the artist slug separate', () => {
   assert.deepEqual(plain(go.newRelease), {
-    title: 'Backyard Signals', workId: 'P1-7016', url: 'https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO',
+    title: 'An Hour at the Workbench', workId: null, releaseDate: '2026-10-23', url: 'https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu',
   });
   assert.equal(go.resolveGoSlug('new-release'), go.newRelease.url);
   // The existing "Spotify에서 PLOMUS 듣기" button keeps the artist page.

@@ -47,8 +47,8 @@ const links: readonly HubLink[] = [
   { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
   { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
   { label: "Spotify에서 PLOMUS 듣기", note: "Spotify 아티스트 페이지", slug: "spotify" },
-  { label: "LINE 스티커 전체 보기", slug: "line-stickers" },
-  { label: "LINE 이모지 전체 보기", slug: "line-emoji" },
+  { label: "LINE 스티커·이모지 전체 보기", note: "Plomus Company · 스티커·이모지 통합 목록", slug: "line-stickers" },
+  { label: "LINE 스티커·이모지 작가 페이지", note: "위 링크와 같은 통합 상품 목록", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
   { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
   { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
@@ -88,18 +88,18 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
       <p className="mt-2 text-center text-sm text-muted-foreground">{tagline}</p>
       {/* New-release card: always first, above every other button. Data comes
           from `newRelease` in src/lib/goLinks.ts (one entry to swap). */}
-      <section className="mt-8 w-full" aria-label="신곡" data-testid="new-release">
+      <section className="mt-8 w-full" aria-label="최신 발매" data-testid="new-release">
         <a
           href={goHref("new-release", utm)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`신곡 ${newRelease.title}`}
+          aria-label={`최신 발매 ${newRelease.title}`}
           aria-describedby="note-new-release"
           className="block w-full rounded-xl border-2 border-foreground bg-foreground px-4 py-4 text-center text-background transition-opacity hover:opacity-85 focus-visible:outline-2"
         >
           <span className="block text-xs font-bold uppercase tracking-[0.12em] opacity-80">New</span>
-          <span className="mt-1 block text-lg font-bold">신곡 {newRelease.title}</span>
-          <span id="note-new-release" className="mt-0.5 block text-sm font-normal opacity-80">Spotify에서 듣기</span>
+          <span className="mt-1 block text-lg font-bold">최신 발매 {newRelease.title}</span>
+          <span id="note-new-release" className="mt-0.5 block text-sm font-normal opacity-80">{newRelease.releaseDate.replaceAll("-", ".")} 발매 · Spotify에서 듣기</span>
         </a>
       </section>
       <ul className="mt-3 flex w-full flex-col gap-3" data-testid="links-list">
