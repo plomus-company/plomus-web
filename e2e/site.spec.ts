@@ -463,8 +463,8 @@ test.describe("/links link-in-bio", () => {
     ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
     ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
     ["Spotify에서 PLOMUS 듣기", "spotify", "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa"],
-    ["LINE 스티커 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
-    ["LINE 이모지 전체 보기", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
+    ["LINE 스티커·이모지 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
+    ["LINE 스티커·이모지 작가 페이지", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
     ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
     ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
@@ -505,7 +505,7 @@ test.describe("/links link-in-bio", () => {
       expect(new URL(page.url()).search).toBe(new URL(path, "http://x").search);
 
       // New-release card is the first link on the page, above every button.
-      const card = page.getByTestId("new-release").getByRole("link", { name: "신곡 Backyard Signals", exact: true });
+      const card = page.getByTestId("new-release").getByRole("link", { name: "최신 발매 An Hour at the Workbench", exact: true });
       await expect(card).toBeVisible();
       await expect(card).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
       await expect(card).toHaveAttribute("target", "_blank");
@@ -514,7 +514,7 @@ test.describe("/links link-in-bio", () => {
       await expect(page.locator("main a[href]").first()).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
       const cardGo = await page.request.get((await card.getAttribute("href"))!, { maxRedirects: 0 });
       expect(cardGo.status()).toBe(302);
-      expect(cardGo.headers()["location"]).toBe("https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO");
+      expect(cardGo.headers()["location"]).toBe("https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu");
 
       const list = page.getByTestId("links-list");
       const items = list.getByRole("link");
@@ -579,7 +579,7 @@ test.describe("/links link-in-bio", () => {
 
 test.describe("/go click redirects", () => {
   const allowed = [
-    ["new-release", "https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO"],
+    ["new-release", "https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu"],
     ["resin-logbook", "https://payhip.com/b/YhSPC"],
     ["resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],

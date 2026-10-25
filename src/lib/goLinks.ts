@@ -11,12 +11,14 @@
 
 // New-release card at the top of /links (CEO approved via coordinator, 10/21).
 // Swap the release here ONLY: the card text and the stable /go/new-release
-// slug both read from this one entry. Spotify URL verified 10/21 12:1x KST
-// (og:title "Backyard Signals - EP by PLOMUS"). Next: "Letters by the Water".
+// slug both read from this one entry. Owner selected latest publicly released
+// work on 2026-10-25. Spotify album title, PLOMUS and release date verified
+// on that date. No automation or future release is changed by this entry.
 export const newRelease = {
-  title: "Backyard Signals",
-  workId: "P1-7016",
-  url: "https://open.spotify.com/album/0VhkjwF0DxJZIXnHmxQpKO",
+  title: "An Hour at the Workbench",
+  workId: null, // Internal work ID not verified; do not reuse the previous release ID.
+  releaseDate: "2026-10-23",
+  url: "https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu",
 } as const;
 
 export const goLinks = {
