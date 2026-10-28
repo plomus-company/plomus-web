@@ -39,6 +39,12 @@ export const goLinks = {
   "line-dubu-cat": "https://line.me/S/sticker/37065860",
   // Spotify artist PLOMUS (promo-plan-v2-1020.md, P4-audit-1020.md)
   spotify: "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa",
+  // Letters by the Water (PLOMUS, released 2026-10-21, 4 tracks). Official store
+  // URLs verified 2026-10-28: Apple Music (iTunes API + page, artist PLOMUS) and
+  // Deezer album 1126151802 (Deezer API + page, label/artist PLOMUS).
+  // Spotify intentionally omitted: album URL not verified.
+  "letters-apple-music": "https://music.apple.com/us/album/letters-by-the-water-ep/6824894391",
+  "letters-deezer": "https://www.deezer.com/album/1126151802",
   // Deezer artist PLOMUS (promo-strategy §2)
   deezer: "https://www.deezer.com/artist/421403982",
   // Payhip store (promo-strategy §2, link-hub-draft.html)

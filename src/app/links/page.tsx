@@ -47,6 +47,8 @@ const links: readonly HubLink[] = [
   { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
   { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
   { label: "Spotify에서 PLOMUS 듣기", note: "Spotify 아티스트 페이지", slug: "spotify" },
+  { label: "Letters by the Water 듣기 · Apple Music", note: "PLOMUS · 2026.10.21 발매 · 4곡", slug: "letters-apple-music" },
+  { label: "Letters by the Water 듣기 · Deezer", note: "PLOMUS · 2026.10.21 발매 · 4곡", slug: "letters-deezer" },
   { label: "LINE 스티커·이모지 전체 보기", note: "Plomus Company · 스티커·이모지 통합 목록", slug: "line-stickers" },
   { label: "LINE 스티커·이모지 작가 페이지", note: "위 링크와 같은 통합 상품 목록", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
