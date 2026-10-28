@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { absoluteUrl, siteConfig } from "@/data/site";
+import { absoluteUrl, officialProfiles, siteConfig } from "@/data/site";
 import { FirebaseAnalytics } from "@/lib/firebaseAnalytics";
 import "./globals.css";
 
@@ -34,6 +34,7 @@ const organizationJsonLd = {
   areaServed: siteConfig.serviceAreas,
   logo: absoluteUrl("/opengraph-image"),
   image: absoluteUrl("/opengraph-image"),
+  sameAs: officialProfiles,
   contactPoint: [
     {
       "@type": "ContactPoint",

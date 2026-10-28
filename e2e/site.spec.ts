@@ -350,6 +350,16 @@ test.describe("public pages", () => {
     expect(org.founder?.name).toBe("윤승범");
     expect(org.taxID).toBe("175-06-03244");
     expect(org.address?.addressCountry).toBe("KR");
+    expect(org.sameAs).toEqual(
+      expect.arrayContaining([
+        "https://x.com/plomus_official",
+        "https://www.instagram.com/plomus_official",
+        "https://www.youtube.com/@plomuspick",
+      ]),
+    );
+    expect(org.sameAs.some((url: string) => url.includes("linkedin.com"))).toBe(
+      false,
+    );
 
     const website = parsed.find((entry) => entry["@type"] === "WebSite");
     expect(website).toBeDefined();

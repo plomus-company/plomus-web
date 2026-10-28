@@ -28,6 +28,18 @@ function getFirstEnv(...keys: string[]) {
   return undefined;
 }
 
+// Brand accounts linked from /links (src/app/links/page.tsx); used as Organization sameAs.
+// The LinkedIn button there is a personal profile, so it is not listed.
+export const officialProfiles = [
+  "https://x.com/plomus_official",
+  "https://www.instagram.com/plomus_official",
+  "https://www.threads.com/@plomus_official",
+  "https://www.youtube.com/@plomuspick",
+  "https://www.youtube.com/@plomusmusic",
+  "https://www.tiktok.com/@admin.plomus",
+  "https://blog.naver.com/plomuslab",
+];
+
 export const siteConfig = {
   name: "플로머스",
   englishName: "Plomus",

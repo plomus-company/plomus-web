@@ -66,7 +66,7 @@ const links: readonly HubLink[] = [
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/admin-plomus-0799a643b/" },
   { label: "네이버 블로그", href: "https://blog.naver.com/plomuslab" },
-  { label: "Blogger", href: "https://plomus-creator-utility.blogspot.com/" },
+  { label: "Blogger", href: "https://creator-blog.plomus.com/" },
 ];
 
 type LinksPageProps = {
