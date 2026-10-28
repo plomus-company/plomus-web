@@ -11,6 +11,7 @@
     "sheets:contact:migrate": "node scripts/contact-sheet-header.mjs --apply",
     "lint": "eslint src e2e playwright.config.ts next.config.ts eslint.config.mjs",
     "typecheck": "tsc --noEmit",
+    "test:unit": "node --test tests/*.test.cjs",
     "test:e2e": "next build && playwright test",
     "test:e2e:ui": "next build && playwright test --ui",
     "test:e2e:install": "playwright install chromium"
