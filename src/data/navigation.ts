@@ -18,6 +18,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "AI 발주·제안 자동화", href: "/services/decisioning" },
       { label: "모바일 커머스 운영", href: "/services/commerce" },
       { label: "외부 배포 포트폴리오", href: "/portfolio" },
+      { label: "영어 정보 블로그", href: "/portfolio#english-blogs" },
       { label: "전체 라인업", href: "/products" },
     ],
   },

@@ -91,6 +91,26 @@ test.describe("public pages", () => {
         href,
       );
     }
+
+    const blogs = page.locator("#english-blogs");
+    await expect(
+      blogs.getByText("직접 운영하는 영어권 정보 블로그 6곳"),
+    ).toBeVisible();
+    const blogLinks = [
+      ["Air Fryer Weeknight 열기", "https://airfryer-blog.plomus.com/"],
+      ["Steady Dollar 열기", "https://money-blog.plomus.com/"],
+      ["Japan Korea Trip Planner 열기", "https://trip-blog.plomus.com/"],
+      ["Little Hands Play Lab 열기", "https://play-blog.plomus.com/"],
+      ["Easy Crochet Corner 열기", "https://crochet-blog.plomus.com/"],
+      ["Creator Utility Hub 열기", "https://creator-blog.plomus.com/"],
+    ] as const;
+
+    for (const [name, href] of blogLinks) {
+      await expect(blogs.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
   });
 
   test("mobile menu moves to contact", async ({ page, isMobile }) => {
@@ -286,6 +306,10 @@ test.describe("public pages", () => {
     const llmsText = await llms.text();
     expect(llmsText).toContain("Official site: https://www.plomus.com");
     expect(llmsText).toContain("## Verified External Portfolio");
+    expect(llmsText).toContain("## English Blogs");
+    expect(llmsText).toContain(
+      "- Easy Crochet Corner: https://crochet-blog.plomus.com/",
+    );
 
     const manifest = await request.get("/manifest.webmanifest");
     expect(manifest.ok()).toBeTruthy();

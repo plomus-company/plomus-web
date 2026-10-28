@@ -16,6 +16,7 @@ import {
   portfolioSelectionCriteria,
   portfolioVerifiedAt,
 } from "@/data/portfolio";
+import { englishBlogs, englishBlogsVerifiedAt } from "@/data/blogs";
 import {
   JsonLd,
   breadcrumbJsonLd,
@@ -261,6 +262,46 @@ export default function PortfolioPage() {
                   <Button href={service.url} external>
                     {service.name} 열기
                     <ArrowUpRight size={16} strokeWidth={1.5} />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      <Section
+        id="english-blogs"
+        tone="muted"
+        className="scroll-mt-24 py-16 lg:py-20"
+      >
+        <Container>
+          <SectionHeader
+            eyebrow="영어 정보 블로그"
+            title="직접 운영하는 영어권 정보 블로그 6곳"
+            description={`플로머스 편집팀이 1차 출처를 확인해 쓰는 영어 블로그입니다. 각 블로그의 About·Disclosure 페이지에 편집 절차와 AI 활용 방식을 공개합니다. (주소 확인일 ${englishBlogsVerifiedAt})`}
+          />
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {englishBlogs.map((blog) => (
+              <li
+                key={blog.slug}
+                className="flex flex-col rounded-xl border border-border bg-card p-6"
+              >
+                <p className="text-sm font-medium text-accent">{blog.topic}</p>
+                <h3 className="mt-2 text-xl font-bold tracking-tight text-foreground">
+                  {blog.name}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+                  {blog.summary}
+                </p>
+                <p className="mt-4 inline-flex items-center gap-2 break-all font-mono text-xs text-foreground">
+                  <Globe2 size={14} strokeWidth={1.5} aria-hidden />
+                  {blog.displayUrl}
+                </p>
+                <div className="mt-5">
+                  <Button href={blog.url} variant="outline" size="sm" external>
+                    {blog.name} 열기
+                    <ArrowUpRight size={14} strokeWidth={1.5} />
                   </Button>
                 </div>
               </li>

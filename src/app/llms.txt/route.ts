@@ -1,4 +1,5 @@
 import { portfolioServices } from "@/data/portfolio";
+import { englishBlogs } from "@/data/blogs";
 import { insights } from "@/data/insights";
 import { services } from "@/data/services";
 import { absoluteUrl, siteConfig } from "@/data/site";
@@ -18,6 +19,9 @@ export function GET() {
   );
   const portfolioLines = portfolioServices.map(
     (service) => `- ${service.name}: ${service.url} (${service.status})`,
+  );
+  const blogLines = englishBlogs.map(
+    (blog) => `- ${blog.name}: ${blog.url}`,
   );
   const insightLines = linesForLinks(
     insights.map((insight) => ({
@@ -50,6 +54,9 @@ export function GET() {
     "",
     "## Verified External Portfolio",
     ...portfolioLines,
+    "",
+    "## English Blogs",
+    ...blogLines,
     "",
     "## Insights",
     ...insightLines,
