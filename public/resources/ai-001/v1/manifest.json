@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "article": "https://creator-blog.plomus.com/2026/10/free-accurate-podcast-transcript.html",
+  "measurement_source_revision": "77111e44b659fdbd2790a82e984afe5395e9890e",
+  "files": {
+    "README.md": "6f4f60c8bbb592310b6eb19ce74d01e9cabdb7d8506940bc2886a9484e78c6b1",
+    "ami-results.csv": "d9a71371ca268e79ed0cee7445a98bd25a1b28f3abc90d411f21aa53b46f07dc",
+    "earnings21-results.csv": "7b3f138fedb5917b2c0553b517c05471c0306458c8479588577c819c0f426cbf",
+    "environment.txt": "b906388db17358e0ab479a831551e5ebff6215d7a7ad779184835994124d5630",
+    "methods/ami_reference.py": "b23961657a87cf31ed031471f0c4b250d52af431b0819661da07607a5843fa8c",
+    "methods/ami_summarize.py": "ac9f6a205b536902e11bc0b74c740310113f78d308b0278037e0d76399507d76",
+    "methods/run_all.py": "0869efc286feef59bc90ce63dc8b47cc877c660c7053bd6eba5204eb95da66ed",
+    "methods/score_wer.py": "0a2fdebb93f186f8df7c28af956e1cbfa611371279c173aaa20ab00baff088d1",
+    "methods/summarize.py": "8da82359b93034592612457ac3e7b371b5bb8ff1dc09e2f60269d2a82e620fe2",
+    "methods/transcribe.py": "e6c5bd2a033fa1a1eef16a88d0ea257da4d23442f83ba8240b224dd677e9325a",
+    "sources.md": "d4190dcf9b15ea8c19b9a88d79f1ff955d623be15dbb1f195fd9f66f093a1445",
+    "verify_results.py": "efa56dc3fd5ef972ab58d0eceb080f4f9404b4f11737582af42633e4c5f2532c"
+  },
+  "pooled": {
+    "earnings21": [
+      {
+        "model": "moonshine-base",
+        "reference_words": 6766,
+        "errors": 1177,
+        "wer_percent": 17.4,
+        "minutes_per_audio_hour": 2.8
+      },
+      {
+        "model": "moonshine-tiny",
+        "reference_words": 6766,
+        "errors": 1555,
+        "wer_percent": 22.98,
+        "minutes_per_audio_hour": 2.1
+      },
+      {
+        "model": "parakeet-tdt-0.6b-v2",
+        "reference_words": 6766,
+        "errors": 799,
+        "wer_percent": 11.81,
+        "minutes_per_audio_hour": 4.1
+      },
+      {
+        "model": "whisper-base.en",
+        "reference_words": 6766,
+        "errors": 1072,
+        "wer_percent": 15.84,
+        "minutes_per_audio_hour": 5.5
+      },
+      {
+        "model": "whisper-small.en",
+        "reference_words": 6766,
+        "errors": 848,
+        "wer_percent": 12.53,
+        "minutes_per_audio_hour": 16.9
+      },
+      {
+        "model": "whisper-tiny.en",
+        "reference_words": 6766,
+        "errors": 1452,
+        "wer_percent": 21.46,
+        "minutes_per_audio_hour": 3.6
+      }
+    ],
+    "ami": [
+      {
+        "model": "moonshine-base",
+        "reference_words": 4627,
+        "errors": 1273,
+        "wer_percent": 27.51,
+        "minutes_per_audio_hour": 2.5
+      },
+      {
+        "model": "moonshine-tiny",
+        "reference_words": 4627,
+        "errors": 1435,
+        "wer_percent": 31.01,
+        "minutes_per_audio_hour": 1.7
+      },
+      {
+        "model": "parakeet-tdt-0.6b-v2",
+        "reference_words": 4627,
+        "errors": 1002,
+        "wer_percent": 21.66,
+        "minutes_per_audio_hour": 3.3
+      },
+      {
+        "model": "whisper-base.en",
+        "reference_words": 4627,
+        "errors": 1277,
+        "wer_percent": 27.6,
+        "minutes_per_audio_hour": 5.0
+      },
+      {
+        "model": "whisper-small.en",
+        "reference_words": 4627,
+        "errors": 1178,
+        "wer_percent": 25.46,
+        "minutes_per_audio_hour": 14.3
+      },
+      {
+        "model": "whisper-tiny.en",
+        "reference_words": 4627,
+        "errors": 1400,
+        "wer_percent": 30.26,
+        "minutes_per_audio_hour": 2.9
+      }
+    ]
+  },
+  "contents": "numeric results, methods, provenance; no dataset text/audio"
+}
