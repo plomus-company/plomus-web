@@ -42,3 +42,7 @@ test-results/
 # Vercel
 .vercel
 .gstack/
+
+# OpenNext for Cloudflare 빌드 산출물
+.open-next/
+.wrangler/

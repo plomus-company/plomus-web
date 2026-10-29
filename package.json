@@ -14,7 +14,9 @@
     "test:unit": "node --test tests/*.test.cjs",
     "test:e2e": "next build && playwright test",
     "test:e2e:ui": "next build && playwright test --ui",
-    "test:e2e:install": "playwright install chromium"
+    "test:e2e:install": "playwright install chromium",
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -29,6 +31,7 @@
     "tailwind-merge": "^3.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.14",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -37,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.148.0"
   }
 }

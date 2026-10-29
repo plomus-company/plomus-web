@@ -1,0 +1,13 @@
+{
+  // 파일럿 프리뷰 전용: workers.dev 주소만 사용한다(routes/custom domain 없음).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plomus-web-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}
