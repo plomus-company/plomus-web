@@ -28,6 +28,8 @@ export const goLinks = {
   "resin-logbook": "https://payhip.com/b/YhSPC",
   // Payhip 무료 레진 출력 사전 점검표 (P6 확정 10/20 14:30 KST, Payhip Active)
   "resin-checklist": "https://payhip.com/b/GZ1Kx",
+  // Payhip 후처리 체크리스트 US$3.99; public product verified 2026-10-29.
+  "resin-postprocess": "https://payhip.com/b/XYya6",
   // DistroKid HyperFollow 사전 저장 (promo-strategy §2)
   "album-a-presave": "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings",
   "album-b-presave": "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave",
