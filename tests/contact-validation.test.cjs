@@ -93,7 +93,7 @@ test('focus helper selects first invalid field in UI order, skips unavailable ta
 
 // Mock hook/element harness: exercises the real submit and focus wiring, not a DOM,
 // browser scheduler, native constraint validation, keyboard or screen reader test.
-function formHarness(responseBody = { ok: true, accepted: true, delivery: 'complete', channels: { sheets: 'confirmed' } }, responseStatus = 200) {
+function formHarness(responseBody = { ok: true, accepted: true, delivery: 'complete', channels: { sheets: 'confirmed' } }, responseStatus = 200, responseGate) {
   const slots = [], requests = [], focused = [];
   let cursor = 0, effects = [], tree, resetCount = 0;
   const form = { values: valid(), elements: { namedItem: name => ({ focus() {
@@ -129,6 +129,7 @@ function formHarness(responseBody = { ok: true, accepted: true, delivery: 'compl
     crypto: webcrypto, window: { confirm: () => false },
     fetch: async (url, options) => {
       assert.equal(url, '/api/contact'); requests.push(JSON.parse(options.body));
+      if (responseGate) await responseGate;
       return new Response(JSON.stringify(responseBody), { status: responseStatus });
     },
   });
@@ -145,6 +146,7 @@ function formHarness(responseBody = { ok: true, accepted: true, delivery: 'compl
   render();
   return {
     form, requests, focused, elements,
+    beginSubmit() { const pending = tree.props.onSubmit({ preventDefault() {}, currentTarget: form }); render(); return pending.then(render); },
     get resetCount() { return resetCount; },
     async submit() { await tree.props.onSubmit({ preventDefault() {}, currentTarget: form }); render(); },
     edit(field, value) { form.values[field] = value; tree.props.onChange({ target: { name: field } }); render(); },
@@ -194,4 +196,51 @@ test('pending changed-content guard and local recheck keep their no-resend contr
   await h.submit();
   assert.equal(h.requests.length, 1);
   assert.equal(h.resetCount, 0);
+});
+
+for (const status of [200, 503, 202]) {
+  test(`in-flight submit locks the draft, prevents duplicate sends and unlocks after ${status}`, async () => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const body = status === 200
+      ? { ok: true, accepted: true, delivery: 'complete', channels: { sheets: 'confirmed' } }
+      : status === 503
+        ? { ok: false, accepted: false, delivery: 'not_started', message: 'unavailable' }
+        : { ok: false, delivery: 'needs_review', message: 'uncertain' };
+    const h = formHarness(body, status, gate);
+    const pending = h.beginSubmit();
+    const fields = h.elements().find(element => element.type === 'fieldset');
+    assert.equal(fields?.props.disabled, true, 'all draft inputs must be locked until the response settles');
+    for (const name of ['name', 'company', 'email', 'topic', 'message']) {
+      const contains = node => node && typeof node === 'object' && (node.props?.name === name ||
+        (Array.isArray(node) ? node.some(contains) : contains(node.props?.children)));
+      assert.ok(contains(fields), `${name} is inside the disabled fieldset`);
+    }
+    await h.submit();
+    assert.equal(h.requests.length, 1);
+    release();
+    await pending;
+    assert.equal(h.elements().find(element => element.type === 'fieldset').props.disabled, false);
+    assert.equal(h.resetCount, status === 200 ? 1 : 0);
+    if (status !== 200) {
+      assert.equal(h.form.values.message, '문의');
+      await h.submit();
+      assert.equal(h.requests.length, status === 503 ? 2 : 1);
+    }
+  });
+}
+
+test('network rejection unlocks inputs, preserves the draft and keeps retries local', async () => {
+  let reject;
+  const gate = new Promise((_, fail) => { reject = fail; });
+  const h = formHarness(undefined, undefined, gate);
+  const pending = h.beginSubmit();
+  assert.equal(h.elements().find(element => element.type === 'fieldset').props.disabled, true);
+  reject(new Error('Synthetic network failure'));
+  await pending;
+  assert.equal(h.elements().find(element => element.type === 'fieldset').props.disabled, false);
+  assert.equal(h.form.values.message, '문의');
+  assert.equal(h.resetCount, 0);
+  await h.submit();
+  assert.equal(h.requests.length, 1);
 });
