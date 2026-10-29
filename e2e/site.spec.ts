@@ -504,6 +504,7 @@ test.describe("/links link-in-bio", () => {
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
     ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
     ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
+    ["레진 후처리 체크리스트 $3.99", "resin-postprocess", "https://payhip.com/b/XYya6"],
     ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
     ["Payhip 상점 전체", "payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
     ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],

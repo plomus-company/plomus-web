@@ -30,7 +30,8 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu');
   assert.equal(go.resolveGoSlug('letters-apple-music'), 'https://music.apple.com/us/album/letters-by-the-water-ep/6824894391');
   assert.equal(go.resolveGoSlug('letters-deezer'), 'https://www.deezer.com/album/1126151802');
-  assert.equal(Object.keys(go.goLinks).length, 15);
+  assert.equal(go.resolveGoSlug('resin-postprocess'), 'https://payhip.com/b/XYya6');
+  assert.equal(Object.keys(go.goLinks).length, 16);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
 });
 

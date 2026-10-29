@@ -54,6 +54,7 @@ const links: readonly HubLink[] = [
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
   { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
   { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
+  { label: "레진 후처리 체크리스트 $3.99", note: "Payhip · 한국어 A4 PDF 6쪽", slug: "resin-postprocess" },
   { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
   { label: "Payhip 상점 전체", note: "PLoMUS Creator Utility Hub", slug: "payhip-store" },
   { label: "WEBTOON Hogu Escape", note: "영어 CANVAS · 50화 완결 · 성인 작품", slug: "webtoon-hogu-escape", adult: true },
