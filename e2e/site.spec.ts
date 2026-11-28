@@ -19,6 +19,22 @@ const htmlRoutes = [
 ];
 
 test.describe("public pages", () => {
+  test("HTML responses enforce the baseline security policy", async ({ request }) => {
+    const response = await request.get("/portfolio");
+    expect(response.ok()).toBeTruthy();
+    const headers = response.headers();
+    const csp = headers["content-security-policy"]?.split("; ");
+    expect(csp).toEqual(expect.arrayContaining([
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "form-action 'self'",
+    ]));
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-powered-by"]).toBeUndefined();
+    expect(headers["x-robots-tag"]).toBeUndefined();
+  });
+
   for (const route of htmlRoutes) {
     test(`${route.path} renders`, async ({ page }) => {
       const response = await page.goto(route.path);

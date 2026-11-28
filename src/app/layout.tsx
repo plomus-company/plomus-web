@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { absoluteUrl, officialProfiles, siteConfig } from "@/data/site";
 import { FirebaseAnalytics } from "@/lib/firebaseAnalytics";
+import { JsonLd } from "@/lib/jsonLd";
 import "./globals.css";
 
 const organizationJsonLd = {
@@ -91,8 +92,10 @@ const websiteJsonLd = {
   publisher: { "@id": `${siteConfig.url}/#organization` },
 };
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./_fonts/inter-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-inter",
 });
@@ -184,22 +187,9 @@ export default function RootLayout({
   return (
     <html lang="ko" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessJsonLd),
-          }}
-        />
+        <JsonLd data={organizationJsonLd} />
+        <JsonLd data={websiteJsonLd} />
+        <JsonLd data={localBusinessJsonLd} />
         <a className="skip-to-content" href="#main">
           본문으로 건너뛰기
         </a>

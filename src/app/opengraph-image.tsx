@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/data/site";
 
@@ -5,7 +6,13 @@ export const alt = `${siteConfig.name} — 디지털 채널 자립을 지원합�
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  // Static asset URLs let Next bundle and trace the fonts used by this route.
+  const [regular, bold] = await Promise.all([
+    readFile(new URL("pretendard/dist/web/static/woff/Pretendard-Regular.woff", import.meta.url)),
+    readFile(new URL("pretendard/dist/web/static/woff/Pretendard-Bold.woff", import.meta.url)),
+  ]);
+
   return new ImageResponse(
     (
       <div
@@ -19,7 +26,7 @@ export default function OpenGraphImage() {
             "linear-gradient(140deg, #0B1422 0%, #131E30 60%, #1C2940 100%)",
           padding: "80px",
           color: "#F2F4F8",
-          fontFamily: "sans-serif",
+          fontFamily: "Pretendard",
         }}
       >
         <div style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em" }}>
@@ -43,6 +50,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.15,
               letterSpacing: "-0.02em",
               maxWidth: 980,
+              wordBreak: "keep-all",
             }}
           >
             개발팀이 없어도, 자기 디지털 채널을 가질 수 있게.
@@ -60,6 +68,12 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "Pretendard", data: regular, weight: 400 },
+        { name: "Pretendard", data: bold, weight: 700 },
+      ],
+    },
   );
 }

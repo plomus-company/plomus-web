@@ -6,18 +6,28 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
+    key: "Content-Security-Policy",
+    value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+  },
+  {
     key: "Permissions-Policy",
-    value:
-      "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
+    // Vercel supplies HSTS at the edge. Preview indexing policy is independent
+    // of canonical metadata, which continues to point to the public site.
+    const previewHeaders =
+      process.env.VERCEL_ENV === "preview"
+        ? [{ key: "X-Robots-Tag", value: "noindex" }]
+        : [];
     return [
       {
         source: "/:path*",
-        headers: securityHeaders,
+        headers: [...securityHeaders, ...previewHeaders],
       },
     ];
   },
