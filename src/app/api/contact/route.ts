@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { contactFieldLimits } from "@/lib/contactValidation";
+import {
+  contactClientKey,
+  contactFingerprint,
+  createContactRequestGuard,
+} from "@/lib/contactRequestGuard";
 import { siteConfig } from "@/data/site";
 import {
   buildAdminEmail,
@@ -35,34 +40,34 @@ const TOPIC_LABEL: Record<string, string> = {
   other: "기타 문의",
 };
 
-const RATE_LIMIT_MAX = Number(process.env.CONTACT_RATE_LIMIT_MAX ?? "5");
-const RATE_LIMIT_WINDOW_MS = Number(
-  process.env.CONTACT_RATE_LIMIT_WINDOW_MS ?? "60000",
-);
+type DeliveryChannel = "confirmed" | "unknown" | "not_started";
+type ContactOutcome = {
+  status: number;
+  body: {
+    ok: boolean;
+    accepted?: boolean;
+    delivery: "complete" | "not_started" | "needs_review";
+    code?: string;
+    message?: string;
+    channels?: Record<string, DeliveryChannel>;
+    receivedAt?: string;
+  };
+};
 
-type Bucket = { count: number; resetAt: number };
-const buckets = new Map<string, Bucket>();
+const requestGuard = createContactRequestGuard<ContactOutcome>(process.env);
 
-function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const real = request.headers.get("x-real-ip");
-  if (real) return real.trim();
-  return "unknown";
+function contactResponse({ status, body }: ContactOutcome, retryAfter?: number) {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (retryAfter !== undefined) headers.set("Retry-After", String(retryAfter));
+  return NextResponse.json(body, { status, headers });
 }
 
-function takeToken(key: string, now: number): Bucket {
-  const existing = buckets.get(key);
-  if (!existing || existing.resetAt <= now) {
-    const bucket = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
-    buckets.set(key, bucket);
-    return bucket;
-  }
-  existing.count += 1;
-  return existing;
+function notStarted(status: number, message: string, code?: string): ContactOutcome {
+  return { status, body: { ok: false, accepted: false, delivery: "not_started", message, code } };
+}
+
+function needsReview(message: string, code: string): ContactOutcome {
+  return { status: 202, body: { ok: false, delivery: "needs_review", code, message } };
 }
 
 type ResendSendArgs = {
@@ -112,25 +117,11 @@ async function sendResend({
 }
 
 export async function POST(request: Request) {
-  const now = Date.now();
-  const key = clientKey(request);
-  const bucket = takeToken(key, now);
-  if (bucket.count > RATE_LIMIT_MAX) {
-    const retryAfterSeconds = Math.max(
-      1,
-      Math.ceil((bucket.resetAt - now) / 1000),
-    );
-    return NextResponse.json(
-      {
-        ok: false, accepted: false, delivery: "not_started",
-        message: "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(retryAfterSeconds),
-        },
-      },
+  const retryAfter = requestGuard.takeRateToken(contactClientKey(request.headers, process.env));
+  if (retryAfter !== null) {
+    return contactResponse(
+      notStarted(429, "요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요."),
+      retryAfter,
     );
   }
 
@@ -138,14 +129,11 @@ export async function POST(request: Request) {
   try {
     rawPayload = await request.json();
   } catch {
-    return NextResponse.json(
-      { ok: false, accepted: false, delivery: "not_started", message: "잘못된 요청 형식입니다." },
-      { status: 400 },
-    );
+    return contactResponse(notStarted(400, "잘못된 요청 형식입니다."));
   }
 
   if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "잘못된 요청 형식입니다." }, { status: 400 });
+    return contactResponse(notStarted(400, "잘못된 요청 형식입니다."));
   }
   const raw = rawPayload as Record<string, unknown>;
   const limits = contactFieldLimits;
@@ -153,35 +141,58 @@ export async function POST(request: Request) {
   for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
     const value = raw[field];
     if (value === undefined && (field === "company" || field === "ref")) continue;
-    if (typeof value !== "string" || value.trim().length > limits[field]) {
-      return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "입력 항목을 확인해 주세요." }, { status: 400 });
+    const normalized = typeof value === "string" ? value.trim().replace(/\r\n/g, "\n") : undefined;
+    if (normalized === undefined || normalized.length > limits[field]) {
+      return contactResponse(notStarted(400, "입력 항목을 확인해 주세요."));
     }
-    payload[field] = value.trim();
+    payload[field] = normalized;
   }
   const { name, email, topic, message } = payload;
   if (!name || !email || !topic || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "필수 항목과 이메일을 확인해 주세요." }, { status: 400 });
+    return contactResponse(notStarted(400, "필수 항목과 이메일을 확인해 주세요."));
   }
   if (!ALLOWED_TOPICS.has(topic)) {
-    return NextResponse.json(
-      { ok: false, accepted: false, delivery: "not_started", message: "지원하지 않는 문의 유형입니다." },
-      { status: 400 },
-    );
+    return contactResponse(notStarted(400, "지원하지 않는 문의 유형입니다."));
   }
 
-  const attemptKey = request.headers.get("Idempotency-Key") ?? "";
+  const attemptKey = request.headers.get("Idempotency-Key")?.toLowerCase() ?? "";
   const action = request.headers.get("X-Contact-Action") ?? "submit";
-  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptKey) ||
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(attemptKey) ||
       (action !== "submit" && action !== "check")) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 요청 식별자를 확인해 주세요." }, { status: 400 });
+    return contactResponse(notStarted(400, "문의 요청 식별자를 확인해 주세요."));
   }
-  // This direct-Sheets variant has no durable request ledger. A check NEVER appends,
-  // retries a notification, or pretends to know whether a prior request committed.
-  if (action === "check") {
-    return NextResponse.json({ ok: false, delivery: "needs_review", code: "manual_review",
-      message: "자동 재전송하지 않았습니다. 이전 문의가 접수되었을 수 있어 담당자의 확인이 필요합니다." },
-      { status: 202, headers: { "Cache-Control": "no-store" } });
+
+  const input: ContactInput = { ...payload, name, email, topic, message };
+  const attempt = requestGuard.begin(attemptKey, contactFingerprint(input), action);
+  switch (attempt.kind) {
+    case "conflict":
+      return contactResponse(notStarted(409, "동일한 요청 식별자로 다른 문의 내용을 보낼 수 없습니다.", "idempotency_conflict"));
+    case "in_progress":
+      return contactResponse(needsReview("문의 접수 결과를 확인 중입니다.", "contact_in_progress"), 1);
+    case "replay":
+      return contactResponse(attempt.outcome);
+    case "missing":
+      return contactResponse(needsReview(
+        "자동 재전송하지 않았습니다. 이전 문의가 접수되었을 수 있어 담당자의 확인이 필요합니다.",
+        "manual_review",
+      ));
+    case "busy":
+      return contactResponse(notStarted(503, "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요.", "contact_busy"));
   }
+
+  let outcome: ContactOutcome;
+  try {
+    outcome = await deliverContact(input, attemptKey);
+  } catch {
+    // The request may already have caused an external effect. Keep the key reserved.
+    console.error("Unexpected contact submission failure; delivery needs review");
+    outcome = needsReview("문의 접수 결과는 담당자의 확인이 필요합니다.", "contact_status_unknown");
+  }
+  attempt.finish(outcome.body.delivery === "not_started" ? null : outcome);
+  return contactResponse(outcome);
+}
+
+async function deliverContact(input: ContactInput, attemptKey: string): Promise<ContactOutcome> {
   const sheetsRequired = process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
   const resendRequired = process.env.CONTACT_RESEND_REQUIRED === "true";
   const webhookRequired = process.env.CONTACT_WEBHOOK_REQUIRED === "true";
@@ -189,25 +200,18 @@ export async function POST(request: Request) {
   const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
   if ((sheetsRequired && !sheetsConfigured) || (resendRequired && !resendKey) || (webhookRequired && !webhookUrl)) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 전달 설정이 누락되었습니다." }, { status: 500 });
+    return notStarted(500, "문의 전달 설정이 누락되었습니다.");
   }
   if (!sheetsConfigured && !resendKey && !webhookUrl) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요." }, { status: 503 });
+    return notStarted(503, "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
   // Sheets is the requested primary destination. Email alone cannot establish intake.
   if (!sheetsConfigured) {
-    return NextResponse.json({ ok: false, accepted: false, delivery: "not_started", message: "문의 기록 저장 설정이 필요합니다." }, { status: 503 });
+    return notStarted(503, "문의 기록 저장 설정이 필요합니다.");
   }
-  const channels: Record<string, "confirmed" | "unknown" | "not_started"> = {};
+  const channels: Record<string, DeliveryChannel> = {};
   let requiredFailed = false;
-  const input: ContactInput = {
-    name,
-    email,
-    company: payload.company,
-    topic,
-    message,
-    ref: payload.ref,
-  };
+  const { email, topic } = input;
   const topicLabel = TOPIC_LABEL[topic] ?? topic;
   const receivedAt = new Date();
   const sheetsResult = await appendContactToGoogleSheet(
@@ -216,14 +220,19 @@ export async function POST(request: Request) {
     receivedAt,
   );
   if (!sheetsResult.configured || !sheetsResult.ok) {
-    const notStarted = !sheetsResult.configured || (!sheetsResult.ok && (sheetsResult.reason === "config" || sheetsResult.reason === "token"));
-    return NextResponse.json({ ok: false, ...(notStarted ? { accepted: false } : {}),
-      delivery: notStarted ? "not_started" : "needs_review",
-      channels: { sheets: notStarted ? "not_started" : "unknown" },
-      code: notStarted ? "sheets_unavailable" : "sheets_status_unknown",
-      message: notStarted ? "문의 기록을 저장하지 못했습니다. 설정을 확인해 주세요." :
-        "Google Sheets 저장 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동 재전송하지 않습니다." },
-      { status: notStarted ? 503 : 202, headers: { "Cache-Control": "no-store" } });
+    const failedBeforeAppend = !sheetsResult.configured || (!sheetsResult.ok && (sheetsResult.reason === "config" || sheetsResult.reason === "token"));
+    return {
+      status: failedBeforeAppend ? 503 : 202,
+      body: {
+        ok: false,
+        ...(failedBeforeAppend ? { accepted: false } : {}),
+        delivery: failedBeforeAppend ? "not_started" : "needs_review",
+        channels: { sheets: failedBeforeAppend ? "not_started" : "unknown" },
+        code: failedBeforeAppend ? "sheets_unavailable" : "sheets_status_unknown",
+        message: failedBeforeAppend ? "문의 기록을 저장하지 못했습니다. 설정을 확인해 주세요." :
+          "Google Sheets 저장 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동 재전송하지 않습니다.",
+      },
+    };
   }
   channels.sheets = "confirmed";
 
@@ -247,7 +256,7 @@ export async function POST(request: Request) {
       subject: adminMail.subject,
       html: adminMail.html,
       text: adminMail.text,
-      idempotencyKey: `contact/admin/${attemptKey.toLowerCase()}`,
+      idempotencyKey: `contact/admin/${attemptKey}`,
     });
 
     channels.adminEmail = adminResult.ok ? "confirmed" : "unknown";
@@ -266,7 +275,7 @@ export async function POST(request: Request) {
         subject: autoreply.subject,
         html: autoreply.html,
         text: autoreply.text,
-        idempotencyKey: `contact/autoreply/${attemptKey.toLowerCase()}`,
+        idempotencyKey: `contact/autoreply/${attemptKey}`,
       });
       channels.autoreply = autoreplyResult.ok ? "confirmed" : "unknown";
     }
@@ -275,6 +284,7 @@ export async function POST(request: Request) {
   if (webhookUrl) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      "Idempotency-Key": `contact/webhook/${attemptKey}`,
     };
     const token = process.env.CONTACT_WEBHOOK_BEARER_TOKEN?.trim();
     if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -287,7 +297,7 @@ export async function POST(request: Request) {
         method: "POST",
         headers,
         body: JSON.stringify({
-          ...payload,
+          ...input,
           receivedAt: receivedAt.toISOString(),
         }),
         signal: controller.signal,
@@ -303,10 +313,16 @@ export async function POST(request: Request) {
   }
 
   if (requiredFailed) {
-    return NextResponse.json({ ok: false, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "needs_review", channels,
-      message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 같은 문의를 다시 저장하지 않습니다." },
-      { status: 202, headers: { "Cache-Control": "no-store" } });
+    return {
+      status: 202,
+      body: {
+        ok: false, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "needs_review", channels,
+        message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 자동 재전송하지 않습니다.",
+      },
+    };
   }
-  return NextResponse.json({ ok: true, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "complete", channels },
-    { headers: { "Cache-Control": "no-store" } });
+  return {
+    status: 200,
+    body: { ok: true, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "complete", channels },
+  };
 }

@@ -16,9 +16,11 @@ A positive Sheets HTTP status alone is insufficient: the response must match the
 
 OAuth fetch and its response body share an 8-second abort deadline. Append and existing notification calls retain their abort deadlines. These are cooperative network deadlines, not a complete platform execution timeout.
 
-## Honest retry boundary
+## Retry boundary
 
-There is no durable server-side inquiry ledger, uniqueness constraint or cross-process deduplication.
+The API reserves the UUID before calling Sheets. A second request with the same normalized input and key returns `202 contact_in_progress` while delivery runs, or replays the recorded result once it finishes. A different normalized input for a reserved key returns `409 idempotency_conflict`. A confirmed append or an uncertain outcome is retained for 24 hours within that server process. A definitive pre-append failure releases the reservation. `X-Contact-Action: check` can read a matching reservation without triggering any delivery. An unknown check returns `202 manual_review`.
+
+Each server process retains up to 4,096 attempts. At capacity, new attempts receive `503 contact_busy` until space is available. Existing reservations remain protected. Entries hold the payload hash and delivery outcome rather than the submitted fields.
 
 The mounted form keeps a cryptographically generated inquiry key and canonical payload. The first request uses `X-Contact-Action: submit`. Once that request has started, an uncertain attempt's later same-content checks stay entirely in the mounted form and send no HTTP request. This prevents an older API from treating a check POST as another append during a rollback. The API still accepts direct `check` requests with no provider effect, but the form does not rely on that endpoint. Manual review is not a status lookup or a background recovery system.
 
@@ -30,13 +32,13 @@ Known stored status survives notification failure and subsequent checks in the m
 
 ## Limits that remain
 
-- A deliberately repeated initial-submit HTTP request, other browser tab, refreshed/remounted form, other client or concurrent server process can still append the same inquiry again. The Idempotency-Key header is a client inquiry identifier in this variant; it is not a server exactly-once guarantee
+- Server-side reservations end when the process exits or the retention period elapses. Separate processes do not share them. New keys, including those generated in a different tab or after a reload, represent separate inquiries
 - The guard is mount-local. No PII or attempt state is newly persisted in browser storage. A sessionStorage marker alone would not establish server acceptance and was intentionally left out of this minimal scope
 - Local check/manual-review does not automatically retry email/webhook, confirm missing rows, erase rows, or change earlier notifications
 - An old form without the required UUID header receives a pre-effect 400 from the new API. Refresh the page before submitting again. A new form receiving an old API response keeps the result uncertain and does not re-POST when asked to review
-- Required-channel completion cannot be reconstructed across requests without durable state. Operators must inspect the existing Sheet and notification provider separately for uncertain cases
+- Required-channel completion can be replayed while the reservation remains available. Operators must inspect the existing Sheet and notification provider separately for uncertain cases or lost reservations
 - Resend gets distinct admin/autoreply keys as defense in depth. This does not establish frozen cross-request rendering, unlimited provider deduplication, or exactly-once mail. No automatic notification retry was added
-- Existing per-process IP buckets are rate limiting only, not distributed deduplication
+- The app rate limiter uses bounded per-process IP buckets. A cross-instance limit requires a rate rule at the platform edge
 - HTTP acceptance is not proof that an email was received/read
 - Headers and metadata are unchanged; no added hidden tab, developer metadata, automatic cleanup or retention migration
 
