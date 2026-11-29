@@ -7,7 +7,9 @@ export function JsonLd({ data, id }: { data: JsonLdValue; id?: string }) {
     <script
       type="application/ld+json"
       data-jsonld-id={id}
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }

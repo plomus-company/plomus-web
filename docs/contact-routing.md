@@ -92,6 +92,12 @@ npm run sheets:contact:migrate
 
 Current row 1 has been created with the headers above.
 
+## Request limits
+
+The API accepts five requests per client per minute by default and reports the remaining wait in `Retry-After` on a `429` response. Set `CONTACT_RATE_LIMIT_MAX` and `CONTACT_RATE_LIMIT_WINDOW_MS` to positive integers to change the limit and window. The Vercel runtime uses the platform's forwarded client IP. On other hosts, enable `CONTACT_TRUST_PROXY=true` only when a trusted proxy overwrites `X-Forwarded-For` and is the sole ingress. Requests without a trusted, valid IP share one bucket. Each server process holds up to 4,096 IP buckets.
+
+Submit requests require a UUID v4 `Idempotency-Key`, which the form already generates. Clients can reuse the same key and payload while the local reservation is available. See [Direct Google Sheets intake](contact-sheets-direct-safety.md) for response codes, retention, and concurrent request handling.
+
 ## Contact Topic Prefill
 
 Service pages link to `/contact` with a `topic` query parameter so the inquiry type is selected before the user types:

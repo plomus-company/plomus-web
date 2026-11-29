@@ -24,28 +24,42 @@ function load(relativePath, imports = {}, globals = {}) {
   return moduleExports;
 }
 const validation = load('src/lib/contactValidation.ts');
+const requestGuard = load('src/lib/contactRequestGuard.ts', {
+  'node:crypto': require('node:crypto'), 'node:net': require('node:net'),
+}, { performance, URL });
 const valid = () => ({ name: '이름', company: '', email: 'a@example.com', topic: 'other', message: '문의', ref: '' });
 const plain = value => JSON.parse(JSON.stringify(value));
 const valuesAt = (field, size) => ({ ...valid(), [field]: field === 'email' ? 'a'.repeat(size - 12) + '@example.com' : '가'.repeat(size) });
+const requestKey = '90b7554a-48f7-4083-a291-c599ae0c09df';
+const saved = { configured: true, ok: true, receipt: { updatedRange: 'A2:I2' } };
 
-function apiHarness() {
+function pendingResult() {
+  let resolve;
+  const promise = new Promise(complete => { resolve = complete; });
+  return { promise, resolve };
+}
+
+function apiHarness({ env = {}, append, send, clock = () => 0 } = {}) {
   let externalCalls = 0;
   const forbidden = () => { externalCalls++; throw Error('External calls forbidden'); };
+  const mail = () => ({ subject: 'test notification', html: '<p>test</p>', text: 'test' });
   const route = load('src/app/api/contact/route.ts', {
     'next/server': { NextResponse: { json: Response.json } },
     '@/lib/contactValidation': validation,
-    '@/data/site': { siteConfig: {} },
-    '@/lib/contactEmail': { buildAdminEmail: forbidden, buildAutoreplyEmail: forbidden },
-    '@/lib/googleSheets': { isGoogleSheetsConfigured: () => false, appendContactToGoogleSheet: forbidden },
-  }, { process: { env: {} }, fetch: forbidden, AbortController, setTimeout, clearTimeout });
+    '@/lib/contactRequestGuard': { ...requestGuard,
+      createContactRequestGuard: env => requestGuard.createContactRequestGuard(env, clock) },
+    '@/data/site': { siteConfig: { email: 'admin@example.invalid' } },
+    '@/lib/contactEmail': { buildAdminEmail: mail, buildAutoreplyEmail: mail },
+    '@/lib/googleSheets': { isGoogleSheetsConfigured: () => Boolean(append), appendContactToGoogleSheet: append ?? forbidden },
+  }, { process: { env }, fetch: send ?? forbidden, Headers, AbortController, setTimeout, clearTimeout });
   let sequence = 0;
   return {
     get externalCalls() { return externalCalls; },
-    async submit(payload) {
+    async submit(payload, headers = {}) {
       return route.POST(new Request('http://unit.invalid/api/contact', {
         method: 'POST', headers: {
-          'Content-Type': 'application/json', 'x-forwarded-for': `unit-${sequence++}`,
-          'Idempotency-Key': '00000000-0000-4000-8000-000000000001', 'X-Contact-Action': 'submit',
+          'Content-Type': 'application/json', 'x-forwarded-for': `192.0.2.${++sequence}`,
+          'Idempotency-Key': requestKey, 'X-Contact-Action': 'submit', ...headers,
         }, body: JSON.stringify(payload),
       }));
     },
@@ -80,6 +94,144 @@ test('trim, optional company, UTF-16 units and email/blank recovery match server
   assert.match(errors.email, /example@company.com/);
   assert.deepEqual(plain(validation.getContactFieldErrors(valid())), {});
   assert.equal(api.externalCalls, 0);
+});
+
+test('rate limiting uses verified deployment headers and canonical IPs', () => {
+  const { contactClientKey } = requestGuard;
+  const headers = new Headers({
+    'x-vercel-forwarded-for': '::FFFF:192.0.2.8',
+    'x-forwarded-for': '203.0.113.8, 10.42.0.1',
+    'x-real-ip': '198.51.100.8',
+  });
+  assert.equal(contactClientKey(headers, {}), 'unknown');
+  assert.equal(contactClientKey(headers, { VERCEL: '1' }), '192.0.2.8');
+  assert.equal(contactClientKey(headers, { CONTACT_TRUST_PROXY: 'true' }), '203.0.113.8');
+  headers.set('x-vercel-forwarded-for', 'invalid, 192.0.2.8');
+  assert.equal(contactClientKey(headers, { VERCEL: '1' }), 'unknown');
+  assert.equal(contactClientKey(new Headers({ 'x-vercel-forwarded-for': '2001:0DB8:0:0:0:0:0:0008' }), { VERCEL: '1' }), '2001:db8::8');
+});
+
+test('rate limiting returns Retry-After, ignores untrusted spoofed IPs, and resets on time', async () => {
+  let now = 0;
+  const api = apiHarness({ env: { CONTACT_RATE_LIMIT_MAX: '1', CONTACT_RATE_LIMIT_WINDOW_MS: '2500' }, clock: () => now });
+  assert.equal((await api.submit(valid())).status, 503);
+  const limited = await api.submit(valid());
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '3');
+  assert.equal(limited.headers.get('Cache-Control'), 'no-store');
+  now = 2500;
+  assert.equal((await api.submit(valid())).status, 503);
+  assert.equal(api.externalCalls, 0);
+});
+
+test('rate and idempotency storage remain bounded and do not evict active protection', () => {
+  let now = 0;
+  const guard = requestGuard.createContactRequestGuard({ CONTACT_RATE_LIMIT_MAX: '-1', CONTACT_RATE_LIMIT_WINDOW_MS: 'NaN' },
+    () => now, { bucketCapacity: 1, attemptCapacity: 1, attemptTtlMs: 10 });
+  for (let count = 0; count < 5; count++) assert.equal(guard.takeRateToken('client'), null);
+  assert.equal(guard.takeRateToken('new client'), 60);
+  assert.equal(guard.takeRateToken('client'), 60);
+  now = 60_000;
+  assert.equal(guard.takeRateToken('new client'), null);
+
+  const attempt = guard.begin('key', 'fingerprint', 'submit');
+  assert.equal(attempt.kind, 'new');
+  now += 20;
+  assert.equal(guard.begin('new key', 'fingerprint', 'submit').kind, 'busy');
+  assert.equal(guard.begin('key', 'fingerprint', 'submit').kind, 'in_progress');
+  attempt.finish('saved');
+  assert.equal(guard.begin('new key', 'fingerprint', 'submit').kind, 'busy');
+  assert.equal(guard.begin('key', 'fingerprint', 'submit').outcome, 'saved');
+  now += 10;
+  assert.equal(guard.begin('key', 'fingerprint', 'check').kind, 'missing');
+  assert.equal(guard.begin('new key', 'fingerprint', 'submit').kind, 'new');
+});
+
+test('concurrent and completed requests share an idempotency key without repeating delivery', async () => {
+  const notifications = [];
+  let appends = 0;
+  const appendStarted = pendingResult();
+  const appendResult = pendingResult();
+  const api = apiHarness({
+    env: { CONTACT_RESEND_API_KEY: 'synthetic', CONTACT_WEBHOOK_URL: 'https://unit.invalid/webhook' },
+    append() { appends++; appendStarted.resolve(); return appendResult.promise; },
+    async send(url, { headers }) { notifications.push([url, headers['Idempotency-Key']]); return new Response(); },
+  });
+  const payload = { ...valid(), message: '첫 줄\n다음 줄' };
+  const first = api.submit(payload);
+  await appendStarted.promise;
+
+  const duplicate = await api.submit({ ...payload, name: ' 이름 ', company: undefined, message: '첫 줄\r\n다음 줄' },
+    { 'Idempotency-Key': requestKey.toUpperCase() });
+  assert.equal(duplicate.status, 202);
+  assert.equal(duplicate.headers.get('Retry-After'), '1');
+  assert.equal((await duplicate.json()).code, 'contact_in_progress');
+  const conflict = await api.submit({ ...payload, message: '다른 내용' });
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).code, 'idempotency_conflict');
+  assert.equal(appends, 1);
+  assert.equal(notifications.length, 0);
+
+  appendResult.resolve(saved);
+  const original = await first;
+  assert.equal(original.status, 200);
+  const originalBody = await original.json();
+  assert.deepEqual(originalBody.channels, { sheets: 'confirmed', adminEmail: 'confirmed', autoreply: 'confirmed', webhook: 'confirmed' });
+  for (const action of ['submit', 'check']) {
+    const replay = await api.submit(payload, { 'X-Contact-Action': action });
+    assert.equal(replay.status, 200);
+    assert.equal(replay.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await replay.json(), originalBody);
+  }
+  assert.equal(appends, 1);
+  assert.deepEqual(notifications, [
+    ['https://api.resend.com/emails', `contact/admin/${requestKey}`],
+    ['https://api.resend.com/emails', `contact/autoreply/${requestKey}`],
+    ['https://unit.invalid/webhook', `contact/webhook/${requestKey}`],
+  ]);
+});
+
+test('an uncertain Sheet append stays reserved while an OAuth failure can be retried safely', async () => {
+  const outcomes = [
+    { configured: true, ok: false, reason: 'token' },
+    { configured: true, ok: false, reason: 'abort' },
+  ];
+  let appends = 0;
+  const api = apiHarness({ append: async () => { appends++; return outcomes.shift(); } });
+  const missing = await api.submit(valid(), { 'X-Contact-Action': 'check' });
+  assert.equal(missing.status, 202);
+  assert.equal((await missing.json()).code, 'manual_review');
+  assert.equal(appends, 0);
+
+  const preEffect = await api.submit(valid());
+  assert.equal(preEffect.status, 503);
+  assert.equal((await preEffect.json()).delivery, 'not_started');
+  const uncertain = await api.submit(valid());
+  assert.equal(uncertain.status, 202);
+  const result = await uncertain.json();
+  assert.equal(result.code, 'sheets_status_unknown');
+  assert.equal(Object.hasOwn(result, 'accepted'), false);
+  assert.deepEqual(await (await api.submit(valid())).json(), result);
+  assert.equal(appends, 2);
+});
+
+test('a required notification failure preserves confirmed intake and is not retried on replay', async () => {
+  let appends = 0;
+  let sends = 0;
+  const api = apiHarness({
+    env: { CONTACT_RESEND_API_KEY: 'synthetic', CONTACT_RESEND_REQUIRED: 'true' },
+    append: async () => { appends++; return saved; },
+    send: async () => { sends++; return new Response(null, { status: 502 }); },
+  });
+  const original = await api.submit(valid());
+  assert.equal(original.status, 202);
+  const result = await original.json();
+  assert.equal(result.accepted, true);
+  assert.equal(result.delivery, 'needs_review');
+  assert.deepEqual(result.channels, { sheets: 'confirmed', adminEmail: 'unknown' });
+  assert.deepEqual(await (await api.submit(valid())).json(), result);
+  assert.equal(appends, 1);
+  assert.equal(sends, 1);
 });
 
 test('focus helper selects first invalid field in UI order, skips unavailable targets', () => {

@@ -15,6 +15,7 @@ export default defineConfig({
     ["list"],
     ["html", { open: "never" }],
   ],
+  snapshotPathTemplate: "{testDir}/{testFilePath}-snapshots/{arg}{ext}",
   use: {
     baseURL,
     locale: "ko-KR",
@@ -35,6 +36,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `node scripts/e2e-isolated-server.mjs ${port}`,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     reuseExistingServer: false,
     timeout: 120_000,
     url: baseURL,

@@ -1,43 +1,67 @@
 import { spawn } from 'node:child_process';
-import { readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
+import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = process.argv[2];
 if (!port || !/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535) {
   throw new Error('Expected an unprivileged local E2E port');
 }
-// Fail closed instead of allowing Next to discover real credentials in dotenv files.
-if (readdirSync(root).some((file) => /^\.env(?:\.|$)/.test(file))) {
-  throw new Error('Run E2E in a clean copy without .env files');
-}
+
 const env = {
   PATH: process.env.PATH ?? '',
   NODE_ENV: 'production',
   NEXT_TELEMETRY_DISABLED: '1',
-  NODE_OPTIONS: `--max-old-space-size=512 --require=${path.join(root, 'scripts/e2e-deny-outbound.cjs')}`,
   CONTACT_RATE_LIMIT_MAX: '5',
   CONTACT_RATE_LIMIT_WINDOW_MS: '60000',
-  // Metadata stays canonical; browser/API transport still uses loopback only.
+  CONTACT_TRUST_PROXY: 'true',
+  // Metadata stays canonical while requests go to the loopback server.
   NEXT_PUBLIC_SITE_URL: 'https://www.plomus.com',
   NEXT_PUBLIC_CONTACT_EMAIL: 'qa@example.invalid',
 };
-// Explicit blanks also take precedence if Next's env-file behavior changes.
-for (const name of [
-  'GOOGLE_SHEET_ID', 'GOOGLE_SHEET_NAME', 'GOOGLE_SERVICE_ACCOUNT_EMAIL', 'GOOGLE_PRIVATE_KEY',
-  'CONTACT_GOOGLE_SHEETS_SPREADSHEET_ID', 'CONTACT_GOOGLE_SHEETS_SHEET_NAME',
-  'CONTACT_GOOGLE_SERVICE_ACCOUNT_EMAIL', 'CONTACT_GOOGLE_PRIVATE_KEY',
-  'CONTACT_GOOGLE_SERVICE_ACCOUNT_JSON', 'CONTACT_GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
-  'CONTACT_GOOGLE_SHEETS_REQUIRED', 'CONTACT_GOOGLE_SHEETS_TIMEOUT_MS',
-  'CONTACT_RESEND_API_KEY', 'CONTACT_RESEND_FROM', 'CONTACT_RESEND_TO',
-  'CONTACT_RESEND_REQUIRED', 'CONTACT_RESEND_AUTOREPLY_DISABLED',
-  'CONTACT_WEBHOOK_URL', 'CONTACT_WEBHOOK_BEARER_TOKEN',
-  'CONTACT_WEBHOOK_REQUIRED', 'CONTACT_WEBHOOK_TIMEOUT_MS',
-]) env[name] = '';
-const child = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '-p', port], {
-  cwd: root, env, stdio: 'inherit',
-});
-for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => child.kill(signal));
-child.on('error', (error) => { console.error(error.message); process.exitCode = 1; });
-child.on('exit', (code) => { process.exitCode = code ?? 1; });
+
+const tempRoot = path.join(root, '.data');
+await mkdir(tempRoot, { recursive: true });
+const project = await mkdtemp(path.join(tempRoot, 'e2e-'));
+const next = path.join(root, 'node_modules/next/dist/bin/next');
+const outboundGuard = path.join(root, 'scripts/e2e-deny-outbound.cjs');
+let child;
+let stopping = false;
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    stopping = true;
+    child?.kill(signal);
+  });
+}
+
+async function run(args, nodeArgs = []) {
+  child = spawn(process.execPath, ['--require', outboundGuard, ...nodeArgs, next, ...args], {
+    cwd: project,
+    env,
+    stdio: 'inherit',
+  });
+  const [code] = await once(child, 'exit');
+  child = undefined;
+  return code ?? 1;
+}
+
+try {
+  // Next discovers dotenv files in the project directory. Stage only build
+  // inputs and resolve dependencies from the parent checkout's node_modules.
+  const inputs = ['src', 'public', 'next.config.ts', 'postcss.config.mjs', 'package.json', 'tsconfig.json'];
+  await Promise.all(inputs.map((input) =>
+    cp(path.join(root, input), path.join(project, input), { recursive: true }),
+  ));
+
+  if (!stopping) process.exitCode = await run(['build']);
+  if (!stopping && process.exitCode === 0) {
+    process.exitCode = await run(['start', '--hostname', '127.0.0.1', '-p', port], [
+      '--max-old-space-size=512',
+    ]);
+  }
+  if (stopping) process.exitCode = 0;
+} finally {
+  await rm(project, { recursive: true, force: true });
+}
