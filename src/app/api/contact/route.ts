@@ -3,6 +3,7 @@ import { contactFieldLimits } from "@/lib/contactValidation";
 import {
   contactClientKey,
   contactFingerprint,
+  contactWebhookUrl,
   createContactRequestGuard,
 } from "@/lib/contactRequestGuard";
 import { siteConfig } from "@/data/site";
@@ -14,6 +15,7 @@ import {
 import { appendContactToGoogleSheet, isGoogleSheetsConfigured } from "@/lib/googleSheets";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 type ContactPayload = {
   name?: string;
@@ -40,7 +42,11 @@ const TOPIC_LABEL: Record<string, string> = {
   other: "기타 문의",
 };
 
-type DeliveryChannel = "confirmed" | "unknown" | "not_started";
+type DeliveryChannel = "confirmed" | "rejected" | "unknown" | "not_started";
+type DeliveryProgress = {
+  receivedAt?: string;
+  channels: Record<string, DeliveryChannel>;
+};
 type ContactOutcome = {
   status: number;
   body: {
@@ -70,15 +76,30 @@ function needsReview(message: string, code: string): ContactOutcome {
   return { status: 202, body: { ok: false, delivery: "needs_review", code, message } };
 }
 
+function storedNeedsReview({ receivedAt, channels }: DeliveryProgress): ContactOutcome {
+  return {
+    status: 202,
+    body: {
+      ok: false, accepted: true, receivedAt, delivery: "needs_review", channels,
+      message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 자동 재전송하지 않습니다.",
+    },
+  };
+}
+
+function notificationStatus(response: Response): DeliveryChannel {
+  if (response.ok) return "confirmed";
+  if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 499) return "rejected";
+  return "unknown";
+}
+
+const NOTIFICATION_TIMEOUT_MS = 8000;
+
 type ResendSendArgs = {
   apiKey: string;
   from: string;
   to: string[];
   replyTo?: string;
-  subject: string;
-  html: string;
-  text: string;
-  timeoutMs?: number;
+  render: () => { subject: string; html: string; text: string };
   idempotencyKey: string;
 };
 
@@ -87,30 +108,67 @@ async function sendResend({
   from,
   to,
   replyTo,
-  subject,
-  html,
-  text,
-  timeoutMs = 8000,
+  render,
   idempotencyKey,
-}: ResendSendArgs): Promise<{ ok: boolean; reason?: "abort" | "status" }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+}: ResendSendArgs): Promise<DeliveryChannel> {
+  let body: string;
   try {
-    const body: Record<string, unknown> = { from, to, subject, html, text };
-    if (replyTo) body.reply_to = replyTo;
+    body = JSON.stringify({ from, to, ...render(), ...(replyTo ? { reply_to: replyTo } : {}) });
+  } catch {
+    return "not_started";
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), NOTIFICATION_TIMEOUT_MS);
+  try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Idempotency-Key": idempotencyKey,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(body),
+      body,
       signal: controller.signal,
     });
-    return response.ok ? { ok: true } : { ok: false, reason: "status" };
+    return notificationStatus(response);
   } catch {
-    return { ok: false, reason: "abort" };
+    return "unknown";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function sendWebhook(
+  url: string,
+  input: ContactInput,
+  receivedAt: string,
+  attemptKey: string,
+): Promise<DeliveryChannel> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "Idempotency-Key": `contact/webhook/${attemptKey}`,
+  };
+  const token = process.env.CONTACT_WEBHOOK_BEARER_TOKEN?.trim();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const configuredTimeout = Number(process.env.CONTACT_WEBHOOK_TIMEOUT_MS);
+  const timeoutMs = Number.isSafeInteger(configuredTimeout) && configuredTimeout > 0
+    ? Math.min(configuredTimeout, NOTIFICATION_TIMEOUT_MS)
+    : NOTIFICATION_TIMEOUT_MS;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      redirect: "manual",
+      headers,
+      body: JSON.stringify({ ...input, receivedAt }),
+      signal: controller.signal,
+    });
+    return notificationStatus(response);
+  } catch {
+    return "unknown";
   } finally {
     clearTimeout(timer);
   }
@@ -180,37 +238,41 @@ export async function POST(request: Request) {
       return contactResponse(notStarted(503, "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요.", "contact_busy"));
   }
 
-  let outcome: ContactOutcome;
+  const progress: DeliveryProgress = { channels: {} };
+  let outcome = needsReview("문의 접수 결과는 담당자의 확인이 필요합니다.", "contact_status_unknown");
   try {
-    outcome = await deliverContact(input, attemptKey);
+    outcome = await deliverContact(input, attemptKey, progress);
   } catch {
-    // The request may already have caused an external effect. Keep the key reserved.
     console.error("Unexpected contact submission failure; delivery needs review");
-    outcome = needsReview("문의 접수 결과는 담당자의 확인이 필요합니다.", "contact_status_unknown");
+    if (progress.receivedAt) outcome = storedNeedsReview(progress);
+  } finally {
+    attempt.finish(outcome.body.delivery === "not_started" ? null : outcome);
   }
-  attempt.finish(outcome.body.delivery === "not_started" ? null : outcome);
   return contactResponse(outcome);
 }
 
-async function deliverContact(input: ContactInput, attemptKey: string): Promise<ContactOutcome> {
+async function deliverContact(input: ContactInput, attemptKey: string, progress: DeliveryProgress): Promise<ContactOutcome> {
   const sheetsRequired = process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
   const resendRequired = process.env.CONTACT_RESEND_REQUIRED === "true";
   const webhookRequired = process.env.CONTACT_WEBHOOK_REQUIRED === "true";
   const sheetsConfigured = isGoogleSheetsConfigured();
   const resendKey = process.env.CONTACT_RESEND_API_KEY?.trim();
-  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
-  if ((sheetsRequired && !sheetsConfigured) || (resendRequired && !resendKey) || (webhookRequired && !webhookUrl)) {
+  const configuredWebhook = process.env.CONTACT_WEBHOOK_URL?.trim();
+  const webhookUrl = configuredWebhook ? contactWebhookUrl(configuredWebhook) : null;
+  if ((sheetsRequired && !sheetsConfigured) || (resendRequired && !resendKey) || (webhookRequired && !configuredWebhook)) {
     return notStarted(500, "문의 전달 설정이 누락되었습니다.");
   }
-  if (!sheetsConfigured && !resendKey && !webhookUrl) {
+  if (webhookRequired && !webhookUrl) {
+    return notStarted(500, "웹훅 주소 설정을 확인해 주세요.", "webhook_unavailable");
+  }
+  if (!sheetsConfigured && !resendKey && !configuredWebhook) {
     return notStarted(503, "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
   // Sheets is the requested primary destination. Email alone cannot establish intake.
   if (!sheetsConfigured) {
     return notStarted(503, "문의 기록 저장 설정이 필요합니다.");
   }
-  const channels: Record<string, DeliveryChannel> = {};
-  let requiredFailed = false;
+  const { channels } = progress;
   const { email, topic } = input;
   const topicLabel = TOPIC_LABEL[topic] ?? topic;
   const receivedAt = new Date();
@@ -220,22 +282,28 @@ async function deliverContact(input: ContactInput, attemptKey: string): Promise<
     receivedAt,
   );
   if (!sheetsResult.configured || !sheetsResult.ok) {
-    const failedBeforeAppend = !sheetsResult.configured || (!sheetsResult.ok && (sheetsResult.reason === "config" || sheetsResult.reason === "token"));
+    const definitelyNotStored = !sheetsResult.configured || sheetsResult.reason === "config" ||
+      sheetsResult.reason === "token" || sheetsResult.reason === "header" || sheetsResult.reason === "deadline" ||
+      sheetsResult.reason === "rejected";
     return {
-      status: failedBeforeAppend ? 503 : 202,
+      status: definitelyNotStored ? 503 : 202,
       body: {
         ok: false,
-        ...(failedBeforeAppend ? { accepted: false } : {}),
-        delivery: failedBeforeAppend ? "not_started" : "needs_review",
-        channels: { sheets: failedBeforeAppend ? "not_started" : "unknown" },
-        code: failedBeforeAppend ? "sheets_unavailable" : "sheets_status_unknown",
-        message: failedBeforeAppend ? "문의 기록을 저장하지 못했습니다. 설정을 확인해 주세요." :
+        ...(definitelyNotStored ? { accepted: false } : {}),
+        delivery: definitelyNotStored ? "not_started" : "needs_review",
+        channels: { sheets: sheetsResult.configured && sheetsResult.reason === "rejected" ? "rejected" :
+          definitelyNotStored ? "not_started" : "unknown" },
+        code: definitelyNotStored ? "sheets_unavailable" : "sheets_status_unknown",
+        message: definitelyNotStored ? "문의 기록을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." :
           "Google Sheets 저장 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동 재전송하지 않습니다.",
       },
     };
   }
   channels.sheets = "confirmed";
+  const receivedAtIso = receivedAt.toISOString();
+  progress.receivedAt = receivedAtIso;
 
+  let autoreply: Promise<void> | undefined;
   if (resendKey) {
     const from =
       process.env.CONTACT_RESEND_FROM?.trim() ||
@@ -247,82 +315,43 @@ async function deliverContact(input: ContactInput, attemptKey: string): Promise<
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const adminMail = buildAdminEmail(input, topicLabel, receivedAt);
-    const adminResult = await sendResend({
+    channels.adminEmail = await sendResend({
       apiKey: resendKey,
       from,
       to: adminTo,
       replyTo: email,
-      subject: adminMail.subject,
-      html: adminMail.html,
-      text: adminMail.text,
+      render: () => buildAdminEmail(input, topicLabel, receivedAt),
       idempotencyKey: `contact/admin/${attemptKey}`,
     });
 
-    channels.adminEmail = adminResult.ok ? "confirmed" : "unknown";
-    if (!adminResult.ok && resendRequired) requiredFailed = true;
-
     if (
-      adminResult.ok &&
+      channels.adminEmail === "confirmed" &&
       process.env.CONTACT_RESEND_AUTOREPLY_DISABLED !== "true"
     ) {
-      const autoreply = buildAutoreplyEmail(input, topicLabel);
-      const autoreplyResult = await sendResend({
+      autoreply = sendResend({
         apiKey: resendKey,
         from,
         to: [email],
         replyTo: siteConfig.email,
-        subject: autoreply.subject,
-        html: autoreply.html,
-        text: autoreply.text,
+        render: () => buildAutoreplyEmail(input, topicLabel),
         idempotencyKey: `contact/autoreply/${attemptKey}`,
+      }).then((result) => {
+        channels.autoreply = result;
       });
-      channels.autoreply = autoreplyResult.ok ? "confirmed" : "unknown";
     }
   }
 
-  if (webhookUrl) {
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      "Idempotency-Key": `contact/webhook/${attemptKey}`,
-    };
-    const token = process.env.CONTACT_WEBHOOK_BEARER_TOKEN?.trim();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+  const webhook = webhookUrl
+    ? sendWebhook(webhookUrl, input, receivedAtIso, attemptKey).then((result) => { channels.webhook = result; })
+    : undefined;
+  if (configuredWebhook && !webhook) channels.webhook = "not_started";
+  await Promise.all([autoreply, webhook]);
 
-    const timeoutMs = Number(process.env.CONTACT_WEBHOOK_TIMEOUT_MS ?? "8000");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const webhookResponse = await fetch(webhookUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          ...input,
-          receivedAt: receivedAt.toISOString(),
-        }),
-        signal: controller.signal,
-      });
-      channels.webhook = webhookResponse.ok ? "confirmed" : "unknown";
-      if (!webhookResponse.ok && webhookRequired) requiredFailed = true;
-    } catch {
-      channels.webhook = "unknown";
-      if (webhookRequired) requiredFailed = true;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  if (requiredFailed) {
-    return {
-      status: 202,
-      body: {
-        ok: false, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "needs_review", channels,
-        message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 자동 재전송하지 않습니다.",
-      },
-    };
+  if ((resendRequired && channels.adminEmail !== "confirmed") || (webhookRequired && channels.webhook !== "confirmed")) {
+    return storedNeedsReview(progress);
   }
   return {
     status: 200,
-    body: { ok: true, accepted: true, receivedAt: receivedAt.toISOString(), delivery: "complete", channels },
+    body: { ok: true, accepted: true, receivedAt: receivedAtIso, delivery: "complete", channels },
   };
 }
