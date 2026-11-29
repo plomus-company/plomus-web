@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 
 function formatDaumWebmasterToolLine() {
   const token = siteConfig.searchVerification.daumWebmasterTool;
-  if (!token) return undefined;
+  if (!token || /[\r\n]/.test(token)) return undefined;
   if (token.startsWith("#DaumWebMasterTool:")) return token;
   if (token.startsWith("DaumWebMasterTool:")) return `#${token}`;
   return `#DaumWebMasterTool:${token}`;
@@ -16,7 +16,7 @@ export function GET() {
     "Allow: /",
     "Disallow: /api/",
     "",
-    "# Page-level noindex meta controls non-indexable demo pages.",
+    "# Demo pages and the ownership verification notice use page-level noindex.",
     `Sitemap: ${siteConfig.url}/sitemap.xml`,
     `Host: ${siteConfig.url}`,
     `# LLMs: ${siteConfig.url}/llms.txt`,
