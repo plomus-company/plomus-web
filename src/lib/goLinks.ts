@@ -132,13 +132,19 @@ export function goHref(slug: GoSlug, incoming: Utm): string {
   return `/go/${slug}${qs ? `?${qs}` : ""}`;
 }
 
-// Referer is reduced to its origin so paths/queries (which may carry personal
-// data) never reach the log. No IP, user agent or cookies are logged.
+const maxRefererLength = 4096;
+// Allow a full DNS name, a trailing dot, the scheme, and a port.
+const maxRefererOriginLength = 270;
+const refererControls = /[\p{Cc}\p{Zl}\p{Zp}]/u;
+
+// Referer is reduced to its origin so paths and queries never reach the log.
 export function refererOrigin(referer: string | null): string | null {
-  if (!referer) return null;
+  if (!referer || referer.length > maxRefererLength || refererControls.test(referer)) return null;
   try {
     const url = new URL(referer);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    const origin = url.origin;
+    return origin.length <= maxRefererOriginLength ? origin : null;
   } catch {
     return null;
   }

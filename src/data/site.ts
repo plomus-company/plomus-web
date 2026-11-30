@@ -4,10 +4,18 @@ function getSiteUrl() {
   const candidate = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!candidate) return DEFAULT_URL;
   try {
-    const normalized = candidate.startsWith("http")
+    const normalized = /^[a-z][a-z\d+.-]*:\/\//i.test(candidate)
       ? candidate
       : `https://${candidate}`;
-    return new URL(normalized).toString().replace(/\/$/, "");
+    const url = new URL(normalized);
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.username ||
+      url.password
+    ) {
+      return DEFAULT_URL;
+    }
+    return url.origin;
   } catch {
     return DEFAULT_URL;
   }
