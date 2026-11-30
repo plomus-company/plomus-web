@@ -12,7 +12,12 @@ import {
   buildAutoreplyEmail,
   type ContactInput,
 } from "@/lib/contactEmail";
-import { appendContactToGoogleSheet, isGoogleSheetsConfigured } from "@/lib/googleSheets";
+import {
+  appendContactToGoogleSheet,
+  isGoogleSheetsConfigured,
+  type ContactSheetAttempt,
+  type StoredContactAttempt,
+} from "@/lib/googleSheets";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -82,6 +87,22 @@ function storedNeedsReview({ receivedAt, channels }: DeliveryProgress): ContactO
     body: {
       ok: false, accepted: true, receivedAt, delivery: "needs_review", channels,
       message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 자동 재전송하지 않습니다.",
+    },
+  };
+}
+
+function idempotencyConflict(): ContactOutcome {
+  return notStarted(409, "동일한 요청 식별자로 다른 문의 내용을 보낼 수 없습니다.", "idempotency_conflict");
+}
+
+function previousContactOutcome(previous: StoredContactAttempt): ContactOutcome {
+  if ("conflict" in previous) return idempotencyConflict();
+  return {
+    status: 202,
+    body: {
+      ok: false, accepted: true, receivedAt: previous.receivedAt, delivery: "needs_review",
+      code: "manual_review", channels: { sheets: "confirmed" },
+      message: "Google Sheets에 이전 문의가 저장되었습니다. 알림 전달은 담당자의 확인이 필요하며 자동 재전송하지 않았습니다.",
     },
   };
 }
@@ -221,10 +242,11 @@ export async function POST(request: Request) {
   }
 
   const input: ContactInput = { ...payload, name, email, topic, message };
-  const attempt = requestGuard.begin(attemptKey, contactFingerprint(input), action);
+  const sheetAttempt = { key: attemptKey, fingerprint: contactFingerprint(input) };
+  const attempt = requestGuard.begin(attemptKey, sheetAttempt.fingerprint, action);
   switch (attempt.kind) {
     case "conflict":
-      return contactResponse(notStarted(409, "동일한 요청 식별자로 다른 문의 내용을 보낼 수 없습니다.", "idempotency_conflict"));
+      return contactResponse(idempotencyConflict());
     case "in_progress":
       return contactResponse(needsReview("문의 접수 결과를 확인 중입니다.", "contact_in_progress"), 1);
     case "replay":
@@ -241,17 +263,21 @@ export async function POST(request: Request) {
   const progress: DeliveryProgress = { channels: {} };
   let outcome = needsReview("문의 접수 결과는 담당자의 확인이 필요합니다.", "contact_status_unknown");
   try {
-    outcome = await deliverContact(input, attemptKey, progress);
+    outcome = await deliverContact(input, sheetAttempt, progress);
   } catch {
     console.error("Unexpected contact submission failure; delivery needs review");
     if (progress.receivedAt) outcome = storedNeedsReview(progress);
   } finally {
-    attempt.finish(outcome.body.delivery === "not_started" ? null : outcome);
+    attempt.finish(outcome.body.delivery === "not_started" || outcome.body.code === "sheets_lookup_unavailable" ? null : outcome);
   }
   return contactResponse(outcome);
 }
 
-async function deliverContact(input: ContactInput, attemptKey: string, progress: DeliveryProgress): Promise<ContactOutcome> {
+async function deliverContact(
+  input: ContactInput,
+  sheetAttempt: ContactSheetAttempt,
+  progress: DeliveryProgress,
+): Promise<ContactOutcome> {
   const sheetsRequired = process.env.CONTACT_GOOGLE_SHEETS_REQUIRED === "true";
   const resendRequired = process.env.CONTACT_RESEND_REQUIRED === "true";
   const webhookRequired = process.env.CONTACT_WEBHOOK_REQUIRED === "true";
@@ -274,14 +300,23 @@ async function deliverContact(input: ContactInput, attemptKey: string, progress:
   }
   const { channels } = progress;
   const { email, topic } = input;
+  const { key: attemptKey } = sheetAttempt;
   const topicLabel = TOPIC_LABEL[topic] ?? topic;
   const receivedAt = new Date();
   const sheetsResult = await appendContactToGoogleSheet(
     input,
     topicLabel,
     receivedAt,
+    sheetAttempt,
   );
+  if ("previous" in sheetsResult) return previousContactOutcome(sheetsResult.previous);
   if (!sheetsResult.configured || !sheetsResult.ok) {
+    if (!sheetsResult.ok && sheetsResult.reason === "lookup") {
+      return needsReview(
+        "이전 문의의 저장 여부를 확인하지 못했습니다. 중복 접수를 막기 위해 저장을 시도하지 않았습니다.",
+        "sheets_lookup_unavailable",
+      );
+    }
     const definitelyNotStored = !sheetsResult.configured || sheetsResult.reason === "config" ||
       sheetsResult.reason === "token" || sheetsResult.reason === "header" || sheetsResult.reason === "deadline" ||
       sheetsResult.reason === "rejected";
