@@ -165,6 +165,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   other: {
+    "google-adsense-account": "ca-pub-1365142254195880",
     "geo.region": siteConfig.region,
     "geo.placename": siteConfig.locality,
     "business:contact_data:country_name": "대한민국",
