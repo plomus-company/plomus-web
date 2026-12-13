@@ -3,7 +3,6 @@ const fetchBaseUrl = (process.env.SEO_CHECK_FETCH_BASE_URL ?? baseUrl).replace(/
 
 const requiredPortfolioUrls = [
   "https://legal-quote.plomus.com",
-  "https://linkstand.plomus.com",
   "https://matching.plomus.com",
   "https://mvp.plomus.com",
   "https://markettwin-korea.plomus.com",
@@ -51,8 +50,17 @@ async function getText(path, init) {
   return response.text();
 }
 
+function checkRetiredService(source, path) {
+  if (/linkstand|링크스탠드|QR 문의 접점/i.test(source)) {
+    fail(`${path} still promotes the retired Linkstand service`);
+  } else {
+    pass(`${path} excludes the retired Linkstand service`);
+  }
+}
+
 async function checkHead() {
   const html = await getText("/");
+  checkRetiredService(html, "/");
   requireIncludes(html, '<meta name="google-site-verification"', "Google verification meta");
   requireIncludes(html, '<meta name="msvalidate.01"', "Bing verification meta");
   requireIncludes(html, '<meta name="naver-site-verification"', "Naver verification meta");
@@ -65,6 +73,7 @@ async function checkHead() {
 
 async function checkPortfolio() {
   const html = await getText("/portfolio");
+  checkRetiredService(html, "/portfolio");
   requireIncludes(html, `<link rel="canonical" href="${baseUrl}/portfolio"`, "Portfolio canonical");
   requireIncludes(html, `<meta property="og:url" content="${baseUrl}/portfolio"`, "Portfolio og:url");
   requireIncludes(html, '<meta property="og:image"', "Portfolio og:image");
@@ -112,6 +121,7 @@ async function checkSitemap() {
 
 async function checkLlms() {
   const llms = await getText("/llms.txt");
+  checkRetiredService(llms, "/llms.txt");
   requireIncludes(llms, `Official site: ${baseUrl}`, "llms.txt official site");
   requireIncludes(llms, "## Verified External Portfolio", "llms.txt portfolio section");
   requireIncludes(llms, "Response target:", "llms.txt response target");
