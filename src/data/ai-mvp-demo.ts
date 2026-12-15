@@ -1,6 +1,4 @@
-// Canonical source: ../../../plomus-ai-kstartup/frontend/mocks/aiRequirementScenarios.json
-// 본 파일은 Next 컴포넌트가 사용하는 presentation-curated 샘플입니다. 동등 정합 매핑은
-// `plomus-ai-kstartup/frontend/web-demo-bridge.md` 참조.
+// 데모 화면용 샘플 데이터입니다. 실제 고객 데이터가 아닙니다.
 
 export type AiMvpCase = {
   id: string

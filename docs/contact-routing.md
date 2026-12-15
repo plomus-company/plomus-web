@@ -11,16 +11,10 @@ Last updated: 2026-05-20
 3. Optional Resend autoreply to the submitter.
 4. Optional webhook delivery.
 
-The production admin notification recipient should be:
+Set the production admin notification recipient in Vercel Production. The address itself is not recorded in this repository:
 
 ```text
-admin.plomus@gmail.com
-```
-
-Set this explicitly in Vercel Production:
-
-```text
-CONTACT_RESEND_TO=admin.plomus@gmail.com
+CONTACT_RESEND_TO=<admin notification address>
 CONTACT_RESEND_REQUIRED=true
 ```
 
@@ -28,19 +22,7 @@ CONTACT_RESEND_REQUIRED=true
 
 Create a Google Cloud service account, enable Google Sheets API, and share the target spreadsheet with the service account email as an editor.
 
-Current production sheet:
-
-```text
-https://docs.google.com/spreadsheets/d/1DMoh636y61XoM-GkXAVynQp108gaxOIvSFuF83r2zzI/edit
-```
-
-Current service account:
-
-```text
-firebase-adminsdk-fbsvc@plomus-web-prod.iam.gserviceaccount.com
-```
-
-Do not document or commit the private key. Keep it only in local ignored env files and Vercel environment variables.
+Do not document or commit the spreadsheet URL or ID, the service account email, or the private key. This repository is public. Keep them only in local ignored env files and Vercel environment variables.
 
 B mode is the primary configuration for this project, matching `plomus-mvp-starter`.
 
@@ -111,16 +93,7 @@ The form also asks for current situation, desired schedule, reference URL, and b
 
 ## Firebase CLI Notes
 
-This repository is linked locally to Firebase project `plomus-web-prod` for Firebase CLI operations. Firebase CLI can select the project and manage Firebase Hosting/App Hosting resources, but it does not create Google Cloud IAM service accounts. Service account creation and JSON key download must be done in Google Cloud IAM or with `gcloud`.
-
-Current project facts:
-
-```text
-Firebase project: plomus-web-prod
-Project number: 394198689849
-Hosting site: plomus-web-prod
-Default Firebase URL: https://plomus-web-prod.web.app
-```
+Firebase CLI can select the project and manage Firebase Hosting/App Hosting resources, but it does not create Google Cloud IAM service accounts. Service account creation and JSON key download must be done in Google Cloud IAM or with `gcloud`.
 
 ## Verification
 
@@ -146,7 +119,5 @@ curl -fsS https://www.plomus.com/contact >/dev/null
 Then submit a controlled test inquiry from the live form and confirm:
 
 - A new row appears in the Google Sheet.
-- `admin.plomus@gmail.com` receives the admin notification email.
+- The admin notification address receives the admin notification email.
 - The submitter receives the autoreply unless `CONTACT_RESEND_AUTOREPLY_DISABLED=true`.
-
-Latest production evidence: a controlled live inquiry returned `200 {"ok":true}` and the Google Sheet row count increased on 2026-05-20.

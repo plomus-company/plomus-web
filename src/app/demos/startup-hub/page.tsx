@@ -84,10 +84,6 @@ export default function StartupHubPage() {
             </Link>
           ))}
         </section>
-
-        <p className="mt-10 text-xs text-muted-foreground">
-          원본 자산: {hub.source}
-        </p>
       </Container>
     </Section>
   );

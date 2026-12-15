@@ -76,7 +76,7 @@ test.describe("public pages", () => {
       page.getByText("무엇을 만들고 운영했는지 먼저 보여드립니다"),
     ).toBeVisible();
     await expect(page.getByText("확인 결과").first()).toBeVisible();
-    await expect(page.getByText("작업 폴더").first()).toBeVisible();
+    await expect(page.getByText("작업 폴더")).toHaveCount(0);
     await expect(page.getByText("Repository")).toHaveCount(0);
     await expect(page.getByText("URL Check")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -530,8 +530,8 @@ test.describe("/links link-in-bio", () => {
     ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
   ] as const;
 
-  // Hub default (no incoming UTM): utm_campaign only for the buttons listed in
-  // P6-promo-workid-1021.md §1, utm_content = hub work_id P6-0006.
+  // Hub default (no incoming UTM): utm_campaign only for the buttons listed
+  // below, utm_content = hubWorkId.
   const hubCampaigns: Record<string, string> = {
     "resin-logbook": "resin-logbook",
     "resin-checklist": "resin-checklist",

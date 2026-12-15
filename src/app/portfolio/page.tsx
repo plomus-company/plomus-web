@@ -213,14 +213,6 @@ export default function PortfolioPage() {
                       {service.verification}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      작업 폴더
-                    </dt>
-                    <dd className="mt-1 text-foreground">
-                      ../{service.sourceProject}
-                    </dd>
-                  </div>
                 </dl>
                 <div className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-2">
                   <div>

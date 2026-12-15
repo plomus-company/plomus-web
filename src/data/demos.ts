@@ -10,7 +10,6 @@ export type Demo = {
   audience: string;
   scope: string[];
   stats: DemoStat[];
-  source: string;
   contactTopic: string;
 };
 
@@ -34,7 +33,6 @@ export const demos: Demo[] = [
       { label: "데모 범위", value: "입력 → 분류 → 구조화 → 견적/일정 → 제안서 → 리스크" },
       { label: "검증 기준", value: "샘플 10건 반복 비교 가능" },
     ],
-    source: "plomus-ai-kstartup · /ai-mvp-demo (starter 흡수 예정)",
     contactTopic: "decisioning-beta",
   },
   {
@@ -56,7 +54,6 @@ export const demos: Demo[] = [
       { label: "관리자 메뉴", value: "상점 / 상품 / 주문 / 고객 / 공지" },
       { label: "도입 흐름", value: "구축비 + 월 구독 + 운영지원 + 제휴 묶음형" },
     ],
-    source: "plomus-kstartup · /commerce-admin-demo (starter 흡수 예정)",
     contactTopic: "commerce-beta",
   },
   {
@@ -65,7 +62,7 @@ export const demos: Demo[] = [
     eyebrow: "모두의창업 · 운영 보드",
     title: "소상공인 운영 보드 데모",
     description:
-      "`modoo-startup` 운영 보드 MVP를 정리한 내부 데모입니다. 일/주/월 단위로 매출·재고·CS·프로모션 상태를 한 화면에 모아 1인 운영자가 의사결정 시점을 놓치지 않도록 합니다.",
+      "소상공인 운영 보드 MVP를 정리한 내부 데모입니다. 일/주/월 단위로 매출·재고·CS·프로모션 상태를 한 화면에 모아 1인 운영자가 의사결정 시점을 놓치지 않도록 합니다.",
     status: "지원사업 평가자용 (검색 비노출)",
     audience: "소상공인·1인 매장 운영자",
     scope: [
@@ -78,7 +75,6 @@ export const demos: Demo[] = [
       { label: "시점", value: "일 / 주 / 월" },
       { label: "알림 원칙", value: "이상치만 — 무알림이 정상 상태" },
     ],
-    source: "modoo-startup · /ops-board-demo (starter 흡수 예정)",
     contactTopic: "partnership",
   },
   {
@@ -100,7 +96,6 @@ export const demos: Demo[] = [
       { label: "검색 노출", value: "차단 (noindex, nofollow)" },
       { label: "운영 정책", value: "평가자에게 1회용 URL로 안내" },
     ],
-    source: "plomus-nextjs-starter · /startup-mvp-demos (흡수 예정)",
     contactTopic: "partnership",
   },
 ];

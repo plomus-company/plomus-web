@@ -1,15 +1,4 @@
-// Canonical source: ../../../modoo-startup/frontend/mocks/operationsBoardScenarios.json
-// 이 파일은 Next 컴포넌트(`ModooMvpDemo`)가 직접 import 할 수 있는 형태로
-// modoo-startup 패키지의 mock dataset을 1:1 매핑한 thin adapter 입니다.
-//
-// 동기화 규칙 (`modoo-startup/frontend/web-demo-bridge.md` 참조):
-//   - merchant id, label, category: JSON.merchants[*].id / name / category
-//   - channels: JSON.merchants[*].channels[*].name
-//   - status enum: JSON 상태값(pending/shipped/issue 등) 그대로 한글 매핑 노출
-//   - orderTasks/inquiryTasks/settlementTasks: JSON ops 카드 그대로 평탄화
-//   - todaySummary, pending: dashboard 집계(buildMerchantSummary) 결과를 그대로 인용
-//
-// JSON 변경 시 본 파일도 같이 갱신해야 합니다. validator는 핵심 라벨/orderRef를 검사합니다.
+// 데모 화면(`ModooMvpDemo`)용 샘플 데이터입니다. 실제 고객 데이터가 아닙니다.
 
 export type ModooMerchantCase = {
   id: string
@@ -162,7 +151,7 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     ],
     productIssues: ['패브릭 정리함 30L — 재고 부족 (다음 입고 5/2 예정)'],
     closeout: '오늘 미완료 4건이 운영 홈 상단에 다시 노출됩니다.',
-    pilotNote: '5영업일 운영 로그(`PILOT_DAILY_LOG_TEMPLATE.md`) 기준 1차 확인 후 CSV 업로드 단계로 확장합니다.',
+    pilotNote: '5영업일 운영 로그 기준 1차 확인 후 CSV 업로드 단계로 확장합니다.',
   },
   {
     // JSON.merchants[1]

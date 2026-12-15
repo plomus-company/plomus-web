@@ -1,8 +1,6 @@
 export type PortfolioService = {
   slug: string;
   name: string;
-  sourceProject: string;
-  repository: string;
   status: string;
   tone: "success" | "warning" | "info" | "muted" | "accent";
   category: string;
@@ -31,8 +29,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "legal-quote",
     name: "등기견적 플랫폼",
-    sourceProject: "legal-quote-mvp",
-    repository: "plomus-company/legal-quote-mvp",
     status: "운영 중",
     tone: "success",
     category: "LegalTech / 등기 견적 비교",
@@ -60,8 +56,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "linkstand",
     name: "플로머스 링크스탠드",
-    sourceProject: "plomus-linkstand-mvp",
-    repository: "plomus-company/plomus-linkstand-mvp",
     status: "사업 종료",
     tone: "muted",
     category: "소상공인 QR 문의 접점",
@@ -88,8 +82,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "matching",
     name: "Plomus Matching",
-    sourceProject: "plomus-matching-mvp",
-    repository: "plomus-company/plomus-matching-mvp",
     status: "운영 중",
     tone: "success",
     category: "고객·파트너 매칭 운영",
@@ -117,8 +109,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "plomus-mvp-starter",
     name: "Plomus MVP Starter",
-    sourceProject: "plomus-mvp-starter",
-    repository: "plomus-company/plomus-mvp-starter",
     status: "운영 템플릿",
     tone: "info",
     category: "MVP Starter / 운영 자동화",
@@ -146,8 +136,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "markettwin-korea",
     name: "MarketTwin Korea",
-    sourceProject: "markettwin-korea",
-    repository: "plomus-company/markettwin-korea",
     status: "파일럿 공개",
     tone: "warning",
     category: "합성 시장조사 / 공개 미리보기",
@@ -175,8 +163,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "gg-copilot",
     name: "GG Copilot",
-    sourceProject: "gg-copilot",
-    repository: "plomus-company/gg-copilot",
     status: "공개 데모",
     tone: "info",
     category: "공공데이터 AI / 경기도 창업 데이터허브",
@@ -204,8 +190,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "hira-data-hub",
     name: "HIRA Data Hub",
-    sourceProject: "hira-data-hub",
-    repository: "plomus-company/hira-data-hub",
     status: "공개 데모",
     tone: "info",
     category: "Healthcare Data API Hub",
@@ -233,8 +217,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "realtime",
     name: "Plomus Realtime",
-    sourceProject: "plomus-websocket-mvp",
-    repository: "plomus-company/plomus-websocket-mvp",
     status: "공개 데모",
     tone: "info",
     category: "실시간 이벤트 레이어 / WebSocket MVP",
@@ -262,8 +244,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "puzzle-universe",
     name: "Puzzle Universe",
-    sourceProject: "puzzle-universe",
-    repository: "plomus-company/puzzle-universe",
     status: "공개 데모",
     tone: "info",
     category: "모바일 매치-3 퍼즐 게임",
@@ -291,8 +271,6 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "newunivers-creator-os",
     name: "NewUnivers Creator OS",
-    sourceProject: "newunivers-creator-os",
-    repository: "plomus-company/newunivers-creator-os",
     status: "공개 데모",
     tone: "info",
     category: "AI 숏폼 제작 / 창작 판단 데이터셋",

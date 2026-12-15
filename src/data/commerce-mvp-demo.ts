@@ -1,13 +1,5 @@
-// Canonical source: ../../../plomus-kstartup/frontend/mocks/commerceAdminScenarios.json
-// 본 파일은 Next 컴포넌트가 사용하는 presentation-curated 샘플입니다. 동등 정합 매핑은
-// `plomus-kstartup/frontend/web-demo-bridge.md` 참조.
-//
-// 동기화 규칙:
-//   - 두 파일 모두 "고객 후보 3건"을 유지(식품 D2C / 생활용품 / 지역 농산물 segment).
-//   - 핵심 어휘(`상점·상품·주문·고객·문의·공지`)는 두 파일에서 동일.
-//   - 신규 후보 추가는 JSON 먼저 → TS는 narrative-tuned로 작성.
-//
-// validator는 (1) canonical 헤더, (2) 두 파일 모두 3건 유지, (3) segment 다양성을 검사.
+// 데모 화면용 샘플 데이터입니다. 실제 고객 데이터가 아닙니다.
+// 고객 후보 3건(식품 D2C / 생활용품 / 지역 농산물)을 유지합니다.
 
 export type CommerceBrandCase = {
   id: string
