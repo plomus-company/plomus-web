@@ -522,7 +522,7 @@ test.describe("/links link-in-bio", () => {
     ["LINE 스티커·이모지 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
     ["LINE 스티커·이모지 작가 페이지", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
-    ["Little Fixers 그림책 14권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
+    ["Little Fixers 그림책 19권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
     ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["레진 후처리 체크리스트 $3.99", "resin-postprocess", "https://payhip.com/b/XYya6"],
     ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
@@ -606,7 +606,7 @@ test.describe("/links link-in-bio", () => {
   test("meta, OG and Twitter descriptions name what the page links to", async ({ page }) => {
     await page.goto("/links");
     const description =
-      "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 14권, LINE 스티커 — PLoMUS 공식 링크 모음";
+      "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 19권, LINE 스티커 — PLoMUS 공식 링크 모음";
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
     await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", description);

@@ -9,7 +9,7 @@ const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
 // the P6 [제안] copy in promo2/P6-audit-1020.md §3-3 plus the music buttons;
 // it names only what this page links to. Not approved yet.
 const description =
-  "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 14권, LINE 스티커 — PLoMUS 공식 링크 모음";
+  "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 19권, LINE 스티커 — PLoMUS 공식 링크 모음";
 const ogImage = absoluteUrl("/links/plomus-avatar.png");
 
 export const metadata: Metadata = {
@@ -56,7 +56,7 @@ const links: readonly HubLink[] = [
   { label: "LINE 스티커·이모지 전체 보기", note: "Plomus Company · 스티커·이모지 통합 목록", slug: "line-stickers" },
   { label: "LINE 스티커·이모지 작가 페이지", note: "위 링크와 같은 통합 상품 목록", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
-  { label: "Little Fixers 그림책 14권", note: "Amazon 시리즈 페이지 · 전자책·종이책", slug: "kdp-little-fixers" },
+  { label: "Little Fixers 그림책 19권", note: "Amazon 시리즈 페이지 · 전자책·종이책", slug: "kdp-little-fixers" },
   { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
   { label: "레진 후처리 체크리스트 $3.99", note: "Payhip · 한국어 A4 PDF 6쪽", slug: "resin-postprocess" },
   { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
