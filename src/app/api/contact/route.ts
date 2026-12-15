@@ -27,7 +27,6 @@ type ContactPayload = {
 };
 
 const ALLOWED_TOPICS = new Set([
-  "legal-quote",
   "decisioning-beta",
   "commerce-beta",
   "partnership",
@@ -35,7 +34,6 @@ const ALLOWED_TOPICS = new Set([
 ]);
 
 const TOPIC_LABEL: Record<string, string> = {
-  "legal-quote": "등기견적 안내",
   "decisioning-beta": "AI 발주·제안 베타",
   "commerce-beta": "모바일 커머스 베타",
   partnership: "협력·제휴",

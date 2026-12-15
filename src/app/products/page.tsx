@@ -13,7 +13,6 @@ import {
 import { createPageMetadata } from "@/lib/metadata";
 
 const detailHrefBySlug: Record<string, string> = {
-  "legal-quote": "/products/legal-quote",
   decisioning: "/products/decisioning",
   commerce: "/products/commerce",
 };
@@ -21,7 +20,7 @@ const detailHrefBySlug: Record<string, string> = {
 export const metadata = createPageMetadata({
   title: "라인업",
   description:
-    "운영 중인 등기견적 서비스와 베타 단계의 AI 발주·제안 자동화, 모바일 커머스 운영 라인업을 확인하세요.",
+    "베타 단계의 AI 발주·제안 자동화, 모바일 커머스 운영과 검증 중인 Labs 라인업을 확인하세요.",
   path: "/products",
 });
 
@@ -57,11 +56,10 @@ export default function ProductsPage() {
           <div className="max-w-3xl">
             <Badge tone="accent">Lineup</Badge>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              운영 중인 서비스와 베타 라인업
+              베타 서비스와 Labs 라인업
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              지금 바로 열 수 있는 서비스, 도입 상담이 가능한 베타, 내부 검증 중인
-              Labs를 분리해 현재 활용 가능한 선택지를 먼저 보여드립니다.
+              도입 상담이 가능한 베타와 내부 검증 중인 Labs를 분리해 현재 활용 가능한 선택지를 먼저 보여드립니다.
             </p>
           </div>
         </Container>

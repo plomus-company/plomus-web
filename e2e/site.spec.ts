@@ -6,7 +6,7 @@ const htmlRoutes = [
   { path: "/services/decisioning", heading: "AI 발주·제안 자동화" },
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
   { path: "/portfolio", heading: "실제 운영 URL로 확인하는 포트폴리오" },
-  { path: "/products", heading: "운영 중인 서비스와 베타 라인업" },
+  { path: "/products", heading: "베타 서비스와 Labs 라인업" },
   { path: "/about", heading: "회사 소개" },
   { path: "/contact", heading: "지금 필요한 디지털 채널을 알려주세요" },
   { path: "/insights", heading: "현장 운영 플레이북" },
@@ -89,16 +89,12 @@ test.describe("public pages", () => {
     );
 
     const links = [
-      ["등기견적 플랫폼 열기", "https://legal-quote.plomus.com"],
-      ["플로머스 링크스탠드 열기", "https://linkstand.plomus.com"],
-      ["Plomus Matching 열기", "https://matching.plomus.com"],
       ["Plomus MVP Starter 열기", "https://mvp.plomus.com"],
       ["MarketTwin Korea 열기", "https://markettwin-korea.plomus.com"],
       ["GG Copilot 열기", "https://gg-copilot.plomus.com"],
       ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
       ["Plomus Realtime 열기", "https://realtime.plomus.com"],
       ["Puzzle Universe 열기", "https://puzzle-universe.plomus.com"],
-      ["NewUnivers Creator OS 열기", "https://newunivers-creator-os.plomus.com"],
     ] as const;
 
     for (const [name, href] of links) {
@@ -107,6 +103,18 @@ test.describe("public pages", () => {
         href,
       );
     }
+
+    // Closed services stay on record but must not offer a link to a dead site.
+    for (const name of [
+      "등기견적 플랫폼",
+      "플로머스 링크스탠드",
+      "Plomus Matching",
+      "NewUnivers Creator OS",
+    ]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: `${name} 열기` })).toHaveCount(0);
+    }
+    await expect(page.getByText("사업 종료", { exact: true })).toHaveCount(3);
 
     const blogs = page.locator("#english-blogs");
     await expect(
@@ -401,7 +409,7 @@ test.describe("public pages", () => {
     const itemList = parsed.find((e) => e["@type"] === "ItemList");
     expect(itemList).toBeDefined();
     expect(itemList.name).toBe("플로머스 라인업");
-    expect(itemList.itemListElement.length).toBeGreaterThanOrEqual(6);
+    expect(itemList.itemListElement.length).toBeGreaterThanOrEqual(5);
 
     const breadcrumbs = parsed.find((e) => e["@type"] === "BreadcrumbList");
     expect(breadcrumbs).toBeDefined();
@@ -432,11 +440,6 @@ test.describe("public pages", () => {
   });
 
   const productDetailRoutes = [
-    {
-      path: "/products/legal-quote",
-      heading: "등기견적",
-      breadcrumbTail: "등기견적",
-    },
     {
       path: "/products/decisioning",
       heading: "AI 발주·제안 자동화",
@@ -476,15 +479,20 @@ test.describe("public pages", () => {
   test("/products card 자세히 link reaches the detail page", async ({ page }) => {
     await page.goto("/products");
     await page.getByRole("link", { name: "자세히" }).first().click();
-    await expect(page).toHaveURL(/\/products\/legal-quote$/);
+    await expect(page).toHaveURL(/\/products\/decisioning$/);
     await expect(
-      page.getByRole("heading", { name: "등기견적", exact: true }),
+      page.getByRole("heading", { name: "AI 발주·제안 자동화", exact: true }),
     ).toBeVisible();
+  });
+
+  test("closed 등기견적 page redirects to the portfolio record", async ({ page }) => {
+    await page.goto("/products/legal-quote");
+    await expect(page).toHaveURL(/\/portfolio$/);
   });
 
   test("sitemap includes product detail routes", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/products/legal-quote");
+    expect(sitemap).not.toContain("/products/legal-quote");
     expect(sitemap).toContain("/products/decisioning");
     expect(sitemap).toContain("/products/commerce");
     expect(sitemap).toContain("/products/labs");

@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import {
-  portfolioServices,
+  closedPortfolioServices,
+  openPortfolioServices,
   portfolioSelectionCriteria,
   portfolioVerifiedAt,
 } from "@/data/portfolio";
@@ -27,7 +28,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "등기견적, QR 문의 접점, 고객·파트너 매칭, MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임, AI 숏폼 제작 OS까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스 10선.",
+    "MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스와 종료된 서비스의 기록.",
   path: "/portfolio",
 });
 
@@ -35,7 +36,7 @@ export default function PortfolioPage() {
   const itemList = itemListJsonLd({
     name: "플로머스 외부 배포 포트폴리오",
     url: "/portfolio",
-    items: portfolioServices.map((service) => ({
+    items: openPortfolioServices.map((service) => ({
       name: service.name,
       description: `${service.summary} ${service.outcome}`,
       href: service.url,
@@ -58,8 +59,8 @@ export default function PortfolioPage() {
               실제 운영 URL로 확인하는 포트폴리오
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              법률 견적, MVP 운영 템플릿, 시장조사 파일럿, 공공데이터 데모까지
-              외부 사용자가 직접 열어볼 수 있는 서비스만 모았습니다.
+              MVP 운영 템플릿, 시장조사 파일럿, 공공데이터 데모처럼 직접 열어볼 수
+              있는 서비스와, 운영을 마친 서비스의 기록을 함께 모았습니다.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/contact" size="lg">
@@ -76,7 +77,7 @@ export default function PortfolioPage() {
                 운영 서비스
               </dt>
               <dd className="mt-2 text-2xl font-semibold text-foreground">
-                {portfolioServices.length}
+                {openPortfolioServices.length}
               </dd>
             </div>
             <div className="border-l border-border pl-4">
@@ -145,12 +146,12 @@ export default function PortfolioPage() {
       <Section className="pt-0 pb-20">
         <Container>
           <SectionHeader
-            eyebrow="운영 서비스"
+            eyebrow="운영·종료 서비스"
             title="무엇을 만들고 운영했는지 먼저 보여드립니다"
-            description="각 카드에는 해결 대상, 운영 범위, 확인 가능한 대표 URL, 검증 근거를 함께 둡니다."
+            description="각 카드에는 해결 대상, 운영 범위, 대표 URL, 검증 근거를 함께 둡니다."
           />
           <ul className="mt-10 grid gap-6 lg:grid-cols-2">
-            {portfolioServices.map((service) => (
+            {[...openPortfolioServices, ...closedPortfolioServices].map((service) => (
               <li
                 key={service.slug}
                 className="flex flex-col rounded-xl border border-border bg-card p-6 lg:p-7"
@@ -192,7 +193,7 @@ export default function PortfolioPage() {
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      대표 URL
+                      {service.closed ? "이전 URL" : "대표 URL"}
                     </dt>
                     <dd className="mt-1 inline-flex items-center gap-2 break-all font-mono text-xs text-foreground">
                       <Globe2 size={14} strokeWidth={1.5} aria-hidden />
@@ -207,7 +208,11 @@ export default function PortfolioPage() {
                       <CheckCircle2
                         size={14}
                         strokeWidth={1.5}
-                        className="text-[hsl(var(--success))]"
+                        className={
+                          service.closed
+                            ? "text-muted-foreground"
+                            : "text-[hsl(var(--success))]"
+                        }
                         aria-hidden
                       />
                       {service.verification}
@@ -250,12 +255,14 @@ export default function PortfolioPage() {
                     </ul>
                   </div>
                 </div>
-                <div className="mt-7">
-                  <Button href={service.url} external>
-                    {service.name} 열기
-                    <ArrowUpRight size={16} strokeWidth={1.5} />
-                  </Button>
-                </div>
+                {service.closed ? null : (
+                  <div className="mt-7">
+                    <Button href={service.url} external>
+                      {service.name} 열기
+                      <ArrowUpRight size={16} strokeWidth={1.5} />
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

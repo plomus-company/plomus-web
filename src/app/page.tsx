@@ -14,7 +14,7 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { siteConfig } from "@/data/site";
 import { services } from "@/data/services";
 import { products } from "@/data/products";
-import { portfolioServices } from "@/data/portfolio";
+import { openPortfolioServices } from "@/data/portfolio";
 import { insights } from "@/data/insights";
 
 const operatingPrinciples = [
@@ -130,7 +130,7 @@ export default function Home() {
             </Button>
           </div>
           <ul className="mt-10 grid gap-6 lg:grid-cols-4">
-            {portfolioServices.slice(0, 4).map((service) => (
+            {openPortfolioServices.slice(0, 4).map((service) => (
               <li
                 key={service.slug}
                 className="flex flex-col rounded-xl border border-border bg-card p-5"

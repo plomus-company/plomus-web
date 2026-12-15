@@ -76,7 +76,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
     '/', '/about', '/contact', '/insights', '/insights/3d-printing',
     '/insights/digital-content', '/insights/si-3d-synergy', '/links', '/portfolio',
     '/privacy', '/products', '/products/commerce', '/products/decisioning',
-    '/products/labs', '/products/legal-quote', '/services', '/services/commerce',
+    '/products/labs', '/services', '/services/commerce',
     '/services/decisioning', '/terms',
   ]);
   assert.ok(sitemap.every(({ url }) => new URL(url).origin === 'https://www.plomus.com'));
@@ -87,6 +87,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
 
   const llms = await load('app/llms.txt/route.ts').GET().text();
   assert.doesNotMatch(llms, /\/(?:demos\/|notice\/pacpik-games\b)/);
+  assert.doesNotMatch(llms, /(?:legal-quote|linkstand|matching|newunivers-creator-os)\.plomus\.com/);
 });
 
 test('search surfaces use the same configured origin without URL paths or fragments', async () => {

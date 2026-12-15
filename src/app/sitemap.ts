@@ -57,7 +57,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const productRoutes: MetadataRoute.Sitemap = [
-    "/products/legal-quote",
     "/products/decisioning",
     "/products/commerce",
     "/products/labs",

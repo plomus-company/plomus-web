@@ -18,7 +18,7 @@
 - 주요 공개 화면: `/`, `/portfolio`, `/services`, `/services/decisioning`, `/services/commerce`, `/products`, `/about`, `/contact`, `/insights`
 - 검색 노출 표면: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, OG 이미지, Organization/WebSite/ProfessionalService/Service JSON-LD
 - 문의 접수: `POST /api/contact`에서 Google Sheets 기록과 관리자 메일 알림을 처리
-- 운영 포트폴리오 기준일: 2026-05-20, 대표 외부 URL HTTP 200 확인
+- 운영 포트폴리오 기준일: 2026-12-15, 운영 중인 서비스의 대표 외부 URL HTTP 200 확인
 
 ## 기술 스택
 

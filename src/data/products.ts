@@ -15,22 +15,6 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    slug: "legal-quote",
-    name: "등기견적",
-    status: "live",
-    statusLabel: "운영 중",
-    category: "운영 중",
-    tagline: "부동산·법인 등기 견적을 직접 비교하는 베타 플랫폼",
-    description:
-      "사용자가 견적을 요청하고 승인된 답변그룹이 항목별 견적을 제출합니다. 플로머스는 임의로 답변그룹을 배정하지 않고 사용자가 직접 비교·선택합니다.",
-    externalHref: "https://legal-quote.plomus.com",
-    cta: {
-      label: "legal-quote.plomus.com 열기",
-      href: "https://legal-quote.plomus.com",
-      external: true,
-    },
-  },
-  {
     slug: "decisioning",
     name: "AI 발주·제안 자동화",
     status: "beta",

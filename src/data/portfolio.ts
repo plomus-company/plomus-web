@@ -2,6 +2,8 @@ export type PortfolioService = {
   slug: string;
   name: string;
   status: string;
+  /** The public service is no longer reachable; keep the record but do not link to it. */
+  closed?: boolean;
   tone: "success" | "warning" | "info" | "muted" | "accent";
   category: string;
   platform: string;
@@ -20,7 +22,7 @@ export const portfolioVerifiedAt = "2026-12-15";
 
 export const portfolioSelectionCriteria = [
   "실제 코드와 운영 문서가 남아 있어 재현 가능한 서비스",
-  "대표 외부 도메인이 2026-05-22 기준 HTTP 200으로 응답",
+  "운영 중인 서비스는 대표 외부 도메인 접속을 확인하고, 종료된 서비스는 기록으로만 보존",
   "로컬 전용·제출 문서 전용·보존용·중복 배포 주소는 제외",
   "의료·법률 영역은 판단이 아니라 정보 탐색·견적 비교 보조 경계로 표현",
 ];
@@ -29,34 +31,33 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "legal-quote",
     name: "등기견적 플랫폼",
-    status: "운영 중",
-    tone: "success",
+    status: "사업 종료",
+    closed: true,
+    tone: "muted",
     category: "LegalTech / 등기 견적 비교",
     platform: "Vercel · Firebase Auth · Google Sheets",
     url: "https://legal-quote.plomus.com",
     displayUrl: "legal-quote.plomus.com",
-    domainKind: "Cloudflare DNS → Vercel 운영 도메인",
+    domainKind: "Cloudflare DNS → Vercel 운영 도메인 (서비스 중지)",
     audience: "부동산·법인 등기 견적을 비교하려는 의뢰자와 답변그룹",
-    summary:
-      "의뢰자가 등기 견적을 요청하고 승인된 답변그룹이 항목별 견적을 제출해 상담 요청까지 이어지는 외부 베타 플랫폼입니다.",
-    outcome:
-      "견적 요청, 답변그룹 신청, 견적 제출, 상담 요청, canonical/sitemap까지 production 도메인 기준으로 운영합니다.",
+    summary: "의뢰자가 등기 견적을 요청하고 승인된 답변그룹이 항목별 견적을 제출해 상담 요청까지 이어지던 외부 베타 플랫폼입니다.",
+    outcome: "2026-12-15 사업 종료 결정에 따라 신규 접수·운영을 중지하고 설계·코드 기록을 보존합니다.",
     operatingScope: [
-      "의뢰자 견적 요청 플로우",
-      "답변그룹 신청·승인 경계",
-      "Google Sheets 기반 운영 원장",
+      "의뢰자 견적 요청 플로우 (종료)",
+      "답변그룹 신청·승인 경계 (종료)",
+      "Google Sheets 기반 운영 원장 (종료)",
     ],
     evidence: [
-      "운영 도메인과 Firebase 승인 도메인을 문서화",
-      "견적 요청·답변그룹 신청·SEO 경로 회귀 테스트 보유",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 사업 종료 확정 및 공개 서비스 중지 반영",
+      "견적 요청·답변그룹 신청·SEO 경로 회귀 테스트 기록 보존",
     ],
-    verification: "응답 200 · 페이지 제목: 등기견적 플랫폼",
+    verification: "2026-12-15 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "linkstand",
     name: "플로머스 링크스탠드",
     status: "사업 종료",
+    closed: true,
     tone: "muted",
     category: "소상공인 QR 문의 접점",
     platform: "Vercel · Next.js · Firebase Auth · Postgres",
@@ -77,34 +78,33 @@ export const portfolioServices: PortfolioService[] = [
       "2026-12-13 사업 종료 확정 및 공개 서비스 중지 반영",
       "샘플 매장(/s/demo-cafe) 및 관리자 ALLOWLIST 인증 경계 기록 보존",
     ],
-    verification: "2026-12-13 사업 종료 · 서비스 일시 중지",
+    verification: "2026-12-13 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "matching",
     name: "Plomus Matching",
-    status: "운영 중",
-    tone: "success",
+    status: "사업 종료",
+    closed: true,
+    tone: "muted",
     category: "고객·파트너 매칭 운영",
     platform: "Vercel · Next.js · Neon Postgres · Firebase Auth · Resend · Vercel Cron",
     url: "https://matching.plomus.com",
     displayUrl: "matching.plomus.com",
-    domainKind: "Vercel 운영 CNAME",
+    domainKind: "Vercel 운영 CNAME (서비스 중지)",
     audience: "QR/링크로 들어온 견적·문의·예약 요청을 처리하는 운영자와 파트너 업체",
     summary:
-      "고객 요청을 운영자가 검토한 뒤 카테고리·지역·검증 등급·응답 속도 등을 종합해 상위 10개 파트너 후보를 자동 산정·배정하고, 파트너는 별도 포털에서 본인 배정 건만 처리하는 운영형 매칭 시스템입니다.",
-    outcome:
-      "요청 수집·스팸 가드·우선순위 산정·배정·SLA 자동 처리까지 production URL에서 운영하며 25 단위 + 25 e2e 테스트로 보호합니다.",
+      "고객 요청을 운영자가 검토한 뒤 카테고리·지역·검증 등급·응답 속도 등을 종합해 상위 10개 파트너 후보를 자동 산정·배정하고, 파트너는 별도 포털에서 본인 배정 건만 처리하던 운영형 매칭 시스템입니다.",
+    outcome: "2026-12-15 사업 종료 결정에 따라 신규 접수·운영을 중지하고 설계·코드 기록을 보존합니다.",
     operatingScope: [
-      "사이트 미니페이지·고객 문의 폼",
-      "운영자 검토·후보 채점·배정 흐름",
-      "파트너 포털·magic link 인증·5종 cron",
+      "사이트 미니페이지·고객 문의 폼 (종료)",
+      "운영자 검토·후보 채점·배정 흐름 (종료)",
+      "파트너 포털·magic link 인증·5종 cron (종료)",
     ],
     evidence: [
-      "공개 도메인과 4축(GitHub/Vercel/CF/Firebase) 동기화 기준 문서화",
-      "honeypot·키워드 스팸·IP 해시 Rate Limit 가드 명시",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 사업 종료 확정 및 공개 서비스 중지 반영",
+      "honeypot·키워드 스팸·IP 해시 Rate Limit 가드 설계 기록 보존",
     ],
-    verification: "응답 200 · 페이지 제목: Plomus Matching MVP",
+    verification: "2026-12-15 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "plomus-mvp-starter",
@@ -129,7 +129,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "README와 운영 런북에서 대표 도메인 기준을 고정",
       "문의·견적·제휴·관리자 지표 흐름을 운영 URL 기준으로 검증",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: plomus | 최소 운영비 웹서비스 MVP",
   },
@@ -156,7 +156,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "커스텀 도메인을 권장 정식 URL로 문서화",
       "Vercel·Firebase 공개 alias 운영 상태 기록",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: MarketTwin Korea",
   },
@@ -183,7 +183,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 데이터 기준일(2026-05-15)을 함께 문서화",
       "API 회귀 320+·audit-all 9단계 자동화 보유",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: GG Copilot",
   },
@@ -210,7 +210,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 화면 캡처 기준 문서화",
       "trace ID·기준일·주의사항을 포함한 공개 데모 응답 경계",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: HIRA Data Hub",
   },
@@ -237,7 +237,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "Realtime Web과 Worker 데모(ws.plomus.com) 두 진입점을 함께 노출",
       "HMAC short-lived token·4단계 role·Idempotency-Key 가드 명시",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Plomus Realtime",
   },
@@ -264,25 +264,25 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "플레이 화면과 /admin 콘솔 진입점을 문서화",
       "Desktop·iPhone·Pixel 캡처로 반응형 레이아웃 기록",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Puzzle Universe",
   },
   {
     slug: "newunivers-creator-os",
     name: "NewUnivers Creator OS",
-    status: "공개 데모",
-    tone: "info",
+    status: "공개 중지",
+    closed: true,
+    tone: "muted",
     category: "AI 숏폼 제작 / 창작 판단 데이터셋",
     platform: "Vercel · Next.js · pnpm monorepo · Postgres",
     url: "https://newunivers-creator-os.plomus.com",
     displayUrl: "newunivers-creator-os.plomus.com",
-    domainKind: "Vercel 운영 CNAME",
+    domainKind: "도메인 연결 없음",
     audience: "AI-native 숏폼 드라마 제작 워크플로우를 운영하는 창작자와 데이터셋 수요자",
     summary:
       "AI 숏폼 드라마 제작 과정에서 인간 창작자의 선택·폐기·수정·편집 판단을 구조화하고, 권리 검증을 거쳐 멀티모달 학습 데이터셋으로 전환하는 Creator OS입니다.",
-    outcome:
-      "스토리 후보 선택부터 타임라인·export·리뷰·데이터셋 export까지 단일 흐름을 외부 도메인에서 시연합니다.",
+    outcome: "스토리 후보 선택부터 타임라인·export·리뷰·데이터셋 export까지 단일 흐름을 시연하던 공개 데모입니다.",
     operatingScope: [
       "스토리·영상 후보 선택·폐기 + reason code",
       "권리·동의 검증 envelope",
@@ -291,8 +291,10 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "MVP North Star 단일 흐름과 demo seed 시나리오를 문서화",
       "manifest·rights·quality·audit 패키지 경계 명시",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
     ],
-    verification: "응답 200 · 페이지 제목: NewUnivers Creator OS",
+    verification: "2026-12-15 확인 · 공개 도메인 연결 없음",
   },
 ];
+
+export const openPortfolioServices = portfolioServices.filter((service) => !service.closed);
+export const closedPortfolioServices = portfolioServices.filter((service) => service.closed);

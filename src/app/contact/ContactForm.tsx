@@ -12,7 +12,6 @@ import {
 } from "@/lib/contactValidation";
 
 const inquiryTypes = [
-  { value: "legal-quote", label: "등기견적 안내" },
   { value: "decisioning-beta", label: "AI 발주·제안 베타" },
   { value: "commerce-beta", label: "모바일 커머스 베타" },
   { value: "partnership", label: "협력·제휴" },

@@ -2,23 +2,19 @@ const baseUrl = (process.env.SEO_CHECK_BASE_URL ?? "https://www.plomus.com").rep
 const fetchBaseUrl = (process.env.SEO_CHECK_FETCH_BASE_URL ?? baseUrl).replace(/\/$/, "");
 
 const requiredPortfolioUrls = [
-  "https://legal-quote.plomus.com",
-  "https://linkstand.plomus.com",
-  "https://matching.plomus.com",
   "https://mvp.plomus.com",
   "https://markettwin-korea.plomus.com",
   "https://gg-copilot.plomus.com",
   "https://hira-data-hub.plomus.com",
   "https://realtime.plomus.com",
   "https://puzzle-universe.plomus.com",
-  "https://newunivers-creator-os.plomus.com",
 ];
 
 const requiredSitemapPaths = [
   "/portfolio",
   "/services/decisioning",
   "/services/commerce",
-  "/products/legal-quote",
+  "/products/decisioning",
   "/insights/3d-printing",
 ];
 

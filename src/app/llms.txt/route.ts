@@ -1,4 +1,4 @@
-import { portfolioServices } from "@/data/portfolio";
+import { openPortfolioServices } from "@/data/portfolio";
 import { englishBlogs } from "@/data/blogs";
 import { insights } from "@/data/insights";
 import { services } from "@/data/services";
@@ -17,7 +17,7 @@ export function GET() {
       href: `/services/${service.slug}`,
     })),
   );
-  const portfolioLines = portfolioServices.map(
+  const portfolioLines = openPortfolioServices.map(
     (service) => `- ${service.name}: ${service.url} (${service.status})`,
   );
   const blogLines = englishBlogs.map(
