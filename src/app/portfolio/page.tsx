@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import {
+  closedPortfolioServices,
   openPortfolioServices,
-  portfolioServices,
   portfolioSelectionCriteria,
   portfolioVerifiedAt,
 } from "@/data/portfolio";
@@ -146,12 +146,12 @@ export default function PortfolioPage() {
       <Section className="pt-0 pb-20">
         <Container>
           <SectionHeader
-            eyebrow="운영 서비스"
+            eyebrow="운영·종료 서비스"
             title="무엇을 만들고 운영했는지 먼저 보여드립니다"
-            description="각 카드에는 해결 대상, 운영 범위, 확인 가능한 대표 URL, 검증 근거를 함께 둡니다."
+            description="각 카드에는 해결 대상, 운영 범위, 대표 URL, 검증 근거를 함께 둡니다."
           />
           <ul className="mt-10 grid gap-6 lg:grid-cols-2">
-            {portfolioServices.map((service) => (
+            {[...openPortfolioServices, ...closedPortfolioServices].map((service) => (
               <li
                 key={service.slug}
                 className="flex flex-col rounded-xl border border-border bg-card p-6 lg:p-7"
@@ -193,7 +193,7 @@ export default function PortfolioPage() {
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      대표 URL
+                      {service.closed ? "이전 URL" : "대표 URL"}
                     </dt>
                     <dd className="mt-1 inline-flex items-center gap-2 break-all font-mono text-xs text-foreground">
                       <Globe2 size={14} strokeWidth={1.5} aria-hidden />
@@ -208,7 +208,11 @@ export default function PortfolioPage() {
                       <CheckCircle2
                         size={14}
                         strokeWidth={1.5}
-                        className="text-[hsl(var(--success))]"
+                        className={
+                          service.closed
+                            ? "text-muted-foreground"
+                            : "text-[hsl(var(--success))]"
+                        }
                         aria-hidden
                       />
                       {service.verification}

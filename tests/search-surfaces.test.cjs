@@ -87,6 +87,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
 
   const llms = await load('app/llms.txt/route.ts').GET().text();
   assert.doesNotMatch(llms, /\/(?:demos\/|notice\/pacpik-games\b)/);
+  assert.doesNotMatch(llms, /(?:legal-quote|linkstand|matching|newunivers-creator-os)\.plomus\.com/);
 });
 
 test('search surfaces use the same configured origin without URL paths or fragments', async () => {

@@ -51,7 +51,7 @@ export const portfolioServices: PortfolioService[] = [
       "2026-12-15 사업 종료 확정 및 공개 서비스 중지 반영",
       "견적 요청·답변그룹 신청·SEO 경로 회귀 테스트 기록 보존",
     ],
-    verification: "2026-12-15 사업 종료 · 서비스 일시 중지",
+    verification: "2026-12-15 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "linkstand",
@@ -78,7 +78,7 @@ export const portfolioServices: PortfolioService[] = [
       "2026-12-13 사업 종료 확정 및 공개 서비스 중지 반영",
       "샘플 매장(/s/demo-cafe) 및 관리자 ALLOWLIST 인증 경계 기록 보존",
     ],
-    verification: "2026-12-13 사업 종료 · 서비스 일시 중지",
+    verification: "2026-12-13 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "matching",
@@ -104,7 +104,7 @@ export const portfolioServices: PortfolioService[] = [
       "2026-12-15 사업 종료 확정 및 공개 서비스 중지 반영",
       "honeypot·키워드 스팸·IP 해시 Rate Limit 가드 설계 기록 보존",
     ],
-    verification: "2026-12-15 사업 종료 · 서비스 일시 중지",
+    verification: "2026-12-15 사업 종료 · 공개 서비스 중지",
   },
   {
     slug: "plomus-mvp-starter",
@@ -129,7 +129,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "README와 운영 런북에서 대표 도메인 기준을 고정",
       "문의·견적·제휴·관리자 지표 흐름을 운영 URL 기준으로 검증",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: plomus | 최소 운영비 웹서비스 MVP",
   },
@@ -156,7 +156,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "커스텀 도메인을 권장 정식 URL로 문서화",
       "Vercel·Firebase 공개 alias 운영 상태 기록",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: MarketTwin Korea",
   },
@@ -183,7 +183,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 데이터 기준일(2026-05-15)을 함께 문서화",
       "API 회귀 320+·audit-all 9단계 자동화 보유",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: GG Copilot",
   },
@@ -210,7 +210,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 화면 캡처 기준 문서화",
       "trace ID·기준일·주의사항을 포함한 공개 데모 응답 경계",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: HIRA Data Hub",
   },
@@ -237,7 +237,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "Realtime Web과 Worker 데모(ws.plomus.com) 두 진입점을 함께 노출",
       "HMAC short-lived token·4단계 role·Idempotency-Key 가드 명시",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Plomus Realtime",
   },
@@ -264,7 +264,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "플레이 화면과 /admin 콘솔 진입점을 문서화",
       "Desktop·iPhone·Pixel 캡처로 반응형 레이아웃 기록",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-15 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Puzzle Universe",
   },
@@ -297,3 +297,4 @@ export const portfolioServices: PortfolioService[] = [
 ];
 
 export const openPortfolioServices = portfolioServices.filter((service) => !service.closed);
+export const closedPortfolioServices = portfolioServices.filter((service) => service.closed);
