@@ -9,7 +9,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "문의하기",
   description:
-    "MVP 구축, AI 발주·제안 자동화, 모바일 커머스 운영, 등기견적 안내와 제휴 문의를 접수합니다.",
+    "MVP 구축, AI 발주·제안 자동화, 모바일 커머스 운영과 제휴 문의를 접수합니다.",
   path: "/contact",
 });
 

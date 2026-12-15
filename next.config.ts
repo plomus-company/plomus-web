@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
         destination: "https://www.plomus.com/:path",
         permanent: true,
       },
+      {
+        // 등기견적 closed on 2026-12-15; its record lives on the portfolio page.
+        source: "/products/legal-quote",
+        destination: "/portfolio",
+        permanent: true,
+      },
     ];
   },
 };

@@ -84,13 +84,13 @@ Check crawl surfaces:
 
 ```bash
 curl -fsS https://www.plomus.com/robots.txt
-curl -fsS https://www.plomus.com/sitemap.xml | rg '(/portfolio|/services/decisioning|/products/legal-quote|/demos/)'
+curl -fsS https://www.plomus.com/sitemap.xml | rg '(/portfolio|/services/decisioning|/products/decisioning|/demos/)'
 curl -fsS https://www.plomus.com/llms.txt
 ```
 
 Expected results:
 
-- `/portfolio`, `/services/decisioning`, and `/products/legal-quote` appear in the sitemap.
+- `/portfolio`, `/services/decisioning`, and `/products/decisioning` appear in the sitemap.
 - `/demos/` does not appear in the sitemap.
 - `robots.txt` references `https://www.plomus.com/sitemap.xml`.
 - `llms.txt` lists the verified external portfolio URLs.
