@@ -181,7 +181,7 @@ export function ContactForm() {
         글자 수에는 줄바꿈이 포함되며, 이모지는 2자 이상으로 계산될 수 있습니다.
       </p>
       {ref ? <input type="hidden" name="ref" value={ref} /> : null}
-      <div className="mt-6 grid gap-5">
+      <fieldset disabled={status.kind === "submitting"} aria-label="문의 내용" className="mt-6 grid gap-5">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
             이름 <span aria-hidden className="text-accent">*</span>
@@ -262,7 +262,7 @@ export function ContactForm() {
           />
           {fieldFeedback("message")}
         </label>
-      </div>
+      </fieldset>
 
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground" role="status" aria-live="polite">

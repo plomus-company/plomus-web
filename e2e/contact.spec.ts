@@ -50,6 +50,38 @@ test.describe("contact flow", () => {
     expect(requests).toBe(1);
   });
 
+  for (const status of [200, 503]) {
+    test(`locks the draft until delayed ${status} response`, async ({ page }) => {
+      let release!: () => void;
+      const gate = new Promise<void>(resolve => { release = resolve; });
+      let requests = 0;
+      await page.route("**/api/contact", async route => {
+        requests++;
+        await gate;
+        await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(status === 200
+          ? { ok: true, accepted: true, delivery: "complete", channels: { sheets: "confirmed" } }
+          : { ok: false, accepted: false, delivery: "not_started", message: "Synthetic unavailable" }) });
+      });
+      await page.goto("/contact");
+      await page.getByLabel(/이름/).fill("Synthetic Tester");
+      await page.getByLabel(/이메일/).fill("qa@example.invalid");
+      await page.getByLabel(/문의 유형/).selectOption("other");
+      await page.getByLabel(/메시지/).fill("Original inquiry");
+      await page.getByRole("button", { name: "문의 보내기" }).click();
+      try {
+        for (const name of [/이름/, /회사/, /이메일/, /문의 유형/, /메시지/]) {
+          await expect(page.getByLabel(name)).toBeDisabled();
+        }
+        await expect(page.getByLabel(/메시지/)).toHaveValue("Original inquiry");
+      } finally {
+        release();
+      }
+      await expect(page.getByLabel(/메시지/)).toBeEnabled();
+      await expect(page.getByLabel(/메시지/)).toHaveValue(status === 200 ? "" : "Original inquiry");
+      expect(requests).toBe(1);
+    });
+  }
+
   test("preserves inputs for a mocked 2xx business failure", async ({ page }) => {
     await page.route("**/api/contact", async (route) => {
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Synthetic failure" }) });
