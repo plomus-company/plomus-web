@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Order matters: rendered top to bottom. Music links stay together.
+// Order matters: rendered top to bottom. Album and Spotify links stay together.
 // Store buttons go through /go/<slug> (click log + 302); destinations live in
 // the allow-list in src/lib/goLinks.ts.
 type HubLink =

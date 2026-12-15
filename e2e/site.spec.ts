@@ -183,6 +183,7 @@ test.describe("public pages", () => {
         article.getByRole("heading", { name: insight.heading }),
       ).toBeVisible();
       await expect(article).toContainText(insight.keyword);
+      await expect(page.getByText(/원본:/)).toHaveCount(0);
     });
   }
 
@@ -202,6 +203,7 @@ test.describe("public pages", () => {
       ).toBeVisible();
       const robotsMeta = page.locator('meta[name="robots"]');
       await expect(robotsMeta).toHaveAttribute("content", /noindex/);
+      await expect(page.getByText("원본 자산")).toHaveCount(0);
     });
   }
 

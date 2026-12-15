@@ -11,7 +11,7 @@ Last updated: 2026-05-20
 3. Optional Resend autoreply to the submitter.
 4. Optional webhook delivery.
 
-Set the production admin notification recipient in Vercel Production. The address itself is not recorded in this repository:
+Set the production admin notification recipient in Vercel Production:
 
 ```text
 CONTACT_RESEND_TO=<admin notification address>
@@ -92,6 +92,8 @@ Service pages link to `/contact` with a `topic` query parameter so the inquiry t
 The form also asks for current situation, desired schedule, reference URL, and budget range in the message placeholder. This improves first-response quality without adding more required fields.
 
 ## Firebase CLI Notes
+
+The Firebase project ID is kept in a local ignored `.firebaserc`. Without it, pass `--project <project id>`.
 
 Firebase CLI can select the project and manage Firebase Hosting/App Hosting resources, but it does not create Google Cloud IAM service accounts. Service account creation and JSON key download must be done in Google Cloud IAM or with `gcloud`.
 

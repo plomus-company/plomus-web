@@ -199,7 +199,7 @@ export default function PortfolioPage() {
                       {service.displayUrl}
                     </dd>
                   </div>
-                  <div>
+                  <div className="sm:col-span-2">
                     <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                       확인 결과
                     </dt>

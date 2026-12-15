@@ -244,7 +244,6 @@ Tailwind 기본을 그대로 사용. 모바일 우선 작성.
 
 ### 5.3 로고
 
-- 기존 `plomus-nextjs-starter/public/logo.svg` 자산 유지 여부 확인 후, 부족하면 v1 텍스트 로고로 시작.
 - v1 텍스트 로고: "plomus" 소문자, Pretendard 700, 자간 -0.02em, 색 `foreground`
 - 헤더 로고 높이: 24px (모바일) / 28px (데스크탑)
 
