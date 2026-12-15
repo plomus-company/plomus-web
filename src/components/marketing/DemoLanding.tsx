@@ -90,10 +90,6 @@ export function DemoLanding({ demo }: { demo: Demo }) {
             </Button>
           </div>
         </section>
-
-        <p className="mt-10 text-xs text-muted-foreground">
-          원본 자산: {demo.source}
-        </p>
       </Container>
     </Section>
   );

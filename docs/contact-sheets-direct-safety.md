@@ -1,8 +1,8 @@
-# Direct Google Sheets intake: isolated candidate
+# Direct Google Sheets intake
 
-This source variant follows the October 1 request to use the existing Google Sheet without an additional database. It is not deployed. Firestore is not imported by this contact path; no Apps Script endpoint, new secret, OAuth grant, SDK or database was added.
+The contact form stores inquiries in an existing Google Sheet without an additional database.
 
-## Existing integration preserved
+## Integration
 
 - Existing Google service-account JWT/OAuth → Sheets API values.append transport
 - Existing configuration names and precedence in googleSheets.ts
@@ -50,14 +50,10 @@ Known stored status survives notification failure and subsequent checks in the m
 
 Google Sheets developer metadata and atomic batchUpdate are useful primitives, but metadata key/value storage is limited to 30,000 characters per spreadsheet scope plus 30,000 per tab scope. Full per-inquiry hashes would exhaust this quickly, and short numeric IDs can collide. No capped metadata ledger was adopted.
 
-A single Apps Script writer plus a same-Sheet ledger could support stronger coordination, but requires a new authorized/deployed/authenticated endpoint, consistent writers and conservative ambiguous-write recovery. It is not part of this request's minimal change.
+A single Apps Script writer plus a same-Sheet ledger could support stronger coordination, but requires a new authorized/deployed/authenticated endpoint, consistent writers and conservative ambiguous-write recovery.
 
 References:
 - https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append
 - https://developers.google.com/workspace/sheets/api/guides/metadata#metadata_storage_limits
 - https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate
 - https://developers.google.com/apps-script/reference/lock/lock-service
-
-## Before production
-
-Verify existing Vercel variable names/target environment without disclosing secret values; verify the existing service account still has access to the exact sheet; review required Resend/webhook settings; explicitly approve app deployment and a bounded synthetic inquiry to the Sheet and configured notification recipients. Do not create a new credential or OAuth grant as an implicit repair. No live write, message, deployment or account change was performed in this work.

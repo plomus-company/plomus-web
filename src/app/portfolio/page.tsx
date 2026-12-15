@@ -199,7 +199,7 @@ export default function PortfolioPage() {
                       {service.displayUrl}
                     </dd>
                   </div>
-                  <div>
+                  <div className="sm:col-span-2">
                     <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                       확인 결과
                     </dt>
@@ -211,14 +211,6 @@ export default function PortfolioPage() {
                         aria-hidden
                       />
                       {service.verification}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      작업 폴더
-                    </dt>
-                    <dd className="mt-1 text-foreground">
-                      ../{service.sourceProject}
                     </dd>
                   </div>
                 </dl>

@@ -144,7 +144,7 @@ export default async function InsightDetailPage({
             {insight.title}
           </h1>
           <p className="mt-4 text-sm text-muted-foreground">
-            {insight.publishedAt} · 원본: {insight.source}
+            {insight.publishedAt}
             {insight.reviewedAt && insight.reviewedAt !== insight.publishedAt
               ? ` · 마지막 검토: ${insight.reviewedAt}`
               : null}

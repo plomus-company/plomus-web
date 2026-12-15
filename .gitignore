@@ -42,3 +42,6 @@ test-results/
 # Vercel
 .vercel
 .gstack/
+
+# Firebase project binding (local only)
+.firebaserc

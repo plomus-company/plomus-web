@@ -1,15 +1,4 @@
-// Canonical source: ../../../modoo-startup/frontend/mocks/operationsBoardScenarios.json
-// 이 파일은 Next 컴포넌트(`ModooMvpDemo`)가 직접 import 할 수 있는 형태로
-// modoo-startup 패키지의 mock dataset을 1:1 매핑한 thin adapter 입니다.
-//
-// 동기화 규칙 (`modoo-startup/frontend/web-demo-bridge.md` 참조):
-//   - merchant id, label, category: JSON.merchants[*].id / name / category
-//   - channels: JSON.merchants[*].channels[*].name
-//   - status enum: JSON 상태값(pending/shipped/issue 등) 그대로 한글 매핑 노출
-//   - orderTasks/inquiryTasks/settlementTasks: JSON ops 카드 그대로 평탄화
-//   - todaySummary, pending: dashboard 집계(buildMerchantSummary) 결과를 그대로 인용
-//
-// JSON 변경 시 본 파일도 같이 갱신해야 합니다. validator는 핵심 라벨/orderRef를 검사합니다.
+// 데모 화면(`ModooMvpDemo`)용 샘플 데이터입니다. 실제 고객 데이터가 아닙니다.
 
 export type ModooMerchantCase = {
   id: string
@@ -73,7 +62,7 @@ export const modooWorkflow = [
   },
 ] as const
 
-// status enum (JSON) → 화면 표기 라벨. 카드의 "상태:" 표기에 사용.
+// status enum → 화면 표기 라벨. 카드의 "상태:" 표기에 사용.
 const ORDER_STATUS_LABEL: Record<string, string> = {
   pending: '확인 대기',
   shipped: '발송 완료',
@@ -97,7 +86,6 @@ const SETTLEMENT_STATUS_LABEL: Record<string, string> = {
 
 export const modooMerchantCases: ModooMerchantCase[] = [
   {
-    // JSON.merchants[0]
     id: 'merchant-001',
     label: '갈무리살림 (생활용품)',
     category: '소규모 생활용품 브랜드',
@@ -162,10 +150,9 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     ],
     productIssues: ['패브릭 정리함 30L — 재고 부족 (다음 입고 5/2 예정)'],
     closeout: '오늘 미완료 4건이 운영 홈 상단에 다시 노출됩니다.',
-    pilotNote: '5영업일 운영 로그(`PILOT_DAILY_LOG_TEMPLATE.md`) 기준 1차 확인 후 CSV 업로드 단계로 확장합니다.',
+    pilotNote: '5영업일 운영 로그 기준 1차 확인 후 CSV 업로드 단계로 확장합니다.',
   },
   {
-    // JSON.merchants[1]
     id: 'merchant-002',
     label: '맛담반찬 (식품 D2C)',
     category: '정기구매 식품 브랜드',
@@ -216,7 +203,6 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     pilotNote: '운영 누락 건수 감소가 보이면 실제 팀 리허설 5영업일로 확장합니다.',
   },
   {
-    // JSON.merchants[2]
     id: 'merchant-003',
     label: '솔티드코튼 (패션·뷰티)',
     category: '디자이너 SPA 브랜드',
@@ -245,7 +231,6 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     pilotNote: '3채널 운영 패션 브랜드 — KPI 응답 지연 축 검증 1순위.',
   },
   {
-    // JSON.merchants[3]
     id: 'merchant-004',
     label: '다람쥐공방 (핸드메이드)',
     category: '주문 제작 1인 작가 브랜드',
@@ -271,7 +256,6 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     pilotNote: '1인 운영자 페르소나 — 운영 시간 단축률 50% 이상 검증 시나리오.',
   },
   {
-    // JSON.merchants[4]
     id: 'merchant-005',
     label: '거제수산 (지역 브랜드)',
     category: '지역 수산물 D2C',

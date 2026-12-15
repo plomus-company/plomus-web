@@ -17,7 +17,6 @@ export type Insight = {
   publishedAt: string;
   reviewedAt?: string;
   href: string;
-  source: string;
   body: InsightSection[];
   references?: InsightReference[];
 };
@@ -32,7 +31,6 @@ export const insights: Insight[] = [
     publishedAt: "2026-05",
     reviewedAt: "2026-05-18",
     href: "/insights/digital-content",
-    source: "digital-content-business-playbook · 첫 30일 실행 계획",
     body: [
       {
         kind: "paragraph",
@@ -103,7 +101,6 @@ export const insights: Insight[] = [
     publishedAt: "2026-04",
     reviewedAt: "2026-05-18",
     href: "/insights/3d-printing",
-    source: "PLOMUS_3D_PRINTING_PLAYBOOK.md · 2026-04-26 갱신",
     body: [
       {
         kind: "paragraph",
@@ -176,7 +173,6 @@ export const insights: Insight[] = [
     publishedAt: "2026-04",
     reviewedAt: "2026-05-18",
     href: "/insights/si-3d-synergy",
-    source: "modelium-smartstore/docs/24_si_poc_3d_playbook.md",
     body: [
       {
         kind: "paragraph",

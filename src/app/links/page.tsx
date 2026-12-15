@@ -5,9 +5,7 @@ import { type GoSlug, goHref, newRelease, pickUtm } from "@/lib/goLinks";
 
 const title = "PLoMUS 플로머스";
 const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
-// Meta description: DRAFT for CEO review (promo-plan-v2 개발 봇 항목). Based on
-// the P6 [제안] copy in promo2/P6-audit-1020.md §3-3 plus the music buttons;
-// it names only what this page links to. Not approved yet.
+// Meta description: names only what this page links to.
 const description =
   "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 19권, LINE 스티커 — PLoMUS 공식 링크 모음";
 const ogImage = absoluteUrl("/links/plomus-avatar.png");
@@ -33,9 +31,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Order matters: rendered top to bottom. promo-strategy-1021 §3 order, but
-// LINE moved above KDP during LINE week-1 promo (10/20 request). Music block
-// (album A/B pre-save + Spotify artist) stays together (promo-plan-v2-1020).
+// Order matters: rendered top to bottom. Album and Spotify links stay together.
 // Store buttons go through /go/<slug> (click log + 302); destinations live in
 // the allow-list in src/lib/goLinks.ts.
 type HubLink =
