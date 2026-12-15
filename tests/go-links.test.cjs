@@ -31,7 +31,11 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('letters-apple-music'), 'https://music.apple.com/us/album/letters-by-the-water-ep/6824894391');
   assert.equal(go.resolveGoSlug('letters-deezer'), 'https://www.deezer.com/album/1126151802');
   assert.equal(go.resolveGoSlug('resin-postprocess'), 'https://payhip.com/b/XYya6');
-  assert.equal(Object.keys(go.goLinks).length, 16);
+  assert.equal(go.resolveGoSlug('skill-spec-first'), 'https://payhip.com/b/YBo7K');
+  assert.equal(go.resolveGoSlug('skill-ui-design-kr'), 'https://payhip.com/b/TvHeV');
+  assert.equal(go.resolveGoSlug('skill-code-review-kr'), 'https://payhip.com/b/8MO4k');
+  assert.equal(go.resolveGoSlug('skill-digital-launch'), 'https://payhip.com/b/97VtD');
+  assert.equal(Object.keys(go.goLinks).length, 20);
   for (const url of Object.values(go.goLinks)) assert.match(url, /^https:\/\/[a-z0-9.-]+\//);
 });
 
@@ -83,7 +87,7 @@ test('hub default adds the mapped campaign and P6-0006; incoming UTM is never ov
     '/go/line-stickers?utm_source=hub&utm_medium=bio&utm_campaign=line-stickers&utm_content=P6-0006',
   );
   // Buttons not in the rule table get no campaign.
-  for (const slug of ['new-release', 'album-a-presave', 'album-b-presave', 'spotify', 'letters-apple-music', 'letters-deezer', 'line-emoji', 'line-dubu-cat', 'deezer', 'payhip-store', 'webtoon-hogu-escape']) {
+  for (const slug of ['new-release', 'skill-spec-first', 'skill-ui-design-kr', 'skill-code-review-kr', 'skill-digital-launch', 'album-a-presave', 'album-b-presave', 'spotify', 'letters-apple-music', 'letters-deezer', 'line-emoji', 'line-dubu-cat', 'deezer', 'payhip-store', 'webtoon-hogu-escape']) {
     assert.equal(go.goHref(slug, {}), `/go/${slug}?utm_source=hub&utm_medium=bio&utm_content=P6-0006`, slug);
   }
   // Incoming UTM (X / YouTube profile links) passes through untouched, even for mapped buttons.

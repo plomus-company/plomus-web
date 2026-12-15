@@ -18,7 +18,7 @@ export type PortfolioService = {
   verification: string;
 };
 
-export const portfolioVerifiedAt = "2026-05-22";
+export const portfolioVerifiedAt = "2026-12-15";
 
 export const portfolioSelectionCriteria = [
   "실제 코드와 운영 문서가 남아 있어 재현 가능한 서비스",
@@ -62,29 +62,28 @@ export const portfolioServices: PortfolioService[] = [
     name: "플로머스 링크스탠드",
     sourceProject: "plomus-linkstand-mvp",
     repository: "plomus-company/plomus-linkstand-mvp",
-    status: "운영 중",
-    tone: "success",
+    status: "사업 종료",
+    tone: "muted",
     category: "소상공인 QR 문의 접점",
     platform: "Vercel · Next.js · Firebase Auth · Postgres",
     url: "https://linkstand.plomus.com",
     displayUrl: "linkstand.plomus.com",
-    domainKind: "Vercel 운영 CNAME",
+    domainKind: "Vercel 운영 CNAME (서비스 중지)",
     audience: "매장·공방·팝업스토어·1인샵 운영자",
     summary:
-      "매장 QR 한 장으로 예약·문의·주문요청·견적요청을 한곳에 모으고, 운영자는 관리자 화면에서 상담을 5단계 상태로 진행하는 모바일 문의 접점입니다.",
+      "매장 QR 한 장으로 예약·문의·주문요청·견적요청을 한곳에 모으고, 운영자는 관리자 화면에서 상담을 5단계 상태로 진행하던 모바일 문의 접점입니다.",
     outcome:
-      "랜딩, 매장 미니페이지, 관리자 대시보드, 문의·업체 상세, QR 발급까지 production URL 기준으로 운영합니다.",
+      "2026-12-13 사업 종료 결정에 따라 신규 접수·데모 운영을 중지하고 설계·코드 기록을 보존합니다.",
     operatingScope: [
-      "고객 모바일 매장 페이지·문의 폼",
-      "관리자 대시보드·문의 5단계 상태 관리",
-      "업체 QR 발급·누적 스캔 통계",
+      "고객 모바일 매장 페이지·문의 폼 (종료)",
+      "관리자 대시보드·문의 5단계 상태 관리 (종료)",
+      "업체 QR 발급·누적 스캔 통계 (종료)",
     ],
     evidence: [
-      "샘플 매장(/s/demo-cafe)을 공개 시연 경로로 문서화",
-      "관리자 ALLOWLIST 기반 인증 경계 명시",
-      "2026-05-22 대표 도메인 HTTP 200 확인",
+      "2026-12-13 사업 종료 확정 및 공개 서비스 중지 반영",
+      "샘플 매장(/s/demo-cafe) 및 관리자 ALLOWLIST 인증 경계 기록 보존",
     ],
-    verification: "응답 200 · 페이지 제목: 플로머스 링크스탠드",
+    verification: "2026-12-13 사업 종료 · 서비스 일시 중지",
   },
   {
     slug: "matching",

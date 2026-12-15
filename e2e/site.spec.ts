@@ -370,7 +370,7 @@ test.describe("public pages", () => {
       expect.arrayContaining([
         "https://x.com/plomus_official",
         "https://www.instagram.com/plomus_official",
-        "https://www.youtube.com/@plomuspick",
+        "https://www.youtube.com/@plomusmusic",
       ]),
     );
     expect(org.sameAs.some((url: string) => url.includes("linkedin.com"))).toBe(
@@ -509,16 +509,20 @@ test.describe("public pages", () => {
 test.describe("/links link-in-bio", () => {
   // [accessible name, /go slug, allow-listed destination]
   const storeButtons = [
+    ["PLoMUS 스펙 퍼스트 (Claude 스킬 · 무료)", "skill-spec-first", "https://payhip.com/b/YBo7K"],
+    ["PLoMUS UI 디자인 KR (Claude 스킬 · 무료)", "skill-ui-design-kr", "https://payhip.com/b/TvHeV"],
+    ["PLoMUS 코드리뷰 KR $9.99", "skill-code-review-kr", "https://payhip.com/b/8MO4k"],
+    ["PLoMUS 디지털 상품 기획·출시 점검 $9.99", "skill-digital-launch", "https://payhip.com/b/97VtD"],
     ["레진 출력 기록장 $2.99", "resin-logbook", "https://payhip.com/b/YhSPC"],
-    ["앨범 A 사전 저장", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
-    ["앨범 B 사전 저장", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
+    ["Quiet Windows: Piano Evenings 듣기", "album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],
+    ["Neon Overdrive: Funk, House & Synthwave 듣기", "album-b-presave", "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave"],
     ["Spotify에서 PLOMUS 듣기", "spotify", "https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa"],
     ["Letters by the Water 듣기 · Apple Music", "letters-apple-music", "https://music.apple.com/us/album/letters-by-the-water-ep/6824894391"],
     ["Letters by the Water 듣기 · Deezer", "letters-deezer", "https://www.deezer.com/album/1126151802"],
     ["LINE 스티커·이모지 전체 보기", "line-stickers", "https://store.line.me/stickershop/author/6584850/ko"],
     ["LINE 스티커·이모지 작가 페이지", "line-emoji", "https://store.line.me/emojishop/author/12802706/ko"],
     ["LINE 스티커", "line-dubu-cat", "https://line.me/S/sticker/37065860"],
-    ["Little Fixers 그림책 6권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
+    ["Little Fixers 그림책 14권", "kdp-little-fixers", "https://www.amazon.com/dp/B0HMK8HD7D"],
     ["무료 레진 출력 사전 점검표", "resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["레진 후처리 체크리스트 $3.99", "resin-postprocess", "https://payhip.com/b/XYya6"],
     ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
@@ -602,7 +606,7 @@ test.describe("/links link-in-bio", () => {
   test("meta, OG and Twitter descriptions name what the page links to", async ({ page }) => {
     await page.goto("/links");
     const description =
-      "앨범 사전 저장·Spotify 음악, 레진 출력 기록장·무료 점검표, Little Fixers 그림책, LINE 스티커 — PLoMUS 공식 링크 모음";
+      "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 14권, LINE 스티커 — PLoMUS 공식 링크 모음";
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
     await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", description);

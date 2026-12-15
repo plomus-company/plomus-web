@@ -42,7 +42,6 @@ export const officialProfiles = [
   "https://x.com/plomus_official",
   "https://www.instagram.com/plomus_official",
   "https://www.threads.com/@plomus_official",
-  "https://www.youtube.com/@plomuspick",
   "https://www.youtube.com/@plomusmusic",
   "https://www.tiktok.com/@admin.plomus",
   "https://blog.naver.com/plomuslab",
@@ -87,7 +86,7 @@ export const siteConfig = {
   locality: "서울특별시 서초구 방배동",
   responseWindow: "영업일 기준 24시간 이내 1차 회신",
   serviceAreas: ["대한민국"],
-  updatedAt: "2026-05-22",
+  updatedAt: "2026-12-15",
   businessCategories: [
     {
       type: "도매 및 소매업",

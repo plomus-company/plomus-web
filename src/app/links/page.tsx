@@ -9,7 +9,7 @@ const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
 // the P6 [제안] copy in promo2/P6-audit-1020.md §3-3 plus the music buttons;
 // it names only what this page links to. Not approved yet.
 const description =
-  "앨범 사전 저장·Spotify 음악, 레진 출력 기록장·무료 점검표, Little Fixers 그림책, LINE 스티커 — PLoMUS 공식 링크 모음";
+  "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 14권, LINE 스티커 — PLoMUS 공식 링크 모음";
 const ogImage = absoluteUrl("/links/plomus-avatar.png");
 
 export const metadata: Metadata = {
@@ -43,16 +43,20 @@ type HubLink =
   | { label: string; note?: string; href: string };
 
 const links: readonly HubLink[] = [
+  { label: "PLoMUS 스펙 퍼스트 (Claude 스킬 · 무료)", note: "Payhip · SKILL.md 한국어", slug: "skill-spec-first" },
+  { label: "PLoMUS UI 디자인 KR (Claude 스킬 · 무료)", note: "Payhip · SKILL.md 한국어", slug: "skill-ui-design-kr" },
+  { label: "PLoMUS 코드리뷰 KR $9.99", note: "Payhip · Claude SKILL.md 한국어", slug: "skill-code-review-kr" },
+  { label: "PLoMUS 디지털 상품 기획·출시 점검 $9.99", note: "Payhip · Claude SKILL.md 한국어판+영어판", slug: "skill-digital-launch" },
   { label: "레진 출력 기록장 $2.99", note: "Payhip · A4 PDF 84회분", slug: "resin-logbook" },
-  { label: "앨범 A 사전 저장", note: "Quiet Windows: Piano Evenings · 10/30 공개", slug: "album-a-presave" },
-  { label: "앨범 B 사전 저장", note: "Neon Overdrive: Funk, House & Synthwave · 11/06 공개", slug: "album-b-presave" },
+  { label: "Quiet Windows: Piano Evenings 듣기", note: "PLOMUS 정규 앨범 · 발매 완료", slug: "album-a-presave" },
+  { label: "Neon Overdrive: Funk, House & Synthwave 듣기", note: "PLOMUS 정규 앨범 · 발매 완료", slug: "album-b-presave" },
   { label: "Spotify에서 PLOMUS 듣기", note: "Spotify 아티스트 페이지", slug: "spotify" },
   { label: "Letters by the Water 듣기 · Apple Music", note: "PLOMUS · 2026.10.21 발매 · 4곡", slug: "letters-apple-music" },
   { label: "Letters by the Water 듣기 · Deezer", note: "PLOMUS · 2026.10.21 발매 · 4곡", slug: "letters-deezer" },
   { label: "LINE 스티커·이모지 전체 보기", note: "Plomus Company · 스티커·이모지 통합 목록", slug: "line-stickers" },
   { label: "LINE 스티커·이모지 작가 페이지", note: "위 링크와 같은 통합 상품 목록", slug: "line-emoji" },
   { label: "LINE 스티커", slug: "line-dubu-cat" }, // 두부냥 (Dubu Cat - Everyday Korea)
-  { label: "Little Fixers 그림책 6권", note: "Amazon 시리즈 페이지", slug: "kdp-little-fixers" },
+  { label: "Little Fixers 그림책 14권", note: "Amazon 시리즈 페이지 · 전자책·종이책", slug: "kdp-little-fixers" },
   { label: "무료 레진 출력 사전 점검표", note: "Payhip · 무료", slug: "resin-checklist" },
   { label: "레진 후처리 체크리스트 $3.99", note: "Payhip · 한국어 A4 PDF 6쪽", slug: "resin-postprocess" },
   { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
@@ -62,7 +66,6 @@ const links: readonly HubLink[] = [
   { label: "X", href: "https://x.com/plomus_official" },
   { label: "Instagram", href: "https://www.instagram.com/plomus_official" },
   { label: "Threads", href: "https://www.threads.com/@plomus_official" },
-  { label: "YouTube 플로머스 실용픽", href: "https://www.youtube.com/@plomuspick" },
   { label: "YouTube PLoMUS Music", href: "https://www.youtube.com/@plomusmusic" },
   { label: "TikTok", href: "https://www.tiktok.com/@admin.plomus" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/admin-plomus-0799a643b/" },

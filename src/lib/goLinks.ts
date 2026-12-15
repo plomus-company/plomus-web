@@ -30,7 +30,12 @@ export const goLinks = {
   "resin-checklist": "https://payhip.com/b/GZ1Kx",
   // Payhip 후처리 체크리스트 US$3.99; public product verified 2026-10-29.
   "resin-postprocess": "https://payhip.com/b/XYya6",
-  // DistroKid HyperFollow 사전 저장 (promo-strategy §2)
+  // Payhip Claude 스킬 4종 (public store verified 2026-12-15)
+  "skill-spec-first": "https://payhip.com/b/YBo7K",
+  "skill-ui-design-kr": "https://payhip.com/b/TvHeV",
+  "skill-code-review-kr": "https://payhip.com/b/8MO4k",
+  "skill-digital-launch": "https://payhip.com/b/97VtD",
+  // DistroKid HyperFollow 앨범 링크 (발매 완료)
   "album-a-presave": "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings",
   "album-b-presave": "https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave",
   // Amazon KDP Little Fixers series page (promo-strategy §2)
