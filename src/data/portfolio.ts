@@ -129,7 +129,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "README와 운영 런북에서 대표 도메인 기준을 고정",
       "문의·견적·제휴·관리자 지표 흐름을 운영 URL 기준으로 검증",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: plomus | 최소 운영비 웹서비스 MVP",
   },
@@ -150,9 +150,9 @@ export const portfolioServices: PortfolioService[] = [
     outcome:
       "공개 미리보기, 리드 수집, 관리자 운영 화면, Google 로그인 기반 파일럿 흐름을 외부 도메인에서 제공했으며, 2026-12-17부터 운영을 중지하고 기록을 보존합니다.",
     operatingScope: [
-      "공개 미리보기",
-      "리드·데이터셋·실험 운영 관리자",
-      "Firebase 로그인 기반 파일럿 운영",
+      "공개 미리보기 (중지)",
+      "리드·데이터셋·실험 운영 관리자 (중지)",
+      "Firebase 로그인 기반 파일럿 운영 (중지)",
     ],
     evidence: [
       "커스텀 도메인을 권장 정식 URL로 문서화",
@@ -178,9 +178,9 @@ export const portfolioServices: PortfolioService[] = [
     outcome:
       "사업상황 입력에서 GG Evidence Envelope 응답·실행 리포트·캡처 자동화까지 production 도메인에서 시연 흐름을 운영했으며, 2026-12-17부터 운영을 중지하고 기록을 보존합니다.",
     operatingScope: [
-      "사업상황 입력·기업 프로필 구조화",
-      "27종 공공데이터 통합·시군구×업종 매칭",
-      "GG Evidence Envelope 응답·실행 리포트 생성",
+      "사업상황 입력·기업 프로필 구조화 (중지)",
+      "27종 공공데이터 통합·시군구×업종 매칭 (중지)",
+      "GG Evidence Envelope 응답·실행 리포트 생성 (중지)",
     ],
     evidence: [
       "운영 URL과 데이터 기준일(2026-05-15)을 함께 문서화",
@@ -212,7 +212,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 화면 캡처 기준 문서화",
       "trace ID·기준일·주의사항을 포함한 공개 데모 응답 경계",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: HIRA Data Hub",
   },
@@ -239,7 +239,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "Realtime Web과 Worker 데모(ws.plomus.com) 두 진입점을 함께 노출",
       "HMAC short-lived token·4단계 role·Idempotency-Key 가드 명시",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Plomus Realtime",
   },
@@ -266,7 +266,7 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "플레이 화면과 /admin 콘솔 진입점을 문서화",
       "Desktop·iPhone·Pixel 캡처로 반응형 레이아웃 기록",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 대표 도메인 HTTP 200 확인",
     ],
     verification: "응답 200 · 페이지 제목: Puzzle Universe",
   },
