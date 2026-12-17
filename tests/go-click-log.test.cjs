@@ -86,3 +86,52 @@ test('HEAD and requests outside the allowlist do not count as clicks', async () 
   }
   assert.deepEqual(logs, []);
 });
+
+test('GET and HEAD require exact allowlisted slugs before redirecting or logging', async () => {
+  const { route, logs } = routeWithLog();
+  const slugs = [
+    'Spotify',
+    'ｓｐｏｔｉｆｙ',
+    'ℓine-stickers',
+    '__proto__',
+    'toString',
+    'deezer\u2028',
+    'deezer' + 'x'.repeat(4096),
+  ];
+  for (const slug of slugs) {
+    const url = `https://unit.invalid/go/${encodeURIComponent(slug)}`;
+    for (const method of ['GET', 'HEAD']) {
+      const response = await route[method](new Request(url, { method }), context(slug));
+      assert.equal(response.status, 404, method);
+      assert.equal(response.headers.has('location'), false);
+    }
+  }
+  assert.deepEqual(logs, []);
+});
+
+test('GET excludes control characters, oversized referers and unlogged query fields', async () => {
+  const { route, logs } = routeWithLog();
+  const url = new URL('https://unit.invalid/go/deezer');
+  url.search = new URLSearchParams({
+    utm_source: 'hub\u2028',
+    utm_medium: 'bio\r',
+    utm_campaign: 'campaign\u0085',
+    utm_content: 'P6-0006',
+    utm_term: 'ignored-term',
+    arbitrary: 'ignored-field',
+  }).toString();
+  const request = new Request(url, {
+    headers: { referer: 'https://example.invalid/' + 'x'.repeat(4096) },
+  });
+  const response = await route.GET(request, context('deezer'));
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), go.goLinks.deezer);
+  assert.equal(logs.length, 1);
+  assert.doesNotMatch(logs[0], /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u);
+  const { ts, ...entry } = JSON.parse(logs[0]);
+  assert.equal(new Date(ts).toISOString(), ts);
+  assert.deepEqual(entry, {
+    event: 'go_click', slug: 'deezer', utm_source: null, utm_medium: null,
+    utm_campaign: null, utm_content: 'P6-0006', referer: null,
+  });
+});
