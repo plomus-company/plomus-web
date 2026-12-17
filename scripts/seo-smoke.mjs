@@ -3,8 +3,6 @@ const fetchBaseUrl = (process.env.SEO_CHECK_FETCH_BASE_URL ?? baseUrl).replace(/
 
 const requiredPortfolioUrls = [
   "https://mvp.plomus.com",
-  "https://markettwin-korea.plomus.com",
-  "https://gg-copilot.plomus.com",
   "https://hira-data-hub.plomus.com",
   "https://realtime.plomus.com",
   "https://puzzle-universe.plomus.com",

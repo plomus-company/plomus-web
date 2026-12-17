@@ -42,21 +42,21 @@ export const products: Product[] = [
     slug: "gg-copilot",
     name: "GG Copilot",
     status: "labs",
-    statusLabel: "Labs",
+    statusLabel: "운영 중지",
     category: "Labs / Concept",
     tagline: "경기도 공공데이터 기반 창업·사업화 AI 데이터허브",
     description:
-      "분산된 경기도 공공데이터와 지원사업 정보를 사업 관점으로 해석해 신청 가능성·추천 근거·실행 리포트를 제공합니다.",
+      "분산된 경기도 공공데이터와 지원사업 정보를 사업 관점으로 해석해 신청 가능성·추천 근거·실행 리포트를 제공하던 공개 데모입니다.",
   },
   {
     slug: "markettwin-korea",
     name: "MarketTwin Korea",
     status: "labs",
-    statusLabel: "Labs",
+    statusLabel: "운영 중지",
     category: "Labs / Concept",
     tagline: "한국 합성 페르소나 기반 시장 반응 시뮬레이션",
     description:
-      "상품·앱·서비스 콘셉트를 합성 소비자 패널에 테스트하고 구매의향·구매장벽·상세페이지 개선안을 산출합니다.",
+      "상품·앱·서비스 콘셉트를 합성 소비자 패널에 테스트하고 구매의향·구매장벽·상세페이지 개선안을 산출하던 파일럿입니다.",
   },
   {
     slug: "modelium",
@@ -83,6 +83,6 @@ export const productGroups: { category: Product["category"]; description: string
   {
     category: "Labs / Concept",
     description:
-      "워크스페이스에서 자체 검증 중인 사이드 라인입니다. 단독 상품화 여부는 게이트 통과 후 결정합니다.",
+      "워크스페이스에서 자체 검증 중이거나 운영을 중지한 사이드 라인입니다. 단독 상품화 여부는 게이트 통과 후 결정합니다.",
   },
 ];

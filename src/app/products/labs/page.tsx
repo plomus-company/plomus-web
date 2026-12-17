@@ -12,7 +12,7 @@ const labsItems = products.filter((p) => p.category === "Labs / Concept");
 export const metadata = createPageMetadata({
   title: "Labs / Concept",
   description:
-    "워크스페이스에서 자체 검증 중인 사이드 라인 — GG Copilot, MarketTwin Korea, Modelium Smartstore.",
+    "워크스페이스에서 자체 검증 중인 Modelium Smartstore와 운영을 중지한 GG Copilot, MarketTwin Korea의 기록.",
   path: "/products/labs",
 });
 
@@ -52,7 +52,7 @@ export default function LabsHubPage() {
           </Badge>
         </div>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
-          검증 중인 사이드 라인
+          Labs 사이드 라인
         </h1>
         <p className="mt-5 text-base leading-7 text-muted-foreground">
           단독 상품화 여부는 게이트 통과 후 결정합니다. 본 라인업으로 승격되기 전까지 별도의 책임·노출 정책으로 분리하여 운영합니다.

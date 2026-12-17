@@ -18,11 +18,11 @@ export type PortfolioService = {
   verification: string;
 };
 
-export const portfolioVerifiedAt = "2026-12-15";
+export const portfolioVerifiedAt = "2026-12-17";
 
 export const portfolioSelectionCriteria = [
   "실제 코드와 운영 문서가 남아 있어 재현 가능한 서비스",
-  "운영 중인 서비스는 대표 외부 도메인 접속을 확인하고, 종료된 서비스는 기록으로만 보존",
+  "운영 중인 서비스는 대표 외부 도메인 접속을 확인하고, 종료·중지된 서비스는 기록으로만 보존",
   "로컬 전용·제출 문서 전용·보존용·중복 배포 주소는 제외",
   "의료·법률 영역은 판단이 아니라 정보 탐색·견적 비교 보조 경계로 표현",
 ];
@@ -136,18 +136,19 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "markettwin-korea",
     name: "MarketTwin Korea",
-    status: "파일럿 공개",
-    tone: "warning",
-    category: "합성 시장조사 / 공개 미리보기",
+    status: "운영 중지",
+    closed: true,
+    tone: "muted",
+    category: "합성 시장조사 / 파일럿",
     platform: "Vercel · Firebase Auth · Next.js · FastAPI",
     url: "https://markettwin-korea.plomus.com",
     displayUrl: "markettwin-korea.plomus.com",
-    domainKind: "Vercel 운영 CNAME",
+    domainKind: "Vercel 운영 CNAME (서비스 중지)",
     audience: "광고비를 쓰기 전 상품 메시지와 상세페이지 가설을 좁히려는 셀러",
     summary:
-      "상품 URL을 기준으로 합성 소비자 패널 반응, 구매 장벽, 상세페이지 개선안, 광고 카피 가설을 정리하는 파일럿 서비스입니다.",
+      "상품 URL을 기준으로 합성 소비자 패널 반응, 구매 장벽, 상세페이지 개선안, 광고 카피 가설을 정리하던 파일럿 서비스입니다.",
     outcome:
-      "공개 미리보기, 리드 수집, 관리자 운영 화면, Google 로그인 기반 파일럿 흐름을 외부 도메인에서 제공합니다.",
+      "공개 미리보기, 리드 수집, 관리자 운영 화면, Google 로그인 기반 파일럿 흐름을 외부 도메인에서 제공했으며, 2026-12-17부터 운영을 중지하고 기록을 보존합니다.",
     operatingScope: [
       "공개 미리보기",
       "리드·데이터셋·실험 운영 관리자",
@@ -156,25 +157,26 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "커스텀 도메인을 권장 정식 URL로 문서화",
       "Vercel·Firebase 공개 alias 운영 상태 기록",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 공개 서비스 운영 중지 반영",
     ],
-    verification: "응답 200 · 페이지 제목: MarketTwin Korea",
+    verification: "2026-12-17 확인 · 공개 서비스 운영 중지",
   },
   {
     slug: "gg-copilot",
     name: "GG Copilot",
-    status: "공개 데모",
-    tone: "info",
+    status: "운영 중지",
+    closed: true,
+    tone: "muted",
     category: "공공데이터 AI / 경기도 창업 데이터허브",
     platform: "Vercel · Next.js · 결정론적 AI · Playwright",
     url: "https://gg-copilot.plomus.com",
     displayUrl: "gg-copilot.plomus.com",
-    domainKind: "Vercel 운영 CNAME",
+    domainKind: "Vercel 운영 CNAME (서비스 중지)",
     audience: "경기도 창업·사업화 지원사업을 탐색·신청하려는 예비창업자·소상공인·중소기업",
     summary:
-      "경기데이터드림·공공데이터포털·VWorld 등 27종 공공데이터를 결정론적 AI로 결합해 지원사업 탐색부터 사업계획서 초안까지 한 화면에서 끝내는 데이터허브입니다.",
+      "경기데이터드림·공공데이터포털·VWorld 등 27종 공공데이터를 결정론적 AI로 결합해 지원사업 탐색부터 사업계획서 초안까지 한 화면에서 끝내던 데이터허브입니다.",
     outcome:
-      "사업상황 입력에서 GG Evidence Envelope 응답·실행 리포트·캡처 자동화까지 production 도메인에서 재현 가능한 시연 흐름을 운영합니다.",
+      "사업상황 입력에서 GG Evidence Envelope 응답·실행 리포트·캡처 자동화까지 production 도메인에서 시연 흐름을 운영했으며, 2026-12-17부터 운영을 중지하고 기록을 보존합니다.",
     operatingScope: [
       "사업상황 입력·기업 프로필 구조화",
       "27종 공공데이터 통합·시군구×업종 매칭",
@@ -183,9 +185,9 @@ export const portfolioServices: PortfolioService[] = [
     evidence: [
       "운영 URL과 데이터 기준일(2026-05-15)을 함께 문서화",
       "API 회귀 320+·audit-all 9단계 자동화 보유",
-      "2026-12-15 대표 도메인 HTTP 200 확인",
+      "2026-12-17 공개 서비스 운영 중지 반영",
     ],
-    verification: "응답 200 · 페이지 제목: GG Copilot",
+    verification: "2026-12-17 확인 · 공개 서비스 운영 중지",
   },
   {
     slug: "hira-data-hub",

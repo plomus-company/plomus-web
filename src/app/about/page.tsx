@@ -31,7 +31,7 @@ const principles = [
   {
     title: "사이드 라인은 게이트를 통해 본 라인업으로",
     detail:
-      "Modelium·GG Copilot·MarketTwin Korea 등 실험 라인은 정해진 게이트를 통과한 시점에만 회사 정체성에 포함합니다.",
+      "Modelium 등 실험 라인은 정해진 게이트를 통과한 시점에만 회사 정체성에 포함합니다.",
   },
 ];
 

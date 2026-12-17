@@ -90,8 +90,6 @@ test.describe("public pages", () => {
 
     const links = [
       ["Plomus MVP Starter 열기", "https://mvp.plomus.com"],
-      ["MarketTwin Korea 열기", "https://markettwin-korea.plomus.com"],
-      ["GG Copilot 열기", "https://gg-copilot.plomus.com"],
       ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
       ["Plomus Realtime 열기", "https://realtime.plomus.com"],
       ["Puzzle Universe 열기", "https://puzzle-universe.plomus.com"],
@@ -110,11 +108,14 @@ test.describe("public pages", () => {
       "플로머스 링크스탠드",
       "Plomus Matching",
       "NewUnivers Creator OS",
+      "MarketTwin Korea",
+      "GG Copilot",
     ]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: `${name} 열기` })).toHaveCount(0);
     }
     await expect(page.getByText("사업 종료", { exact: true })).toHaveCount(3);
+    await expect(page.getByText("운영 중지", { exact: true })).toHaveCount(2);
 
     const blogs = page.locator("#english-blogs");
     await expect(
@@ -452,7 +453,7 @@ test.describe("public pages", () => {
     },
     {
       path: "/products/labs",
-      heading: "검증 중인 사이드 라인",
+      heading: "Labs 사이드 라인",
       breadcrumbTail: "Labs / Concept",
     },
   ];

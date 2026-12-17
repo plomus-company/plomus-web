@@ -28,7 +28,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "MVP 운영 템플릿, 합성 시장조사, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스와 종료된 서비스의 기록.",
+    "MVP 운영 템플릿, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스와 종료·중지된 서비스의 기록.",
   path: "/portfolio",
 });
 
@@ -59,8 +59,8 @@ export default function PortfolioPage() {
               실제 운영 URL로 확인하는 포트폴리오
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              MVP 운영 템플릿, 시장조사 파일럿, 공공데이터 데모처럼 직접 열어볼 수
-              있는 서비스와, 운영을 마친 서비스의 기록을 함께 모았습니다.
+              MVP 운영 템플릿, 공공데이터 데모처럼 직접 열어볼 수
+              있는 서비스와, 운영을 마치거나 중지한 서비스의 기록을 함께 모았습니다.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/contact" size="lg">
@@ -146,7 +146,7 @@ export default function PortfolioPage() {
       <Section className="pt-0 pb-20">
         <Container>
           <SectionHeader
-            eyebrow="운영·종료 서비스"
+            eyebrow="운영·종료·중지 서비스"
             title="무엇을 만들고 운영했는지 먼저 보여드립니다"
             description="각 카드에는 해결 대상, 운영 범위, 대표 URL, 검증 근거를 함께 둡니다."
           />

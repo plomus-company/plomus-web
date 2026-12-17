@@ -20,7 +20,7 @@ const detailHrefBySlug: Record<string, string> = {
 export const metadata = createPageMetadata({
   title: "라인업",
   description:
-    "베타 단계의 AI 발주·제안 자동화, 모바일 커머스 운영과 검증 중인 Labs 라인업을 확인하세요.",
+    "베타 단계의 AI 발주·제안 자동화, 모바일 커머스 운영과 Labs 라인업을 확인하세요.",
   path: "/products",
 });
 
@@ -59,7 +59,7 @@ export default function ProductsPage() {
               베타 서비스와 Labs 라인업
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              도입 상담이 가능한 베타와 내부 검증 중인 Labs를 분리해 현재 활용 가능한 선택지를 먼저 보여드립니다.
+              도입 상담이 가능한 베타와 사이드 라인인 Labs를 분리해 현재 활용 가능한 선택지를 먼저 보여드립니다.
             </p>
           </div>
         </Container>
@@ -78,7 +78,7 @@ export default function ProductsPage() {
                     ? "지금 의뢰·신청이 가능합니다"
                     : group.category === "베타 / 개발 중"
                       ? "메인 사업 라인"
-                      : "검증 중인 사이드 라인"
+                      : "사이드 라인"
                 }
                 description={group.description}
               />
