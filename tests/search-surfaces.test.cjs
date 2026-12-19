@@ -90,6 +90,21 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
   assert.doesNotMatch(llms, /(?:legal-quote|linkstand|matching|newunivers-creator-os)\.plomus\.com/);
 });
 
+test('portfolio data and llms.txt carry no business closed in 2026-12', async () => {
+  const load = loadSearchModules();
+  const { portfolioServices, openPortfolioServices } = load('data/portfolio.ts');
+  const llms = await load('app/llms.txt/route.ts').GET().text();
+  const text = `${JSON.stringify(portfolioServices)}\n${llms}`;
+
+  for (const closed of [
+    '등기견적', '링크스탠드', 'Plomus Matching',
+    'legal-quote', 'linkstand', 'matching.plomus.com',
+  ]) {
+    assert.ok(!text.includes(closed), `closed business still listed: ${closed}`);
+  }
+  assert.ok(openPortfolioServices.length > 0);
+});
+
 test('search surfaces use the same configured origin without URL paths or fragments', async () => {
   const origin = 'https://example.test:8443';
   const load = loadSearchModules({ NEXT_PUBLIC_SITE_URL: `${origin}/preview?mode=1#top` });
