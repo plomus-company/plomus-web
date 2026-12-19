@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        // 등기견적 closed on 2026-12-15; its record lives on the portfolio page.
+        // This product page closed on 2026-12-15. Old links land on the portfolio page.
         source: "/products/legal-quote",
         destination: "/portfolio",
         permanent: true,

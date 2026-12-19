@@ -102,11 +102,8 @@ test.describe("public pages", () => {
       );
     }
 
-    // Closed services stay on record but must not offer a link to a dead site.
+    // Paused services stay on record but must not offer a link to a dead site.
     for (const name of [
-      "등기견적 플랫폼",
-      "플로머스 링크스탠드",
-      "Plomus Matching",
       "NewUnivers Creator OS",
       "MarketTwin Korea",
       "GG Copilot",
@@ -114,8 +111,21 @@ test.describe("public pages", () => {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: `${name} 열기` })).toHaveCount(0);
     }
-    await expect(page.getByText("사업 종료", { exact: true })).toHaveCount(3);
     await expect(page.getByText("운영 중지", { exact: true })).toHaveCount(2);
+
+    // Businesses closed in 2026-12 are not shown at all: no name, text or address.
+    await expect(page.getByText("사업 종료", { exact: true })).toHaveCount(0);
+    const html = await page.content();
+    for (const closed of [
+      "등기견적",
+      "링크스탠드",
+      "Plomus Matching",
+      "legal-quote",
+      "linkstand",
+      "matching.plomus.com",
+    ]) {
+      expect(html).not.toContain(closed);
+    }
 
     const blogs = page.locator("#english-blogs");
     await expect(
@@ -486,7 +496,7 @@ test.describe("public pages", () => {
     ).toBeVisible();
   });
 
-  test("closed 등기견적 page redirects to the portfolio record", async ({ page }) => {
+  test("old /products/legal-quote address redirects to the portfolio page", async ({ page }) => {
     await page.goto("/products/legal-quote");
     await expect(page).toHaveURL(/\/portfolio$/);
   });
