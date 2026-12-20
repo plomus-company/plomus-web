@@ -64,11 +64,11 @@ function harness({ env = {}, append = async () => saved, send, renderAdmin = mai
   return {
     calls, timers,
     get appends() { return appends; },
-    async submit(action = 'submit') {
+    async submit(action = 'submit', payload = input) {
       const response = await route.POST(new Request('https://unit.invalid/api/contact', {
         method: 'POST',
         headers: { 'Idempotency-Key': key, 'X-Contact-Action': action },
-        body: JSON.stringify(input),
+        body: JSON.stringify(payload),
       }));
       return { status: response.status, body: await response.json() };
     },
@@ -112,6 +112,29 @@ test('invalid webhook timeouts use 8 seconds; valid timeouts are bounded', async
     assert.equal((await api.submit()).status, 200);
     assert.deepEqual(api.timers.map(({ delay }) => delay), [expected], value);
     assert.equal(api.calls[0].options.redirect, 'manual');
+  }
+});
+
+test('required webhook confirms HTTP acceptance for 202 and 204 and leaves redirects unknown', async () => {
+  for (const [status, channel, expectedStatus, delivery] of [
+    [202, 'confirmed', 200, 'complete'],
+    [204, 'confirmed', 200, 'complete'],
+    [307, 'unknown', 202, 'needs_review'],
+    [308, 'unknown', 202, 'needs_review'],
+  ]) {
+    const api = harness({
+      env: { CONTACT_WEBHOOK_URL: webhook, CONTACT_WEBHOOK_REQUIRED: 'true' },
+      send() {
+        const headers = status >= 300 ? { Location: 'https://other.example.invalid/' } : {};
+        return new Response(null, { status, headers });
+      },
+    });
+    const outcome = await api.submit();
+    assert.equal(outcome.status, expectedStatus, `webhook HTTP ${status}`);
+    assert.equal(outcome.body.accepted, true);
+    assert.equal(outcome.body.delivery, delivery);
+    assert.deepEqual(outcome.body.channels, { sheets: 'confirmed', webhook: channel });
+    assert.deepEqual(api.calls.map(({ url, options }) => [url, options.redirect]), [[webhook, 'manual']]);
   }
 });
 
@@ -184,4 +207,113 @@ test('autoreply and webhook overlap after admin acceptance and both settle befor
   assert.deepEqual(started, [email, email, webhook]);
   assert.equal(outcome.status, 200);
   assert.deepEqual(outcome.body.channels, { sheets: 'confirmed', adminEmail: 'confirmed', autoreply: 'unknown', webhook: 'confirmed' });
+});
+
+test('saved intake with unknown admin delivery is replayed in-process and never resent after restart', async () => {
+  const crypto = require('node:crypto');
+  const { privateKey } = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  const rows = [];
+  const reads = [];
+  const headers = ['접수시각(ISO)', '접수시각(KST)', '문의유형', '문의유형값', '이름', '회사/소속', '이메일', '메시지', '유입경로'];
+  function restart() {
+    const sheets = load('src/lib/googleSheets.ts', {
+      'node:crypto': crypto,
+      'node:timers/promises': require('node:timers/promises'),
+    }, {
+      process: { env: {
+        GOOGLE_SHEET_ID: 'mock-sheet', GOOGLE_SERVICE_ACCOUNT_EMAIL: 'writer@example.invalid', GOOGLE_PRIVATE_KEY: privateKey,
+      } },
+      Buffer, URLSearchParams, performance, AbortSignal,
+      async fetch(url, options) {
+        const endpoint = new URL(url);
+        if (endpoint.hostname === 'oauth2.googleapis.com') {
+          return Response.json({ access_token: 'synthetic', expires_in: 3600 });
+        }
+        assert.equal(endpoint.hostname, 'sheets.googleapis.com');
+        const range = decodeURIComponent(endpoint.pathname.split('/values/')[1]);
+        if (options.method === 'POST') {
+          assert.equal(range, "'문의'!A1:I1:append");
+          rows.push(...JSON.parse(options.body).values);
+          const row = rows.length + 1;
+          return Response.json({ spreadsheetId: 'mock-sheet', updates: { updatedRows: 1, updatedRange: `A${row}:J${row}` } });
+        }
+        reads.push(range);
+        if (range === "'문의'!A1:I1") return Response.json({ values: [headers] });
+        assert.equal(range, "'문의'!J1:J");
+        return Response.json({ range, values: [[], ...rows.map(row => [row[9]])] });
+      },
+    });
+    return harness({
+      env: { CONTACT_RESEND_API_KEY: 'synthetic', CONTACT_RESEND_REQUIRED: 'true' },
+      append: sheets.appendContactToGoogleSheet,
+      send: () => new Response(null, { status: 502 }),
+    });
+  }
+
+  const api = restart();
+  const first = await api.submit();
+  assert.equal(first.status, 202);
+  assert.equal(first.body.accepted, true);
+  assert.equal(first.body.receivedAt, rows[0][0]);
+  assert.deepEqual(first.body.channels, { sheets: 'confirmed', adminEmail: 'unknown' });
+  assert.deepEqual(await api.submit('check'), first);
+  assert.deepEqual(await api.submit(), first);
+  assert.equal(api.calls.length, 1);
+
+  const restarted = restart();
+  const beforeCheck = reads.length;
+  const lost = await restarted.submit('check');
+  assert.equal(lost.status, 202);
+  assert.equal(lost.body.code, 'manual_review');
+  assert.equal(Object.hasOwn(lost.body, 'accepted'), false);
+  assert.equal(reads.length, beforeCheck);
+
+  const replay = await restarted.submit();
+  assert.equal(rows.length, 1);
+  assert.equal(replay.status, 202);
+  assert.equal(replay.body.accepted, true);
+  assert.equal(replay.body.receivedAt, first.body.receivedAt);
+  assert.equal(replay.body.code, 'manual_review');
+  assert.deepEqual(replay.body.channels, { sheets: 'confirmed' });
+  assert.deepEqual(await restarted.submit('check'), replay);
+  assert.equal(restarted.calls.length, 0);
+
+  const conflictApi = restart();
+  const conflicting = await conflictApi.submit('submit', { ...input, message: '다른 문의' });
+  assert.equal(conflicting.status, 409);
+  assert.equal(conflicting.body.code, 'idempotency_conflict');
+  assert.equal(rows.length, 1);
+  assert.equal(conflictApi.calls.length, 0);
+});
+
+test('an unavailable receipt lookup does not authorize a fresh attempt or block a later same-key retry', async () => {
+  const api = harness({
+    env: { CONTACT_RESEND_API_KEY: 'synthetic' },
+    append: async () => api.appends === 1 ? { configured: true, ok: false, reason: 'lookup' } : saved,
+  });
+  const first = await api.submit();
+  assert.equal(first.status, 202);
+  assert.equal(first.body.code, 'sheets_lookup_unavailable');
+  assert.equal(Object.hasOwn(first.body, 'accepted'), false);
+  assert.equal(api.calls.length, 0);
+  assert.equal((await api.submit()).status, 200);
+  assert.equal(api.appends, 2);
+});
+
+test('optional autoreply rejection is reported separately from confirmed intake and required admin notification', async () => {
+  const api = harness({
+    env: { CONTACT_RESEND_API_KEY: 'synthetic', CONTACT_RESEND_REQUIRED: 'true' },
+    send(_url, { headers }) {
+      return new Response(null, { status: headers['Idempotency-Key'] === `contact/autoreply/${key}` ? 422 : 202 });
+    },
+  });
+  const result = await api.submit();
+  assert.equal(result.status, 200);
+  assert.equal(result.body.delivery, 'complete');
+  assert.deepEqual(result.body.channels, { sheets: 'confirmed', adminEmail: 'confirmed', autoreply: 'rejected' });
+  assert.deepEqual(await api.submit('check'), result);
+  assert.equal(api.calls.length, 2);
 });

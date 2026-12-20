@@ -31,6 +31,36 @@ test('an abandoned reservation frees capacity after its own 24-hour limit', () =
   assert.equal(guard.begin('first', 'other payload', 'check').kind, 'in_progress');
 });
 
+test('the default capacity limits preserve rate buckets and admitted attempts', () => {
+  let now = 0;
+  const guard = createContactRequestGuard({ CONTACT_RATE_LIMIT_MAX: '1' }, () => now);
+  const pending = guard.begin('pending', 'payload', 'submit');
+  const completed = guard.begin('completed', 'payload', 'submit');
+  assert.equal(pending.kind, 'new');
+  assert.equal(completed.kind, 'new');
+  completed.finish('saved');
+
+  for (let index = 0; index < 4096; index++) {
+    assert.equal(guard.takeRateToken(`client-${index}`), null);
+  }
+  for (let index = 0; index < 4094; index++) {
+    assert.equal(guard.begin(`attempt-${index}`, 'payload', 'submit').kind, 'new');
+  }
+
+  now = 30_000;
+  assert.equal(guard.takeRateToken('new client'), 30);
+  assert.equal(guard.takeRateToken('client-0'), 30);
+  assert.equal(guard.begin('new attempt', 'payload', 'submit').kind, 'busy');
+  assert.equal(guard.begin('pending', 'payload', 'submit').kind, 'in_progress');
+  assert.equal(guard.begin('pending', 'payload', 'check').kind, 'in_progress');
+  assert.equal(guard.begin('completed', 'payload', 'check').outcome, 'saved');
+
+  pending.finish('finished after reaching capacity');
+  assert.equal(guard.begin('pending', 'payload', 'check').outcome, 'finished after reaching capacity');
+  now = 60_000;
+  assert.equal(guard.takeRateToken('new client'), null);
+});
+
 test('finishing an already released request cannot release its replacement', () => {
   const guard = createContactRequestGuard({}, () => 0, { attemptCapacity: 1 });
   const first = guard.begin('key', 'payload', 'submit');

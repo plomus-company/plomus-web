@@ -12,13 +12,17 @@ type SheetsConfig = ServiceAccountCredentials & {
   sheetName: string;
 };
 
+export type ContactSheetAttempt = { key: string; fingerprint: string };
+export type StoredContactAttempt = { receivedAt: string } | { conflict: true };
+
 type AppendResult =
   | { configured: false; ok: true }
   | { configured: true; ok: true; receipt: { updatedRange: string } }
+  | { previous: StoredContactAttempt }
   | {
       configured: boolean;
       ok: false;
-      reason: "config" | "token" | "header" | "deadline" | "rejected" | "unknown" | "abort";
+      reason: "config" | "token" | "header" | "lookup" | "deadline" | "rejected" | "unknown" | "abort";
     };
 
 type AccessToken = { value: string; credentialsId: string; expiresAt: number };
@@ -249,10 +253,58 @@ export function contactSheetRow(
   ];
 }
 
+async function openContactSheet(config: SheetsConfig, deadline: SheetsDeadline) {
+  const accessToken = await getAccessToken(config, deadline);
+  if (!accessToken) return undefined;
+  const valuesUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}/values/`;
+  const tab = sheetTab(config.sheetName);
+  return async function requestValues(
+    range: string,
+    suffix: string,
+    options: RequestInit,
+    canRetry = canRetryRead,
+  ) {
+    const response = await fetchWithRetry(`${valuesUrl}${encodeURIComponent(`${tab}!${range}`)}${suffix}`, {
+      ...options,
+      headers: { ...options.headers, Authorization: `Bearer ${accessToken.value}` },
+    }, deadline, canRetry);
+    if (response.status === 401 && cachedToken === accessToken) cachedToken = undefined;
+    return response;
+  };
+}
+
+const RECEIPT_PATTERN = /^contact\/v1\/([a-f0-9-]{36})\/([a-f0-9]{64})\/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)$/;
+
+async function readStoredAttempt(
+  requestValues: NonNullable<Awaited<ReturnType<typeof openContactSheet>>>,
+  attempt: ContactSheetAttempt,
+): Promise<StoredContactAttempt | undefined> {
+  const response = await requestValues("J1:J", "?valueRenderOption=FORMULA", { cache: "no-store" });
+  if (!response.ok) throw new Error("Could not read contact attempt receipts");
+  const body = await response.json() as { range?: unknown; values?: unknown } | null;
+  if (typeof body?.range !== "string" || (body.values !== undefined && !Array.isArray(body.values))) {
+    throw new Error("Invalid contact attempt receipt range");
+  }
+  let receivedAt: string | undefined;
+  for (const [index, row] of (body.values ?? []).entries()) {
+    if (!Array.isArray(row) || row.length > 1) throw new Error("Invalid contact attempt receipt row");
+    const [cell] = row;
+    if (cell === undefined || cell === "") continue;
+    const receipt = index > 0 && typeof cell === "string" ? RECEIPT_PATTERN.exec(cell) : null;
+    if (!receipt || !Number.isFinite(Date.parse(receipt[3]))) throw new Error("Invalid contact attempt receipt");
+    const [, key, fingerprint, timestamp] = receipt;
+    if (key !== attempt.key) continue;
+    if (fingerprint !== attempt.fingerprint) return { conflict: true };
+    if (!receivedAt || timestamp < receivedAt) receivedAt = timestamp;
+  }
+  return receivedAt ? { receivedAt } : undefined;
+}
+
 export async function appendContactToGoogleSheet(
   input: ContactInput,
   topicLabel: string,
   receivedAt: Date,
+  attempt: ContactSheetAttempt,
 ): Promise<AppendResult> {
   const config = getSheetsConfig();
   if (!config) {
@@ -262,28 +314,28 @@ export async function appendContactToGoogleSheet(
   }
 
   const deadline = createDeadline();
-  let accessToken: AccessToken | undefined;
+  let requestValues: Awaited<ReturnType<typeof openContactSheet>>;
   try {
-    accessToken = await getAccessToken(config, deadline);
+    requestValues = await openContactSheet(config, deadline);
   } catch {
     return { configured: true, ok: false, reason: "token" };
   }
-  if (!accessToken) {
+  if (!requestValues) {
     return { configured: true, ok: false, reason: "token" };
   }
 
-  const valuesUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
-    config.spreadsheetId,
-  )}/values/`;
-  const tab = sheetTab(config.sheetName);
-  const authorization = { Authorization: `Bearer ${accessToken.value}` };
-  const headerRange = encodeURIComponent(`${tab}!A1:I1`);
   try {
-    const response = await fetchWithRetry(`${valuesUrl}${headerRange}?valueRenderOption=FORMULA`, {
-      headers: authorization,
+    const previous = await readStoredAttempt(requestValues, attempt);
+    if (previous) return { previous };
+  } catch {
+    return { configured: true, ok: false, reason: "lookup" };
+  }
+
+  const headerRange = "A1:I1";
+  try {
+    const response = await requestValues(headerRange, "?valueRenderOption=FORMULA", {
       cache: "no-store",
-    }, deadline, canRetryRead);
-    if (response.status === 401 && cachedToken === accessToken) cachedToken = undefined;
+    });
     if (!response.ok) return { configured: true, ok: false, reason: "header" };
     const body = await response.json() as { values?: unknown[][] } | null;
     const headers = body?.values?.[0];
@@ -295,28 +347,22 @@ export async function appendContactToGoogleSheet(
     return { configured: true, ok: false, reason: "header" };
   }
 
-  // The append range searches for a table. Anchor it at row 1 so a separate table
-  // lower in the tab cannot determine where the contact row starts.
-  // RAW stores formula-leading text as supplied. USER_ENTERED would parse it.
-  const appendUrl = `${valuesUrl}${headerRange}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
+  // A1:I1 selects the table. The receipt in J is written with the nine RAW form values.
+  const row = contactSheetRow(input, topicLabel, receivedAt);
   const body = JSON.stringify({
     majorDimension: "ROWS",
-    values: [contactSheetRow(input, topicLabel, receivedAt)],
+    values: [[...row, `contact/v1/${attempt.key}/${attempt.fingerprint}/${row[0]}`]],
   });
   if (deadline.signal.aborted || performance.now() >= deadline.expiresAt) {
     return { configured: true, ok: false, reason: "deadline" };
   }
 
   try {
-    const response = await fetchWithRetry(appendUrl, {
+    const response = await requestValues(headerRange, ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", {
       method: "POST",
-      headers: {
-        ...authorization,
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body,
-    }, deadline, isRateLimited);
-    if (response.status === 401 && cachedToken === accessToken) cachedToken = undefined;
+    }, isRateLimited);
     if (!response.ok) {
       // A timeout response can come from an intermediary after Google handled the append.
       const rejected = response.status >= 400 && response.status < 500 &&
@@ -329,7 +375,7 @@ export async function appendContactToGoogleSheet(
     } | null;
     const updatedRange = receipt?.updates?.updatedRange;
     if (receipt?.spreadsheetId !== config.spreadsheetId || receipt.updates?.updatedRows !== 1 ||
-        typeof updatedRange !== "string" || !updatedRange.trim()) {
+        typeof updatedRange !== "string" || !/(?:^|!)A([2-9]|[1-9]\d+):J\1$/.test(updatedRange)) {
       return { configured: true, ok: false, reason: "unknown" };
     }
     return { configured: true, ok: true, receipt: { updatedRange } };

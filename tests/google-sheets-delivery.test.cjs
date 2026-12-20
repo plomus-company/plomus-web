@@ -22,12 +22,13 @@ const headers = [
 ];
 const input = { name: '이름', company: '회사', email: 'a@example.invalid', topic: 'other', message: '문의' };
 const receivedAt = new Date('2026-11-30T12:00:00Z');
+const attempt = { key: '90b7554a-48f7-4083-a291-c599ae0c09df', fingerprint: 'a'.repeat(64) };
 const saved = () => Response.json({
-  spreadsheetId: 'mock-sheet', updates: { updatedRows: 1, updatedRange: "'문의'!A2:I2" },
+  spreadsheetId: 'mock-sheet', updates: { updatedRows: 1, updatedRange: "'문의'!A2:J2" },
 });
 const failed = reason => ({ configured: true, ok: false, reason });
 
-function harness({ oauth, header, append, settings } = {}) {
+function harness({ oauth, header, lookup, append, settings } = {}) {
   const env = {
     GOOGLE_SHEET_ID: 'mock-sheet',
     GOOGLE_SERVICE_ACCOUNT_EMAIL: 'test-account@example.invalid',
@@ -35,6 +36,7 @@ function harness({ oauth, header, append, settings } = {}) {
     ...settings,
   };
   const calls = { oauth: [], header: [], append: [] };
+  const lookups = [];
   const waits = [];
   const deadlines = [];
   let elapsed = 0;
@@ -58,7 +60,7 @@ function harness({ oauth, header, append, settings } = {}) {
     },
     process: { env },
     Buffer, URLSearchParams, AbortController, setTimeout, clearTimeout,
-    Date: { now: () => receivedAt.getTime() + elapsed },
+    Date: { now: () => receivedAt.getTime() + elapsed, parse: Date.parse },
     performance: { now: () => elapsed },
     AbortSignal: { timeout(duration) {
       const controller = new AbortController();
@@ -79,16 +81,20 @@ function harness({ oauth, header, append, settings } = {}) {
         calls.append.push(call);
         return append ? append(call, calls.append.length) : saved();
       }
+      if (decodeURIComponent(endpoint.pathname).endsWith('!J1:J')) {
+        lookups.push(call);
+        return lookup ? lookup(call, lookups.length) : Response.json({ range: "'문의'!J1:J1000" });
+      }
       calls.header.push(call);
       return header ? header(call, calls.header.length) : Response.json({ values: [headers] });
     },
   }, { filename: 'googleSheets.ts' });
   return {
-    env, calls, waits, deadlines,
+    env, calls, waits, deadlines, lookups,
     abort() { deadlines.at(-1).controller.abort(); },
     tick(ms) { elapsed += ms; },
-    async submit(payload = input) {
-      return JSON.parse(JSON.stringify(await exports.appendContactToGoogleSheet(payload, '기타 문의', receivedAt)));
+    async submit(payload = input, submission = attempt, time = receivedAt) {
+      return JSON.parse(JSON.stringify(await exports.appendContactToGoogleSheet(payload, '기타 문의', time, submission)));
     },
   };
 }
@@ -243,10 +249,52 @@ test('deadline expiry before append is safe to retry; expiry during append remai
 
 test('a successful HTTP response still requires a valid single-row receipt', async () => {
   for (const receipt of [{ spreadsheetId: 'mock-sheet', updates: { updatedRows: 1, updatedRange: ' ' } },
+    { spreadsheetId: 'mock-sheet', updates: { updatedRows: 1, updatedRange: 'A2:I2' } },
     { spreadsheetId: 'other', updates: { updatedRows: 1, updatedRange: 'A2:I2' } },
     { spreadsheetId: 'mock-sheet', updates: { updatedRows: 0, updatedRange: 'A2:I2' } }, null]) {
     const h = harness({ append: () => Response.json(receipt) });
     assert.deepEqual(await h.submit(), failed('unknown'));
     assert.equal(h.calls.append.length, 1);
+  }
+});
+
+test('a cold Sheets client finds an attempt whose append succeeded before its response was lost', async () => {
+  const receiptRows = [];
+  const provider = {
+    lookup: () => Response.json({ range: "'문의'!J1:J1000", values: receiptRows }),
+    append({ options }) {
+      const { values: [row] } = JSON.parse(options.body);
+      assert.equal(row.length, 10);
+      assert.equal(row[0], receivedAt.toISOString());
+      assert.equal(row[9], `contact/v1/${attempt.key}/${attempt.fingerprint}/${row[0]}`);
+      receiptRows.push([], [], [row[9]]);
+      throw new Error('response lost after append');
+    },
+  };
+  const first = harness(provider);
+  assert.deepEqual(await first.submit(), failed('abort'));
+  assert.equal(first.calls.append.length, 1);
+
+  const restarted = harness(provider);
+  const previous = { receivedAt: receivedAt.toISOString() };
+  assert.deepEqual(await restarted.submit(input, attempt, new Date('2026-11-30T12:05:00Z')), { previous });
+  assert.deepEqual(await restarted.submit(input, { ...attempt, fingerprint: 'b'.repeat(64) }), { previous: { conflict: true } });
+  assert.equal(restarted.calls.append.length, 0);
+  assert.equal(restarted.calls.header.length, 0);
+  assert.equal(restarted.lookups.length, 2);
+  assert.equal(restarted.lookups[0].endpoint.searchParams.get('valueRenderOption'), 'FORMULA');
+  assert.equal(restarted.lookups[0].options.cache, 'no-store');
+});
+
+test('receipt lookup failure or an occupied reserved column never permits append', async () => {
+  for (const lookup of [
+    () => new Response(null, { status: 403 }),
+    () => Response.json({}),
+    () => Response.json({ range: "'문의'!J1:J1000", values: [['existing heading']] }),
+    () => Response.json({ range: "'문의'!J1:J1000", values: [[], ['existing data']] }),
+  ]) {
+    const h = harness({ lookup });
+    assert.deepEqual(await h.submit(), failed('lookup'));
+    assert.equal(h.calls.append.length, 0);
   }
 });
