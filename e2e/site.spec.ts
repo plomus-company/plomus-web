@@ -9,6 +9,7 @@ const htmlRoutes = [
   { path: "/products", heading: "베타 서비스와 실험 프로젝트" },
   { path: "/characters", heading: /작은 몸짓 하나로/ },
   { path: "/about", heading: "회사 소개" },
+  { path: "/music", heading: "일상 곁에 틀어 두는 플로머스의 음악" },
   { path: "/contact", heading: "지금 필요한 디지털 채널을 알려주세요" },
   { path: "/insights", heading: "운영하면서 배운 것" },
   {
@@ -539,7 +540,6 @@ test.describe("/links link-in-bio", () => {
     ["레진 후처리 체크리스트 $3.99", "resin-postprocess", "https://payhip.com/b/XYya6"],
     ["PLOMUS 음악 듣기", "deezer", "https://www.deezer.com/artist/421403982"],
     ["Payhip 상점 전체", "payhip-store", "https://payhip.com/PlomusCreatorUtilityHub"],
-    ["WEBTOON Hogu Escape (18세 이상)", "webtoon-hogu-escape", "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921"],
   ] as const;
 
   // Hub default (no incoming UTM): utm_campaign only for the buttons listed
@@ -574,7 +574,7 @@ test.describe("/links link-in-bio", () => {
       expect(new URL(page.url()).search).toBe(new URL(path, "http://x").search);
 
       // New-release card is the first link on the page, above every button.
-      const card = page.getByTestId("new-release").getByRole("link", { name: "최신 발매 An Hour at the Workbench", exact: true });
+      const card = page.getByTestId("new-release").getByRole("link", { name: "최신 발매 Neon Overdrive: Funk, House & Synthwave", exact: true });
       await expect(card).toBeVisible();
       await expect(card).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
       await expect(card).toHaveAttribute("target", "_blank");
@@ -583,7 +583,7 @@ test.describe("/links link-in-bio", () => {
       await expect(page.locator("main a[href]").first()).toHaveAttribute("href", `/go/new-release?${forwarded("new-release")}`);
       const cardGo = await page.request.get((await card.getAttribute("href"))!, { maxRedirects: 0 });
       expect(cardGo.status()).toBe(302);
-      expect(cardGo.headers()["location"]).toBe("https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu");
+      expect(cardGo.headers()["location"]).toBe("https://open.spotify.com/album/3qR7pUofI3hvMU3Fce62dw");
 
       const list = page.getByTestId("links-list");
       const items = list.getByRole("link");
@@ -624,13 +624,11 @@ test.describe("/links link-in-bio", () => {
     await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", description);
   });
 
-  test("webtoon button shows a visible 18+ badge", async ({ page }) => {
+  test("hub next to the children's books lists no adult work", async ({ page }) => {
     await page.goto("/links");
-    const webtoon = page.getByRole("link", { name: "WEBTOON Hogu Escape (18세 이상)", exact: true });
-    const badge = webtoon.getByTestId("adult-badge");
-    await expect(badge).toBeVisible();
-    await expect(badge).toHaveText("18+");
-    await expect(page.getByTestId("adult-badge")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Little Fixers 그림책 19권", exact: true })).toBeVisible();
+    await expect(page.locator('a[href*="webtoon-hogu-escape"]')).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(/18\+|성인/);
   });
 
   test("unsafe incoming UTM values are not forwarded", async ({ page }) => {
@@ -648,7 +646,7 @@ test.describe("/links link-in-bio", () => {
 
 test.describe("/go click redirects", () => {
   const allowed = [
-    ["new-release", "https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu"],
+    ["new-release", "https://open.spotify.com/album/3qR7pUofI3hvMU3Fce62dw"],
     ["resin-logbook", "https://payhip.com/b/YhSPC"],
     ["resin-checklist", "https://payhip.com/b/GZ1Kx"],
     ["album-a-presave", "https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings"],

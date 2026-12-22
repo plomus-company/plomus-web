@@ -27,7 +27,7 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
   assert.equal(go.resolveGoSlug('spotify'), 'https://open.spotify.com/artist/6WwIHqURWvEgrxURFS4uTa');
   assert.equal(go.resolveGoSlug('album-a-presave'), 'https://distrokid.com/hyperfollow/plomus/quiet-windows-piano-evenings');
   assert.equal(go.resolveGoSlug('album-b-presave'), 'https://distrokid.com/hyperfollow/plomus/neon-overdrive-funk-house--synthwave');
-  assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu');
+  assert.equal(go.resolveGoSlug('new-release'), 'https://open.spotify.com/album/3qR7pUofI3hvMU3Fce62dw');
   assert.equal(go.resolveGoSlug('letters-apple-music'), 'https://music.apple.com/us/album/letters-by-the-water-ep/6824894391');
   assert.equal(go.resolveGoSlug('letters-deezer'), 'https://www.deezer.com/album/1126151802');
   assert.equal(go.resolveGoSlug('resin-postprocess'), 'https://payhip.com/b/XYya6');
@@ -41,7 +41,7 @@ test('allow-listed slugs resolve to exact documented URLs', () => {
 
 test('new-release slug reads the single newRelease entry and keeps the artist slug separate', () => {
   assert.deepEqual(plain(go.newRelease), {
-    title: 'An Hour at the Workbench', workId: null, releaseDate: '2026-10-23', url: 'https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu',
+    title: 'Neon Overdrive: Funk, House & Synthwave', workId: null, releaseDate: '2026-11-06', url: 'https://open.spotify.com/album/3qR7pUofI3hvMU3Fce62dw',
   });
   assert.equal(go.resolveGoSlug('new-release'), go.newRelease.url);
   // The existing "Spotify에서 PLOMUS 듣기" button keeps the artist page.

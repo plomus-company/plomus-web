@@ -82,7 +82,9 @@ export const siteConfig = {
   locality: "서울특별시 서초구 방배동",
   responseWindow: "영업일 기준 24시간 이내 1차 회신",
   serviceAreas: ["대한민국"],
-  updatedAt: "2026-12-15",
+  updatedAt: "2026-12-22",
+  /** 개인정보처리방침·이용약관 시행일. 두 문서를 고칠 때만 바꾼다 */
+  policyEffectiveAt: "2026-12-22",
   businessCategories: [
     {
       type: "도매 및 소매업",

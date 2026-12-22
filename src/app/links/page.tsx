@@ -4,7 +4,7 @@ import { absoluteUrl, siteConfig } from "@/data/site";
 import { type GoSlug, goHref, newRelease, pickUtm } from "@/lib/goLinks";
 
 const title = "PLoMUS 플로머스";
-const tagline = "AI로 만드는 캐릭터·음악·그림책 스튜디오";
+const tagline = "웹서비스를 만들고 운영하며 캐릭터·음악·그림책을 함께 만듭니다";
 // Meta description: names only what this page links to.
 const description =
   "Spotify·Apple Music 음악, Claude 스킬 4종, 레진 출력 기록장·무료 점검표, Little Fixers 그림책 19권, LINE 스티커 — PLoMUS 공식 링크 모음";
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 // Store buttons go through /go/<slug> (click log + 302); destinations live in
 // the allow-list in src/lib/goLinks.ts.
 type HubLink =
-  | { label: string; note?: string; slug: GoSlug; adult?: boolean }
+  | { label: string; note?: string; slug: GoSlug }
   | { label: string; note?: string; href: string };
 
 const links: readonly HubLink[] = [
@@ -57,7 +57,7 @@ const links: readonly HubLink[] = [
   { label: "레진 후처리 체크리스트 $3.99", note: "Payhip · 한국어 A4 PDF 6쪽", slug: "resin-postprocess" },
   { label: "PLOMUS 음악 듣기", note: "Deezer", slug: "deezer" },
   { label: "Payhip 상점 전체", note: "PLoMUS Creator Utility Hub", slug: "payhip-store" },
-  { label: "WEBTOON Hogu Escape", note: "영어 CANVAS · 50화 완결 · 성인 작품", slug: "webtoon-hogu-escape", adult: true },
+  { label: "PLOMUS 음악 전체 목록", note: "홈페이지 · 음반별 듣기 링크", href: "https://www.plomus.com/music" },
   { label: "홈페이지", href: "https://www.plomus.com/" },
   { label: "X", href: "https://x.com/plomus_official" },
   { label: "Instagram", href: "https://www.instagram.com/plomus_official" },
@@ -110,7 +110,6 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
       <ul className="mt-3 flex w-full flex-col gap-3" data-testid="links-list">
         {links.map((link) => {
           const href = "slug" in link ? goHref(link.slug, utm) : link.href;
-          const adult = "slug" in link && link.adult;
           const noteId = link.note ? `note-${"slug" in link ? link.slug : link.label}` : undefined;
           return (
             <li key={link.label}>
@@ -118,22 +117,11 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={adult ? `${link.label} (18세 이상)` : link.label}
+                aria-label={link.label}
                 aria-describedby={noteId ? `${noteId} links-new-window` : "links-new-window"}
                 className="block w-full rounded-lg border border-border bg-card px-4 py-3 text-center type-body font-medium text-foreground transition-colors hover:border-foreground hover:bg-surface-elevated"
               >
-                <span className="inline-flex items-center justify-center gap-2">
-                  {link.label}
-                  {adult ? (
-                    <span
-                      data-testid="adult-badge"
-                      aria-hidden="true"
-                      className="shrink-0 rounded-sm border border-destructive px-1.5 type-caption font-medium text-destructive"
-                    >
-                      18+
-                    </span>
-                  ) : null}
-                </span>
+                <span className="block">{link.label}</span>
                 {link.note ? (
                   <span id={noteId} className="mt-0.5 block type-caption font-normal text-muted-foreground">{link.note}</span>
                 ) : null}

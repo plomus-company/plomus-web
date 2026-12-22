@@ -10,6 +10,7 @@ import { siteConfig } from "@/data/site";
 import { services } from "@/data/services";
 import { openPortfolioServices } from "@/data/portfolio";
 import { insights } from "@/data/insights";
+import { releases } from "@/data/music";
 
 const operatingPrinciples = [
   {
@@ -49,6 +50,13 @@ const originals = [
     detail: "지붕뜰의 열 친구와 플로머스가 만든 캐릭터들을 만나 보세요.",
     href: "/characters",
     label: "캐릭터 만나기",
+    native: false,
+  },
+  {
+    title: "음악",
+    detail: `PLOMUS라는 이름으로 발매한 음반 ${releases.length}장을 모았습니다. 듣고 싶은 곳에서 바로 재생할 수 있습니다.`,
+    href: "/music",
+    label: "음악 듣기",
     native: false,
   },
 ];
@@ -151,10 +159,10 @@ export default function Home() {
       <Section id="novel-link" tone="elevated">
         <Container>
           <SectionHeader
-            title="플로머스가 직접 만든 이야기"
-            description="서비스 개발과 함께 웹소설과 캐릭터를 만들어 공개합니다."
+            title="플로머스가 직접 만든 작품"
+            description="서비스 개발과 함께 웹소설과 캐릭터, 음악을 만들어 공개합니다."
           />
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-3">
             {originals.map((item) => (
               <Card key={item.href}>
                 <h3 className="type-h4 text-foreground">{item.title}</h3>

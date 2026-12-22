@@ -24,6 +24,7 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("e2e@example.com");
     await page.getByLabel(/문의 유형/).selectOption("decisioning-beta");
     await page.getByLabel(/메시지/).fill("E2E 문의 전송 테스트입니다.");
+    await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
     const response = page.waitForResponse((response) => response.url().endsWith("/api/contact"));
     await page.getByRole("button", { name: "문의 보내기" }).click();
     expect((await response).status()).toBe(503);
@@ -31,6 +32,23 @@ test.describe("contact flow", () => {
     await expect(page.getByLabel(/이름/)).toHaveValue("E2E Tester");
     await expect(page.getByLabel(/메시지/)).toHaveValue("E2E 문의 전송 테스트입니다.");
     await expect(page.getByRole("button", { name: "문의 보내기" })).toBeEnabled();
+  });
+
+  test("does not send an inquiry until the privacy notice is accepted", async ({ page }) => {
+    let requests = 0;
+    await page.route("**/api/contact", async (route) => {
+      requests += 1;
+      await route.abort();
+    });
+    await page.goto("/contact");
+    await page.getByLabel(/이름/).fill("Synthetic Tester");
+    await page.getByLabel(/이메일/).fill("qa@example.invalid");
+    await page.getByLabel(/문의 유형/).selectOption("other");
+    await page.getByLabel(/메시지/).fill("No consent yet");
+    await page.getByRole("button", { name: "문의 보내기" }).click();
+    await expect(page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ })).toBeFocused();
+    await expect(page.getByLabel(/메시지/)).toHaveValue("No consent yet");
+    expect(requests).toBe(0);
   });
 
   test("resets only after explicit mocked delivery success", async ({ page }) => {
@@ -44,6 +62,7 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("qa@example.invalid");
     await page.getByLabel(/문의 유형/).selectOption("other");
     await page.getByLabel(/메시지/).fill("Synthetic UI-only inquiry");
+    await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
     await page.getByRole("button", { name: "문의 보내기" }).click();
     await expect(page.getByRole("status")).toContainText("문의가 정상적으로 접수되었습니다.");
     await expect(page.getByLabel(/이름/)).toHaveValue("");
@@ -59,6 +78,7 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("qa@example.invalid");
     await page.getByLabel(/문의 유형/).selectOption("other");
     await page.getByLabel(/메시지/).fill("Keep this input");
+    await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
     await page.getByRole("button", { name: "문의 보내기" }).click();
     await expect(page.getByRole("status")).toContainText("Synthetic failure");
     await expect(page.getByLabel(/메시지/)).toHaveValue("Keep this input");
@@ -76,6 +96,7 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("qa@example.invalid");
     await page.getByLabel(/문의 유형/).selectOption("other");
     await page.getByLabel(/메시지/).fill("Preserve uncertain inquiry");
+    await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
     await page.getByRole("button", { name: "문의 보내기" }).click();
     await expect(page.getByRole("status")).toContainText("담당자의 확인");
     await page.getByRole("button", { name: "접수 안내 다시 보기" }).click();
@@ -156,6 +177,7 @@ test.describe("contact flow", () => {
     await page.getByLabel(/이메일/).fill("e2e@example.com");
     await page.getByLabel(/문의 유형/).selectOption("partnership");
     await page.getByLabel(/메시지/).fill("에러 표시 확인용 문의입니다.");
+    await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
     await page.getByRole("button", { name: "문의 보내기" }).click();
 
     await expect(page.getByRole("status")).toContainText(

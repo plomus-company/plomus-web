@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -298,6 +299,35 @@ export function ContactForm() {
           />
           {fieldFeedback("message")}
         </div>
+      </div>
+
+      <div className="mt-6 rounded-md border border-border bg-background p-4">
+        <p id="contact-privacy-notice" className="type-small text-muted-foreground">
+          <span className="font-medium text-foreground">개인정보 수집·이용 안내</span>
+          <br />
+          이름·이메일·문의 유형·메시지(선택: 회사·소속)와 접수 시각·들어온 경로를 문의 답변,
+          베타 신청 처리, 협력·제휴 검토 연락에 쓰고, 응대를 마친 뒤 1년 동안 보관하고 지웁니다. 접수 기록과 메일 발송에 Google, Resend, Cloudflare를
+          쓰며 정보가 미국 등 해외에서 처리될 수 있습니다. 동의하지 않아도 되지만, 그 경우
+          이 양식으로 접수할 수 없어 이메일로 문의해 주셔야 합니다.{" "}
+          <Link
+            href="/privacy"
+            target="_blank"
+            className="text-foreground underline underline-offset-4 hover:text-accent"
+          >
+            개인정보처리방침 보기<span className="sr-only"> (새 창)</span>
+          </Link>
+        </p>
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 type-small font-medium text-foreground">
+          <input
+            type="checkbox"
+            required
+            aria-describedby="contact-privacy-notice"
+            className="size-5 shrink-0 accent-[hsl(var(--accent))]"
+          />
+          <span>
+            개인정보 수집·이용에 동의합니다 <RequiredMark />
+          </span>
+        </label>
       </div>
 
       <p

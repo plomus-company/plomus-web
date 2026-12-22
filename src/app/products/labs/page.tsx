@@ -13,7 +13,7 @@ const labsItems = products.filter((p) => p.category === "Labs / Concept");
 export const metadata = createPageMetadata({
   title: "실험 프로젝트",
   description:
-    "자체 검증 중인 Modelium Smartstore와 운영을 중지한 GG Copilot, MarketTwin Korea의 기록입니다.",
+    "출시를 준비 중인 Modelium Smartstore와 운영을 중지한 GG Copilot, MarketTwin Korea의 기록입니다.",
   path: "/products/labs",
 });
 
