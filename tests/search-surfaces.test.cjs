@@ -73,7 +73,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
   const paths = Array.from(sitemap, ({ url }) => new URL(url).pathname);
 
   assert.deepEqual(paths.sort(), [
-    '/', '/about', '/contact', '/insights', '/insights/3d-printing',
+    '/', '/about', '/characters', '/contact', '/insights', '/insights/3d-printing',
     '/insights/digital-content', '/insights/si-3d-synergy', '/links', '/portfolio',
     '/privacy', '/products', '/products/commerce', '/products/decisioning',
     '/products/labs', '/services', '/services/commerce',

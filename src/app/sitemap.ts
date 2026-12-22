@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/services", priority: 0.8 },
     { path: "/portfolio", priority: 0.85, lastModified: portfolioLastModified },
     { path: "/products", priority: 0.75 },
+    { path: "/characters", priority: 0.6 },
     { path: "/insights", priority: 0.65 },
     { path: "/contact", priority: 0.7 },
     { path: "/links", priority: 0.5 },
