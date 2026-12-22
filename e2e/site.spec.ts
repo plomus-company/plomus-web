@@ -7,6 +7,7 @@ const htmlRoutes = [
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
   { path: "/portfolio", heading: "실제 운영 URL로 확인하는 포트폴리오" },
   { path: "/products", heading: "베타 서비스와 Labs 라인업" },
+  { path: "/characters", heading: /작은 몸짓 하나로/ },
   { path: "/about", heading: "회사 소개" },
   { path: "/contact", heading: "지금 필요한 디지털 채널을 알려주세요" },
   { path: "/insights", heading: "현장 운영 플레이북" },
