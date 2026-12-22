@@ -26,31 +26,30 @@ export default function DecisioningProductPage() {
       <ProductDetail
         product={product}
         highlights={[
-          { label: "공급자측 고객", value: "SI 기업 · 웹앱 개발사 · 디지털 에이전시" },
-          { label: "흐름 단계", value: "분류 → 구조화 → 견적 → 제안서 → 리스크" },
+          { label: "대상", value: "SI 기업·웹앱 개발사·디지털 에이전시" },
+          { label: "진행 순서", value: "분류 → 정리 → 견적 → 제안서 → 위험 확인" },
           { label: "상태", value: "베타 신청 접수 중" },
         ]}
         body={[
           {
-            heading: "트랙 A의 위치",
+            heading: "어떤 서비스인가",
             paragraphs: [
-              "트랙 A는 비정형 디지털 구축 수요를 AI로 구조화해 요구분석·견적·제안 병목을 자동화하는 B2B SaaS입니다. 공급자측(SI·에이전시) 영업·제안 생산성을 위한 라인입니다.",
-              "자연어 요구에서 누락 기능·리스크를 자동 탐지하고, 일정·견적 초안과 제안서 초안을 하나의 흐름에서 만들 수 있도록 설계되어 있습니다.",
+              "정리되지 않은 구축 요구를 AI로 정리해 요구 분석·견적·제안 업무를 줄이는 서비스입니다. SI 기업과 에이전시의 영업·제안 업무를 돕습니다.",
+              "빠진 기능과 위험 요소를 찾고, 일정·견적 초안과 제안서 초안을 이어서 만듭니다.",
             ],
           },
           {
-            heading: "데모와 다음 단계",
+            heading: "베타 도입 안내",
             paragraphs: [
-              "초기 검증 데모는 샘플 10건을 기준으로 요구 구조화 결과와 제안 초안의 차이를 비교할 수 있게 정리되어 있습니다.",
-              "베타 도입을 검토 중인 SI/에이전시는 시연 신청을 통해 1:1로 안내드립니다.",
+              "도입을 검토 중인 SI 기업과 에이전시에는 신청을 받아 1:1로 안내합니다.",
             ],
           },
         ]}
-        cta={{ label: "서비스 상세 보기", href: "/services/decisioning" }}
-        secondaryCta={{
+        cta={{
           label: "베타 신청하기",
           href: "/contact?topic=decisioning-beta",
         }}
+        secondaryCta={{ label: "서비스 자세히 보기", href: "/services/decisioning" }}
       />
     </>
   );

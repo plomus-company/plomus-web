@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { Container } from "@/components/ui/Container";
-import { Section, SectionHeader } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { CtaBand } from "@/components/ui/CtaBand";
+import { PageHero } from "@/components/ui/PageHero";
+import { Section, SectionHeader } from "@/components/ui/Section";
+import { TextLink } from "@/components/ui/TextLink";
 import { services, type Service } from "@/data/services";
 import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonLd";
 import { createPageMetadata } from "@/lib/metadata";
@@ -61,52 +63,44 @@ export default async function ServiceDetailPage({
     <>
       <JsonLd data={breadcrumbs} id={`service-${service.slug}-breadcrumbs`} />
       <JsonLd data={serviceSchema} id={`service-${service.slug}-schema`} />
-      <Section className="pt-20 pb-12 lg:pt-28">
-        <Container>
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-3">
-              <Badge tone="warning">{service.badge}</Badge>
-              <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                {service.trackLabel}
-              </span>
-            </div>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              {service.title}
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              {service.tagline}
-            </p>
-            <p className="mt-4 text-base leading-7 text-muted-foreground">
-              {service.oneLiner}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" href={contactHref}>
-                베타 신청하기
-                <ArrowRight size={18} strokeWidth={1.5} />
-              </Button>
-              {service.demoHref ? (
-                <Button size="lg" variant="outline" href={service.demoHref}>
-                  데모 화면 보기
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        beforeBand
+        eyebrow={service.trackLabel}
+        badge={<Badge tone={service.badgeTone}>{service.badge}</Badge>}
+        title={service.title}
+        lead={service.tagline}
+      >
+        <dl className="mt-6 max-w-[640px] type-small">
+          <dt className="text-muted-foreground">이런 분께 맞습니다</dt>
+          <dd className="mt-1 text-foreground">{service.audience}</dd>
+        </dl>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button size="lg" href={contactHref}>
+            베타 신청하기
+          </Button>
+          {service.demoHref ? (
+            <Button size="lg" variant="outline" href={service.demoHref}>
+              데모 화면 보기
+            </Button>
+          ) : null}
+        </div>
+      </PageHero>
 
       <Section tone="elevated">
         <Container>
-          <SectionHeader eyebrow="흐름" title="단계별 산출물" />
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionHeader title="이런 순서로 진행합니다" description={service.oneLiner} />
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {service.flow.map((node) => (
               <li
                 key={node.step}
-                className="rounded-xl border border-border bg-card p-6"
+                className="flex items-center gap-4 rounded-lg border border-border bg-card p-5"
               >
-                <span className="font-mono text-sm text-accent">{node.step}</span>
-                <p className="mt-2 text-base font-medium text-foreground">
+                <span className="type-small font-medium tabular-nums text-muted-foreground">
+                  {node.step}
+                </span>
+                <span className="type-body font-medium text-foreground">
                   {node.detail}
-                </p>
+                </span>
               </li>
             ))}
           </ol>
@@ -115,65 +109,42 @@ export default async function ServiceDetailPage({
 
       <Section>
         <Container>
-          <SectionHeader eyebrow="대상" title="누구를 위한 서비스인가" />
-          <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-            {service.audience}
-          </p>
-        </Container>
-      </Section>
-
-      <Section>
-        <Container>
-          <SectionHeader eyebrow="기능" title="핵심 기능과 특징" />
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <SectionHeader title="이런 점이 다릅니다" />
+          <div className="grid gap-6 lg:grid-cols-3">
             {service.features.map((feature) => (
-              <div
-                key={feature.title}
-                className="rounded-xl border border-border bg-card p-6"
-              >
-                <h3 className="text-lg font-semibold text-foreground">
-                  {feature.title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              <Card key={feature.title}>
+                <h3 className="type-h4 text-foreground">{feature.title}</h3>
+                <p className="mt-2 type-small text-muted-foreground">
                   {feature.detail}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
         </Container>
       </Section>
 
-      <Section tone="elevated" className="py-16 lg:py-20">
+      <CtaBand
+        flush
+        title="베타 도입을 검토 중이신가요"
+        description="지금 상황을 알려 주시면 영업일 기준 24시간 이내 1차 회신을 드립니다."
+        href={contactHref}
+        label="베타 신청하기"
+      />
+
+      <Section flush>
         <Container>
-          <div className="flex flex-col items-start gap-6 rounded-xl border border-border bg-card p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
-            <div className="max-w-xl">
-              <h2 className="text-2xl font-bold text-foreground lg:text-3xl">
-                베타 도입을 검토 중이신가요
-              </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
-                문의 유형에서 해당 베타를 선택하면 영업일 24시간 이내 1차 회신을 드립니다.
-              </p>
-            </div>
-            <Button size="lg" href={contactHref}>
-              베타 신청하기
-              <ArrowRight size={18} strokeWidth={1.5} />
-            </Button>
-          </div>
-          <p className="mt-8 text-sm text-muted-foreground">
-            <Link
-              className="hover:text-accent"
-              href={
-                service.slug === "decisioning"
-                  ? "/services/commerce"
-                  : "/services/decisioning"
-              }
-            >
-              ↗ 다른 트랙 보기:{" "}
-              {service.slug === "decisioning"
-                ? "모바일 커머스 운영 플랫폼"
-                : "AI 발주·제안 자동화"}
-            </Link>
-          </p>
+          <TextLink
+            href={
+              service.slug === "decisioning"
+                ? "/services/commerce"
+                : "/services/decisioning"
+            }
+          >
+            다른 서비스 보기:{" "}
+            {service.slug === "decisioning"
+              ? "모바일 커머스 운영 플랫폼"
+              : "AI 발주·제안 자동화"}
+          </TextLink>
         </Container>
       </Section>
     </>

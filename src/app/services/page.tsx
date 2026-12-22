@@ -1,126 +1,91 @@
-import Link from "next/link";
-import { ArrowRight, Compass, ShoppingBag } from "lucide-react";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { BulletList, Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { CtaBand } from "@/components/ui/CtaBand";
+import { PageHero } from "@/components/ui/PageHero";
+import { Section, SectionHeader } from "@/components/ui/Section";
+import { TextLink } from "@/components/ui/TextLink";
 import { services } from "@/data/services";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
   title: "서비스",
   description:
-    "두 축의 서비스 — AI 발주·제안 자동화(트랙 A)와 모바일 커머스 운영 플랫폼(트랙 B).",
+    "견적·제안을 돕는 AI 발주·제안 자동화와 자체 판매 채널을 위한 모바일 커머스 운영 플랫폼을 소개합니다.",
   path: "/services",
 });
-
-const icons = {
-  decisioning: Compass,
-  commerce: ShoppingBag,
-};
 
 export default function ServicesPage() {
   return (
     <>
-      <Section className="pt-20 pb-12 lg:pt-28">
+      <PageHero
+        beforeBand
+        eyebrow="서비스"
+        title="지금 막힌 지점에 맞춰 선택하는 두 서비스"
+        lead="견적과 제안이 오래 걸리는 팀, 내 판매 채널이 필요한 사업자를 각각 돕습니다."
+      />
+
+      <Section tone="elevated">
         <Container>
-          <div className="max-w-3xl">
-            <Badge tone="accent">Services</Badge>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              지금 막힌 지점에 맞춰 선택하는 두 서비스
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              견적·제안이 느린 팀에는 요구 구조화를, 자체 판매 채널이 필요한
-              사업자에게는 운영 가능한 커머스 MVP를 제공합니다.
-            </p>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {services.map((service) => (
+              <Card key={service.slug} as="article" className="lg:p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge tone={service.badgeTone}>{service.badge}</Badge>
+                  <span className="type-caption text-muted-foreground">
+                    {service.trackLabel}
+                  </span>
+                </div>
+                <h2 className="mt-4 type-h3 text-foreground">{service.title}</h2>
+                <p className="mt-2 type-body text-muted-foreground">
+                  {service.tagline}
+                </p>
+                <dl className="mt-5 border-t border-border pt-5 type-small">
+                  <dt className="text-muted-foreground">이런 분께 맞습니다</dt>
+                  <dd className="mt-1 text-foreground">{service.audience}</dd>
+                </dl>
+                <BulletList items={service.outcomes} className="mt-5 mb-8" />
+                <div className="mt-auto flex flex-wrap gap-3">
+                  <Button
+                    href={`/services/${service.slug}`}
+                    variant="outline"
+                    aria-label={`${service.title} 자세히 보기`}
+                  >
+                    자세히 보기
+                  </Button>
+                  <Button
+                    href={`/contact?topic=${service.slug}-beta`}
+                    variant="outline"
+                    aria-label={`${service.title} 베타 신청하기`}
+                  >
+                    베타 신청하기
+                  </Button>
+                </div>
+              </Card>
+            ))}
           </div>
         </Container>
       </Section>
 
       <Section>
         <Container>
-          <div className="grid gap-6 lg:grid-cols-2">
-            {services.map((service) => {
-              const Icon = icons[service.slug];
-              const contactHref =
-                service.slug === "decisioning"
-                  ? "/contact?topic=decisioning-beta"
-                  : "/contact?topic=commerce-beta";
-              return (
-                <article
-                  key={service.slug}
-                  className="flex flex-col rounded-xl border border-border bg-card p-8"
-                >
-                  <div className="flex items-center gap-3">
-                    <Badge tone="warning">{service.badge}</Badge>
-                    <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                      {service.trackLabel}
-                    </span>
-                  </div>
-                  <h2 className="mt-4 flex items-center gap-3 text-2xl font-bold text-foreground">
-                    <Icon size={24} strokeWidth={1.5} className="text-accent" />
-                    {service.title}
-                  </h2>
-                  <p className="mt-3 text-base leading-7 text-muted-foreground">
-                    {service.tagline}
-                  </p>
-                  <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                    <span className="font-medium text-foreground">대상.</span>{" "}
-                    {service.audience}
-                  </p>
-                  <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-                    {service.outcomes.map((outcome) => (
-                      <li key={outcome} className="flex gap-2">
-                        <span
-                          aria-hidden
-                          className="mt-2 inline-block h-1 w-1 rounded-full bg-accent"
-                        />
-                        {outcome}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-8 flex gap-3">
-                    <Button href={`/services/${service.slug}`}>
-                      자세히 보기
-                      <ArrowRight size={16} strokeWidth={1.5} />
-                    </Button>
-                    <Button variant="outline" href={contactHref}>
-                      베타 신청
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <SectionHeader
+            title="상담부터 운영까지 같은 기준으로 좁혀 갑니다"
+            description="첫 상담에서 견적·제안이 막힌 것인지, 판매 채널 운영이 막힌 것인지부터 구분합니다. 그다음 필요한 결과물과 도입 범위, 운영 책임을 작게 정리해 일이 불필요하게 커지지 않게 합니다."
+          >
+            <TextLink href="/about" className="mt-3">
+              회사 소개 보기
+            </TextLink>
+          </SectionHeader>
         </Container>
       </Section>
 
-      <Section tone="elevated">
-        <Container>
-          <div className="rounded-xl border border-border bg-card p-8 lg:p-10">
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              운영 원칙
-            </p>
-            <h2 className="mt-3 text-2xl font-bold text-foreground lg:text-3xl">
-              상담부터 운영까지 같은 기준으로 좁혀 갑니다
-            </h2>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-              첫 상담에서는 현재 병목이 견적·제안 단계인지, 실제 채널 운영
-              단계인지부터 구분합니다. 그 다음 필요한 산출물, 도입 범위, 운영
-              책임을 작게 정리해 무리한 구축으로 번지지 않게 관리합니다.
-            </p>
-            <div className="mt-6">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
-              >
-                회사 소개에서 자세히 보기
-                <ArrowRight size={14} strokeWidth={1.5} />
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <CtaBand
+        flush
+        title="어느 서비스가 맞는지 모르겠다면"
+        description="지금 상황만 알려 주셔도 됩니다. 영업일 기준 24시간 이내 1차 회신을 드립니다."
+      />
     </>
   );
 }

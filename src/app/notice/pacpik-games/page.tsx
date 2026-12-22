@@ -18,14 +18,14 @@ export const metadata = createPageMetadata({
 
 export default function PacpikGamesNoticePage() {
   return (
-    <Section className="pt-20 pb-20 lg:pt-28">
+    <Section className="lg:pt-20">
       <Container size="narrow">
         <Badge tone="muted">공지 · 소유권 확인</Badge>
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="mt-4 type-h1 text-foreground">
           Pacpik Games 사이트 소유권 확인
         </h1>
-        <p className="mt-6 text-base leading-7 text-muted-foreground">
-          이 페이지는 Pacpik Games 등록 절차를 위해 플로머스({siteConfig.name})가
+        <p className="mt-5 type-body text-muted-foreground">
+          이 페이지는 Pacpik Games 등록 절차를 위해 {siteConfig.name}가
           게시한 공지입니다. 플로머스는 모바일 매치-3 퍼즐 게임{" "}
           <a
             href="https://puzzle-universe.plomus.com"
@@ -37,11 +37,11 @@ export default function PacpikGamesNoticePage() {
         </p>
 
         <section className="mt-12">
-          <h2 className="text-lg font-semibold text-foreground">확인 코드</h2>
-          <pre className="mt-3 overflow-x-auto rounded-lg border border-border bg-card p-4 text-sm text-foreground">
+          <h2 className="type-h4 text-foreground">확인 코드</h2>
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-border bg-card p-4 type-small text-foreground">
             <code>{verificationCode}</code>
           </pre>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 type-small text-muted-foreground">
             동일한 코드는{" "}
             <Link
               href="/.well-known/pacpik-games-verification.txt"
@@ -54,8 +54,8 @@ export default function PacpikGamesNoticePage() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-lg font-semibold text-foreground">문의</h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
+          <h2 className="type-h4 text-foreground">문의</h2>
+          <p className="mt-2 type-body text-muted-foreground">
             소유권 확인과 관련한 문의는 {siteConfig.email} 로 보내주십시오.
           </p>
         </section>

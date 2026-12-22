@@ -34,28 +34,28 @@ export type CommerceBrandCase = {
 
 export const commerceFlow = [
   {
-    title: 'S1. 상점 세팅',
+    title: '1. 상점 설정',
     summary: '브랜드 정보와 운영 정책을 먼저 입력합니다.',
   },
   {
-    title: 'S2. 상품 관리',
+    title: '2. 상품 관리',
     summary: '상품 등록, 상태 변경, 재고 메모를 한 화면에서 처리합니다.',
   },
   {
-    title: 'S3. 주문 관리',
+    title: '3. 주문 관리',
     summary: '주문 상태와 고객 요청 메모를 관리자 중심으로 관리합니다.',
   },
   {
-    title: 'S4. 관리자 대시보드',
+    title: '4. 하루 요약',
     summary: '일일 주문, 매출, 미처리 건수를 요약해 운영 판단에 씁니다.',
   },
   {
-    title: 'S5. 고객/문의',
+    title: '5. 고객·문의',
     summary: '고객 기본 정보와 문의 이력을 한 화면에서 관리합니다.',
   },
   {
-    title: 'S6. 공지/프로모션 이력',
-    summary: '브랜드 공지와 프로모션 발송 이력을 누적해 보관합니다.',
+    title: '6. 공지·프로모션',
+    summary: '브랜드 공지와 프로모션 발송 기록을 누적해 보관합니다.',
   },
 ] as const
 

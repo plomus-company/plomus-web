@@ -3,10 +3,10 @@
 import { type ReactNode, useState } from "react";
 import { modooMerchantCases, modooWorkflow } from "@/data/modoo-mvp-demo";
 
-const cardBase = "rounded-xl border border-border bg-card";
+const cardBase = "rounded-lg border border-border bg-card";
 const cardPad = `${cardBase} p-6`;
 const sublabel =
-  "text-xs font-semibold uppercase tracking-[0.12em] text-accent";
+  "type-caption text-muted-foreground";
 
 function SectionCard({
   title,
@@ -17,8 +17,8 @@ function SectionCard({
 }) {
   return (
     <div className={cardPad}>
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-      <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
+      <h3 className="type-h4 text-foreground">{title}</h3>
+      <div className="mt-4 space-y-3 type-small text-muted-foreground">
         {children}
       </div>
     </div>
@@ -38,13 +38,13 @@ export function ModooMvpDemo() {
     <div className="grid gap-8 xl:grid-cols-[280px_1fr]">
       <aside className="space-y-4">
         <div className={cardPad}>
-          <p className={sublabel}>Ops Pilot</p>
-          <h2 className="mt-2 text-xl font-semibold text-foreground">
-            운영 통합 보드 리허설
+          <p className={sublabel}>운영 보드</p>
+          <h2 className="mt-2 type-h4 text-foreground">
+            주문부터 마감까지 한 화면
           </h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            주문·문의·정산·상품 이슈를 한 운영 보드에서 어떻게 묶을지 파일럿
-            단위로 보여주는 내부 데모입니다.
+          <p className="mt-3 type-small text-muted-foreground">
+            아래에서 사례를 고르면 주문·문의·정산·상품 이슈가 어떻게 정리되는지
+            볼 수 있습니다.
           </p>
         </div>
         <div className="space-y-3" role="listbox" aria-label="파일럿 선택">
@@ -63,9 +63,9 @@ export function ModooMvpDemo() {
                     : "border-border bg-card text-muted-foreground hover:border-accent hover:text-foreground"
                 }`}
               >
-                <p className={sublabel}>Pilot {index + 1}</p>
-                <p className="mt-2 text-sm font-semibold">{item.label}</p>
-                <p className="mt-1 text-xs leading-6">{item.category}</p>
+                <p className={sublabel}>사례 {index + 1}</p>
+                <p className="mt-2 type-small font-semibold">{item.label}</p>
+                <p className="mt-1 type-caption">{item.category}</p>
               </button>
             );
           })}
@@ -78,11 +78,11 @@ export function ModooMvpDemo() {
           data-testid="ops-board-capture-1-snapshot"
         >
           <div className="border-b border-border px-6 py-5">
-            <p className={sublabel}>Pilot Snapshot</p>
-            <h2 className="mt-2 text-2xl font-bold text-foreground">
+            <p className={sublabel}>오늘 상황</p>
+            <h2 className="mt-2 type-h3 text-foreground">
               {currentCase.label}
             </h2>
-            <p className="mt-3 leading-7 text-muted-foreground">
+            <p className="mt-3 type-small text-muted-foreground">
               {currentCase.repeatChecks}
             </p>
           </div>
@@ -95,7 +95,7 @@ export function ModooMvpDemo() {
             ].map(([label, value]) => (
               <div key={label} className="bg-card px-6 py-5">
                 <dt className={sublabel}>{label}</dt>
-                <dd className="mt-2 text-sm font-medium text-foreground">
+                <dd className="mt-2 type-small font-medium text-foreground">
                   {value}
                 </dd>
               </div>
@@ -106,8 +106,8 @@ export function ModooMvpDemo() {
         <div className="grid gap-4 md:grid-cols-5">
           {modooWorkflow.map((step) => (
             <div key={step.title} className={cardPad}>
-              <p className="text-sm font-semibold text-accent">{step.title}</p>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+              <p className="type-small font-medium text-foreground">{step.title}</p>
+              <p className="mt-3 type-small text-muted-foreground">
                 {step.summary}
               </p>
             </div>
@@ -145,7 +145,7 @@ export function ModooMvpDemo() {
             </ul>
           </SectionCard>
 
-          <SectionCard title="고객 문의 큐">
+          <SectionCard title="고객 문의">
             <ul className="space-y-3">
               {currentCase.inquiryTasks.map((item) => (
                 <li
@@ -180,12 +180,12 @@ export function ModooMvpDemo() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <SectionCard title="상품 이슈/재고 메모">
+          <SectionCard title="상품 이슈·재고 메모">
             <ul className="space-y-2">
               {currentCase.productIssues.map((item) => (
                 <li key={item} className="flex gap-3">
                   <span
-                    className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent"
+                    className="mt-2.5 size-1 shrink-0 rounded-full bg-muted-foreground"
                     aria-hidden
                   />
                   <span>{item}</span>

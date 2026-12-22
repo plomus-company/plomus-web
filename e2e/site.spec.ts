@@ -5,12 +5,12 @@ const htmlRoutes = [
   { path: "/services", heading: "지금 막힌 지점에 맞춰 선택하는 두 서비스" },
   { path: "/services/decisioning", heading: "AI 발주·제안 자동화" },
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
-  { path: "/portfolio", heading: "실제 운영 URL로 확인하는 포트폴리오" },
-  { path: "/products", heading: "베타 서비스와 Labs 라인업" },
+  { path: "/portfolio", heading: "직접 열어 볼 수 있는 운영 포트폴리오" },
+  { path: "/products", heading: "베타 서비스와 실험 프로젝트" },
   { path: "/characters", heading: /작은 몸짓 하나로/ },
   { path: "/about", heading: "회사 소개" },
   { path: "/contact", heading: "지금 필요한 디지털 채널을 알려주세요" },
-  { path: "/insights", heading: "현장 운영 플레이북" },
+  { path: "/insights", heading: "운영하면서 배운 것" },
   {
     path: "/insights/digital-content",
     heading: "디지털 콘텐츠 사업 1주차 실험 노트",
@@ -63,7 +63,7 @@ test.describe("public pages", () => {
     await primaryNav.getByRole("link", { name: "포트폴리오" }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     await expect(
-      page.getByRole("heading", { name: "실제 운영 URL로 확인하는 포트폴리오" }),
+      page.getByRole("heading", { name: "직접 열어 볼 수 있는 운영 포트폴리오" }),
     ).toBeVisible();
 
     await page.getByLabel("플로머스 홈").click();
@@ -143,10 +143,10 @@ test.describe("public pages", () => {
     test.skip(!isMobile, "Mobile menu is hidden on desktop viewports.");
 
     await page.goto("/");
-    await page.getByLabel("메뉴 열기").click();
+    await page.getByLabel("메뉴", { exact: true }).click();
     await page
       .locator("details[open]")
-      .getByRole("link", { name: "문의", exact: true })
+      .getByRole("link", { name: "문의하기", exact: true })
       .click();
 
     await expect(page).toHaveURL(/\/contact$/);
@@ -170,7 +170,7 @@ test.describe("public pages", () => {
     {
       path: "/insights/digital-content",
       heading: "주차별 목표와 산출물",
-      keyword: "ledger",
+      keyword: "운영 기록",
     },
     {
       path: "/insights/3d-printing",
@@ -198,7 +198,7 @@ test.describe("public pages", () => {
   }
 
   const demoRoutes = [
-    { path: "/demos/ai-mvp", heading: /자연어 요구에서 제안서 초안까지/ },
+    { path: "/demos/ai-mvp", heading: /운영 메시지를 분류하고 초안을 만드는 AI 데모/ },
     { path: "/demos/commerce-admin", heading: /모바일 커머스 관리자 흐름 데모/ },
     { path: "/demos/ops-board", heading: /소상공인 운영 보드 데모/ },
     { path: "/demos/startup-hub", heading: /지원사업 평가자용 데모 허브/ },
@@ -219,7 +219,7 @@ test.describe("public pages", () => {
 
   test("/demos/startup-hub links to the 3 sibling demos", async ({ page }) => {
     await page.goto("/demos/startup-hub");
-    await expect(page.getByRole("link", { name: /자연어 요구에서/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /운영 메시지를 분류하고/ })).toHaveAttribute(
       "href",
       "/demos/ai-mvp",
     );
@@ -238,7 +238,7 @@ test.describe("public pages", () => {
     await page.getByRole("link", { name: "데모 화면 보기" }).first().click();
     await expect(page).toHaveURL(/\/demos\/ai-mvp$/);
     await expect(
-      page.getByRole("heading", { name: /자연어 요구에서/ }),
+      page.getByRole("heading", { name: /운영 메시지를 분류하고/ }),
     ).toBeVisible();
   });
 
@@ -247,7 +247,7 @@ test.describe("public pages", () => {
   }) => {
     await page.goto("/demos/ai-mvp");
 
-    const listbox = page.getByRole("listbox", { name: "샘플 케이스 선택" });
+    const listbox = page.getByRole("listbox", { name: "예시 선택" });
     await expect(listbox).toBeVisible();
 
     const options = listbox.getByRole("option");
@@ -313,11 +313,11 @@ test.describe("public pages", () => {
   test("unknown detail routes render 404", async ({ page }) => {
     const missingService = await page.goto("/services/not-a-service");
     expect(missingService?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없습니다" })).toBeVisible();
 
     const missingInsight = await page.goto("/insights/not-an-insight");
     expect(missingInsight?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없습니다" })).toBeVisible();
   });
 
   test("metadata routes expose crawl policy and public URLs", async ({ request }) => {
@@ -454,8 +454,8 @@ test.describe("public pages", () => {
     },
     {
       path: "/products/labs",
-      heading: "Labs 사이드 라인",
-      breadcrumbTail: "Labs / Concept",
+      heading: "실험 프로젝트",
+      breadcrumbTail: "실험 프로젝트",
     },
   ];
 

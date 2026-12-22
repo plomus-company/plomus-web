@@ -58,7 +58,7 @@ export const modooWorkflow = [
   },
   {
     title: '5. 마감 기록',
-    summary: '하루 처리량과 남은 이슈를 before/after 비교용 로그로 저장합니다.',
+    summary: '하루 처리량과 남은 이슈를 전후 비교용 기록으로 저장합니다.',
   },
 ] as const
 
@@ -99,7 +99,7 @@ export const modooMerchantCases: ModooMerchantCase[] = [
     },
     beforeAfter: {
       before: '스마트스토어, 쿠팡, 메신저를 동시에 열어 주문/문의/정산 체크',
-      after: '운영 홈에서 카드 4종(orders/inquiries/settlements/product_issues)으로 정리',
+      after: '운영 홈에서 카드 4종(주문·문의·정산·상품 이슈)으로 정리',
       effect: '쿠팡 정산 미점검과 주문 이슈 누락을 줄이는 것이 목표',
     },
     orderTasks: [

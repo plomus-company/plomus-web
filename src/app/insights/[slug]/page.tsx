@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { Badge } from "@/components/ui/Badge";
+import { TextLink } from "@/components/ui/TextLink";
 import { insights, type InsightSection } from "@/data/insights";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
 import { createPageMetadata } from "@/lib/metadata";
@@ -33,23 +31,30 @@ export async function generateMetadata({
   });
 }
 
-function renderSection(section: InsightSection, index: number) {
+/** 바로 위 소제목을 표의 이름으로 쓴다 */
+function headingBefore(body: InsightSection[], index: number) {
+  for (let i = index - 1; i >= 0; i -= 1) {
+    const section = body[i];
+    if (section.kind === "heading") return section.text;
+  }
+  return "표";
+}
+
+function renderSection(
+  section: InsightSection,
+  index: number,
+  body: InsightSection[],
+) {
   switch (section.kind) {
     case "heading":
       return (
-        <h2
-          key={index}
-          className="mt-12 text-xl font-semibold tracking-tight text-foreground"
-        >
+        <h2 key={index} className="mt-12 type-h3 text-foreground">
           {section.text}
         </h2>
       );
     case "paragraph":
       return (
-        <p
-          key={index}
-          className="mt-5 text-base leading-7 text-muted-foreground"
-        >
+        <p key={index} className="mt-4 max-w-[36rem] type-body text-muted-foreground">
           {section.text}
         </p>
       );
@@ -57,7 +62,7 @@ function renderSection(section: InsightSection, index: number) {
       return (
         <ul
           key={index}
-          className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground"
+          className="mt-4 max-w-[36rem] list-disc space-y-3 pl-5 type-body text-muted-foreground"
         >
           {section.items.map((item, i) => (
             <li key={i}>{item}</li>
@@ -68,17 +73,16 @@ function renderSection(section: InsightSection, index: number) {
       return (
         <div
           key={index}
+          role="region"
+          aria-label={`${headingBefore(body, index)} 표`}
+          tabIndex={0}
           className="mt-5 overflow-x-auto rounded-lg border border-border"
         >
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] type-small [overflow-wrap:break-word]">
             <thead className="bg-muted/40 text-foreground">
               <tr>
                 {section.columns.map((col, i) => (
-                  <th
-                    key={i}
-                    className="px-4 py-3 text-left font-medium"
-                    scope="col"
-                  >
+                  <th key={i} className="px-4 py-3 text-left font-medium" scope="col">
                     {col}
                   </th>
                 ))}
@@ -86,10 +90,7 @@ function renderSection(section: InsightSection, index: number) {
             </thead>
             <tbody>
               {section.rows.map((row, ri) => (
-                <tr
-                  key={ri}
-                  className="border-t border-border text-muted-foreground"
-                >
+                <tr key={ri} className="border-t border-border text-muted-foreground">
                   {row.map((cell, ci) => (
                     <td key={ci} className="px-4 py-3 align-top">
                       {cell}
@@ -127,54 +128,40 @@ export default async function InsightDetailPage({
   ]);
 
   return (
-    <Section className="pt-20 pb-20 lg:pt-28">
+    <Section className="lg:pt-20">
       <JsonLd data={article} id="insight-article" />
       <JsonLd data={breadcrumbs} id="insight-breadcrumbs" />
       <Container size="narrow">
-        <Link
-          href="/insights"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft size={14} strokeWidth={1.5} />
+        <TextLink href="/insights" back>
           인사이트 목록
-        </Link>
-        <div className="mt-8">
-          <Badge tone="muted">{insight.category}</Badge>
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
-            {insight.title}
-          </h1>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {insight.publishedAt}
-            {insight.reviewedAt && insight.reviewedAt !== insight.publishedAt
-              ? ` · 마지막 검토: ${insight.reviewedAt}`
-              : null}
-          </p>
-        </div>
-        <p className="mt-10 text-base leading-7 text-foreground">
+        </TextLink>
+        <p className="mt-6 type-caption text-muted-foreground">
+          {insight.category} · {insight.publishedAt}
+          {insight.reviewedAt && insight.reviewedAt !== insight.publishedAt
+            ? ` · 마지막 검토 ${insight.reviewedAt}`
+            : null}
+        </p>
+        <h1 className="mt-3 type-h1 text-foreground">{insight.title}</h1>
+        <p className="mt-5 max-w-[36rem] type-lead text-foreground">
           {insight.summary}
         </p>
-        <article aria-label="본문">
-          {insight.body.map((section, index) => renderSection(section, index))}
+        <article aria-label="본문" className="mt-10">
+          {insight.body.map((section, index) =>
+            renderSection(section, index, insight.body),
+          )}
         </article>
         {insight.references && insight.references.length > 0 ? (
           <aside
             aria-label="참고 자료"
-            className="mt-16 rounded-lg border border-border bg-card/40 p-6"
+            className="mt-12 rounded-lg border border-border bg-card p-6"
           >
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              참고 자료
-            </h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <h2 className="type-h4 text-foreground">참고 자료</h2>
+            <ul className="mt-2">
               {insight.references.map((ref) => (
                 <li key={ref.href}>
-                  <a
-                    href={ref.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                  >
+                  <TextLink href={ref.href} external>
                     {ref.label}
-                  </a>
+                  </TextLink>
                 </li>
               ))}
             </ul>
