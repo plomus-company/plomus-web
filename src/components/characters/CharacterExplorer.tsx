@@ -25,10 +25,8 @@ function CharacterImage({
       fill
       sizes={sizes}
       priority={priority}
-      className={cn(
-        character.wide ? "object-cover object-center" : "object-cover object-top",
-        className,
-      )}
+      style={{ objectPosition: character.focus }}
+      className={cn("object-cover", className)}
     />
   );
 }
@@ -311,7 +309,7 @@ export function CharacterExplorer({
                   />
                 </span>
                 <span className="flex flex-1 flex-col p-3.5">
-                  <span className="flex items-baseline justify-between gap-2">
+                  <span className="flex flex-col gap-0.5">
                     <span className="font-semibold text-foreground">{c.name}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {c.concept}

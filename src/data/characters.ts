@@ -1,5 +1,5 @@
 // 자동 생성: scripts/build_characters.py (PL-M4-CHARACTER)
-export type Character = {slug:string;name:string;image:string|null;group:string;concept:string;logline:string;keywords:string[];signature:string;episodes:string[];featured:boolean;wide:boolean;phrase?:string;likes?:string;relations?:{name:string;text:string}[];moods?:string[]};
+export type Character = {slug:string;name:string;image:string|null;group:string;concept:string;logline:string;keywords:string[];signature:string;episodes:string[];featured:boolean;wide:boolean;focus:string;phrase?:string;likes?:string;relations?:{name:string;text:string}[];moods?:string[]};
 
 export const characters: Character[] = [
  {
@@ -14,7 +14,7 @@ export const characters: Character[] = [
    "덜렁거림",
    "긍정"
   ],
-  "signature": "뒤집힌 채 다리를 모으고 잠깐 하늘을 본다 → 몸에 힘을 모으는 '일어날 준비'",
+  "signature": "뒤집힌 채 다리를 모으고 잠깐 하늘을 본다, 몸에 힘을 모으는 '일어날 준비'",
   "phrase": "괜찮아, 또 일어나면 돼.",
   "likes": "조약돌 길 굴러가기, 다시 일어선 순간, 하늘 보기(뒤집혔을 때만 보이는)",
   "relations": [
@@ -43,6 +43,7 @@ export const characters: Character[] = [
    "하늘 좋다"
   ],
   "featured": true,
+  "focus": "50% 50%",
   "wide": true
  },
  {
@@ -57,7 +58,7 @@ export const characters: Character[] = [
    "조심성",
    "나눔"
   ],
-  "signature": "화분 앞에 멈춰 서서 물끄러미 바라본다(그릇은 늘 수평)",
+  "signature": "화분 앞에 멈춰 서서 물끄러미 바라본다",
   "phrase": "한 모금이면 돼.",
   "likes": "잔잔한 물결, 새싹이 고개를 드는 순간, 수평",
   "relations": [
@@ -86,6 +87,7 @@ export const characters: Character[] = [
    "다 컸네"
   ],
   "featured": true,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -129,6 +131,7 @@ export const characters: Character[] = [
    "흐음?"
   ],
   "featured": true,
+  "focus": "50% 15%",
   "wide": false
  },
  {
@@ -143,7 +146,7 @@ export const characters: Character[] = [
    "든든함",
    "잠꾸러기"
   ],
-  "signature": "크게 하품 한 번 → 다시 편안한 얼굴",
+  "signature": "크게 하품 한 번, 다시 편안한 얼굴",
   "phrase": "…잠깐만, 반만 자고.",
   "likes": "해가 오래 머무는 바닥, 옆에 누가 기대 앉는 것, 미지근한 물웅덩이",
   "relations": [
@@ -172,6 +175,7 @@ export const characters: Character[] = [
    "따뜻해"
   ],
   "featured": true,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -186,7 +190,7 @@ export const characters: Character[] = [
    "집중력",
    "밤지기"
   ],
-  "signature": "한 곳을 오래, 끝까지 바라본다(눈이 대상에서 떨어지지 않음)",
+  "signature": "한 곳을 오래, 끝까지 바라본다",
   "phrase": "쉿, 아직 거기 있어.",
   "likes": "맑은 이슬 한 방울, 고요한 밤, 자기 빛이 물에 비치는 것",
   "relations": [
@@ -215,6 +219,7 @@ export const characters: Character[] = [
    "반짝 고마워"
   ],
   "featured": true,
+  "focus": "50% 20%",
   "wide": false
  },
  {
@@ -222,7 +227,7 @@ export const characters: Character[] = [
   "name": "푸고",
   "image": "/characters/pugo.webp",
   "group": "솔바람 지붕뜰",
-  "concept": "원통 주름 몸통 + 노즐 코",
+  "concept": "주름 몸통 친구",
   "logline": "조약돌 길 끝에 사는 주름진 원통 친구. 산호색 띠를 늘 같은 돌 위에 얹어 두고, 바람에 밀리면 노즐 코로 '후' 불어 제자리를 확인한다",
   "keywords": [
    "고집",
@@ -258,6 +263,7 @@ export const characters: Character[] = [
    "쭈글"
   ],
   "featured": true,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -301,6 +307,7 @@ export const characters: Character[] = [
    "기다려"
   ],
   "featured": true,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -344,6 +351,7 @@ export const characters: Character[] = [
    "깡충!"
   ],
   "featured": true,
+  "focus": "50% 45%",
   "wide": false
  },
  {
@@ -351,7 +359,7 @@ export const characters: Character[] = [
   "name": "베시",
   "image": "/characters/veshi.webp",
   "group": "솔바람 지붕뜰",
-  "concept": "성인 여성 마법사",
+  "concept": "정원지기 마법사",
   "logline": "지붕뜰을 돌보는 정원지기. 해가 지면 난간 끝에 서서 두 손목 사이로 가느다란 보랏빛 아치를 그어, 뜰의 하루를 조용히 '닫아' 준다",
   "keywords": [
    "침착함",
@@ -387,6 +395,7 @@ export const characters: Character[] = [
    "지켜볼게"
   ],
   "featured": true,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -401,7 +410,7 @@ export const characters: Character[] = [
    "설렘",
    "예의 바름"
   ],
-  "signature": "꽃 위 같은 높이에 떠서 네 날개를 빠르게 떤다(제자리 비행)",
+  "signature": "꽃 위 같은 높이에 떠서 네 날개를 빠르게 떤다",
   "phrase": "피었다, 피었어!",
   "likes": "갓 핀 크림색 꽃, 아침 햇살, 친구에게 꽃 소식을 알리는 것",
   "relations": [
@@ -430,6 +439,7 @@ export const characters: Character[] = [
    "안녕 꽃아"
   ],
   "featured": true,
+  "focus": "15% 50%",
   "wide": true
  },
  {
@@ -450,6 +460,7 @@ export const characters: Character[] = [
    "주운 깃털의 주인이 자기였음을 알게 된다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -470,12 +481,13 @@ export const characters: Character[] = [
    "물살이 멎은 뒤에야 천천히 고개를 돌린다"
   ],
   "featured": false,
+  "focus": "50% 5%",
   "wide": false
  },
  {
   "slug": "orzen",
   "name": "오르젠",
-  "image": "/characters/orzen.webp",
+  "image": "/characters/orzen-v2.webp",
   "group": "사물·로봇·식물",
   "concept": "두 바퀴 레이싱 로봇",
   "logline": "빨리 달리고 싶지만 출발 신호를 꼭 지키는 레이싱 로봇",
@@ -490,6 +502,7 @@ export const characters: Character[] = [
    "느린 친구를 앞세우고 뒤따라 굴러간다"
   ],
   "featured": false,
+  "focus": "50% 45%",
   "wide": false
  },
  {
@@ -510,6 +523,7 @@ export const characters: Character[] = [
    "앞장섰다가 길이 끝나자 그대로 멈춘다"
   ],
   "featured": false,
+  "focus": "50% 50%",
   "wide": false
  },
  {
@@ -517,7 +531,7 @@ export const characters: Character[] = [
   "name": "델로아",
   "image": "/characters/deloa.webp",
   "group": "사람 캐릭터",
-  "concept": "겹비늘 팔을 가진 판타지 장인",
+  "concept": "비늘 팔의 장인",
   "logline": "망가진 물건에서 다시 쓸 조각을 찾아내는 장인",
   "keywords": [
    "섬세함",
@@ -530,6 +544,7 @@ export const characters: Character[] = [
    "버려진 조각 셋으로 작은 선물을 만든다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -550,6 +565,7 @@ export const characters: Character[] = [
    "조약돌에게 자리를 양보한다"
   ],
   "featured": false,
+  "focus": "100% 50%",
   "wide": true
  },
  {
@@ -570,6 +586,7 @@ export const characters: Character[] = [
    "숨겨 둔 반짝이는 것을 어디 뒀는지 다시 확인한다"
   ],
   "featured": false,
+  "focus": "50% 46%",
   "wide": false
  },
  {
@@ -590,6 +607,7 @@ export const characters: Character[] = [
    "순찰을 마친 뒤에야 안심하고 눕는다"
   ],
   "featured": false,
+  "focus": "50% 48%",
   "wide": false
  },
  {
@@ -610,6 +628,7 @@ export const characters: Character[] = [
    "친구가 털 속에 기대도 모른 척해 준다"
   ],
   "featured": false,
+  "focus": "50% 38%",
   "wide": false
  },
  {
@@ -630,6 +649,7 @@ export const characters: Character[] = [
    "양말 한 짝을 보물처럼 모아 둔다"
   ],
   "featured": false,
+  "focus": "50% 50%",
   "wide": false
  },
  {
@@ -637,7 +657,7 @@ export const characters: Character[] = [
   "name": "케르도",
   "image": "/characters/kerdo.webp",
   "group": "사물·로봇·식물",
-  "concept": "역삼각 몸통 로봇",
+  "concept": "역삼각 로봇",
   "logline": "힘은 센데 작은 것을 다룰 때 제일 긴장하는 로봇",
   "keywords": [
    "듬직함",
@@ -650,6 +670,7 @@ export const characters: Character[] = [
    "충전 중에도 자세를 바르게 유지한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -657,7 +678,7 @@ export const characters: Character[] = [
   "name": "볼렌",
   "image": "/characters/volen.webp",
   "group": "사람 캐릭터",
-  "concept": "의자에 앉은 중년 남성",
+  "concept": "이야기를 들어주는 사람",
   "logline": "의자에 앉아 누구의 이야기든 끝까지 들어주는 사람",
   "keywords": [
    "푸근함",
@@ -670,6 +691,7 @@ export const characters: Character[] = [
    "자리를 비운 사이 의자를 차지당한다"
   ],
   "featured": false,
+  "focus": "50% 22%",
   "wide": false
  },
  {
@@ -690,6 +712,7 @@ export const characters: Character[] = [
    "뿔에 걸린 화관을 떼지 못한 채 점잖게 군다"
   ],
   "featured": false,
+  "focus": "50% 53%",
   "wide": false
  },
  {
@@ -697,7 +720,7 @@ export const characters: Character[] = [
   "name": "라센",
   "image": "/characters/rasen.webp",
   "group": "사람 캐릭터",
-  "concept": "조끼 입은 남성",
+  "concept": "무뚝뚝한 일꾼",
   "logline": "말보다 먼저 짐을 들어 주는 무뚝뚝한 일꾼",
   "keywords": [
    "묵묵함",
@@ -710,6 +733,7 @@ export const characters: Character[] = [
    "작은 화분 하나를 양손으로 조심히 옮긴다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -717,7 +741,7 @@ export const characters: Character[] = [
   "name": "이르코",
   "image": "/characters/irko.webp",
   "group": "사물·로봇·식물",
-  "concept": "삼각 몸체 삼족 로봇",
+  "concept": "세 다리 측량 로봇",
   "logline": "세 다리로 어디든 수평을 맞추는 측량 로봇",
   "keywords": [
    "정확함",
@@ -730,6 +754,7 @@ export const characters: Character[] = [
    "의자 다리가 네 개인 것을 이해하지 못한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -737,7 +762,7 @@ export const characters: Character[] = [
   "name": "바르논",
   "image": "/characters/varnon.webp",
   "group": "사물·로봇·식물",
-  "concept": "평판형 구조 로봇",
+  "concept": "납작한 구조 로봇",
   "logline": "말없이 납작 엎드려 누구든 태워 나르는 구조 로봇",
   "keywords": [
    "헌신",
@@ -750,6 +775,7 @@ export const characters: Character[] = [
    "아무것도 안 실은 날 빈 판을 반듯하게 유지한다"
   ],
   "featured": false,
+  "focus": "50% 53%",
   "wide": false
  },
  {
@@ -757,7 +783,7 @@ export const characters: Character[] = [
   "name": "아르델라",
   "image": "/characters/ardella.webp",
   "group": "사물·로봇·식물",
-  "concept": "꼬인 새싹 식물",
+  "concept": "꼬인 새싹",
   "logline": "두 줄기가 한 몸으로 꼬여 결정도 늘 둘이 함께하는 새싹",
   "keywords": [
    "다정함",
@@ -770,6 +796,7 @@ export const characters: Character[] = [
    "떨어진 물방울을 두 잎이 나눠 받는다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -790,6 +817,7 @@ export const characters: Character[] = [
    "빛 무늬가 지나갈 때마다 따라갈지 말지 고민한다"
   ],
   "featured": false,
+  "focus": "50% 47%",
   "wide": false
  },
  {
@@ -810,6 +838,7 @@ export const characters: Character[] = [
    "낮잠 중에 다가온 작은 잎을 실눈으로 확인한다"
   ],
   "featured": false,
+  "focus": "50% 52%",
   "wide": false
  },
  {
@@ -830,6 +859,7 @@ export const characters: Character[] = [
    "아끼는 햇살 자리를 반으로 나눈다"
   ],
   "featured": false,
+  "focus": "50% 40%",
   "wide": false
  },
  {
@@ -837,7 +867,7 @@ export const characters: Character[] = [
   "name": "리스베아",
   "image": "/characters/lisvea.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 운동선수",
+  "concept": "운동선수",
   "logline": "0.1초보다 오늘의 자세 하나를 더 소중히 여기는 선수",
   "keywords": [
    "성실함",
@@ -850,6 +880,7 @@ export const characters: Character[] = [
    "쉬는 법을 훈련처럼 연습한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -857,7 +888,7 @@ export const characters: Character[] = [
   "name": "르모아",
   "image": "/characters/remoa.webp",
   "group": "사람 캐릭터",
-  "concept": "흰색·금색 정장 여성",
+  "concept": "중재인",
   "logline": "모두의 말이 끝날 때까지 기다리는 중재인",
   "keywords": [
    "차분함",
@@ -870,6 +901,7 @@ export const characters: Character[] = [
    "혼자 있을 때만 큰 한숨을 쉰다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -877,7 +909,7 @@ export const characters: Character[] = [
   "name": "에브리사",
   "image": "/characters/evrisa.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 공연자",
+  "concept": "공연자",
   "logline": "무대 뒤에서는 떨지만 조명이 켜지면 가장 크게 서는 공연자",
   "keywords": [
    "대담함",
@@ -890,6 +922,7 @@ export const characters: Character[] = [
    "행운의 동작을 빠뜨려 처음부터 다시 선다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -897,7 +930,7 @@ export const characters: Character[] = [
   "name": "벨다크",
   "image": "/characters/veldak.webp",
   "group": "사람 캐릭터",
-  "concept": "검은 재킷 남성",
+  "concept": "안내인",
   "logline": "차갑게 거절해 놓고 결국 길을 알아봐 주는 안내인",
   "keywords": [
    "냉소",
@@ -910,6 +943,7 @@ export const characters: Character[] = [
    "비 오는 날 우산을 '남는 것'이라며 건넨다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -917,7 +951,7 @@ export const characters: Character[] = [
   "name": "다온",
   "image": "/characters/daon.webp",
   "group": "사람 캐릭터",
-  "concept": "민소매 남성",
+  "concept": "키 눈금을 아끼는 사람",
   "logline": "힘자랑보다 벽에 그은 키 눈금을 소중히 여기는 사람",
   "keywords": [
    "소탈함",
@@ -930,6 +964,7 @@ export const characters: Character[] = [
    "아이가 그은 눈금을 지우지 못하고 남긴다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -950,6 +985,7 @@ export const characters: Character[] = [
    "완벽한 각도를 재다 잎이 먼저 떠내려간다"
   ],
   "featured": false,
+  "focus": "50% 30%",
   "wide": false
  },
  {
@@ -957,7 +993,7 @@ export const characters: Character[] = [
   "name": "카리엣",
   "image": "/characters/kariet.webp",
   "group": "사물·로봇·식물",
-  "concept": "서랍형 다리 로봇",
+  "concept": "걸어 다니는 서랍 로봇",
   "logline": "뭐든 서랍에 넣어 두어야 안심하는 걸어 다니는 보관함",
   "keywords": [
    "꼼꼼함",
@@ -970,6 +1006,7 @@ export const characters: Character[] = [
    "중요한 기록이 나뭇잎 한 장이었음을 확인한다"
   ],
   "featured": false,
+  "focus": "50% 62%",
   "wide": false
  },
  {
@@ -977,7 +1014,7 @@ export const characters: Character[] = [
   "name": "페르안",
   "image": "/characters/feran.webp",
   "group": "동물 친구들",
-  "concept": "정장 입은 여우 수인",
+  "concept": "여우 신사",
   "logline": "예의를 갖춰 흥정하지만 꼬리가 속마음을 흘리는 여우",
   "keywords": [
    "능청",
@@ -990,6 +1027,7 @@ export const characters: Character[] = [
    "잃어버린 단추 하나 때문에 중요한 약속을 미룬다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -997,7 +1035,7 @@ export const characters: Character[] = [
   "name": "오누",
   "image": "/characters/onu.webp",
   "group": "동물 친구들",
-  "concept": "펠트 질감 문어",
+  "concept": "천 인형 같은 문어",
   "logline": "바닥에 납작 붙어 누가 쓰다듬어 주길 기다리는 천 인형 같은 문어",
   "keywords": [
    "포근함",
@@ -1010,6 +1048,7 @@ export const characters: Character[] = [
    "모두 일어선 날에도 방석처럼 남아 있다"
   ],
   "featured": false,
+  "focus": "50% 58%",
   "wide": false
  },
  {
@@ -1017,7 +1056,7 @@ export const characters: Character[] = [
   "name": "실베크",
   "image": "/characters/silvek.webp",
   "group": "사물·로봇·식물",
-  "concept": "나무 문틀 생물",
+  "concept": "걸어 다니는 문틀",
   "logline": "지나가는 이를 통과시키는 게 즐거운 걸어 다니는 문틀",
   "keywords": [
    "친절",
@@ -1030,6 +1069,7 @@ export const characters: Character[] = [
    "바람만 지나가는데도 인사를 빼먹지 않는다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1050,6 +1090,7 @@ export const characters: Character[] = [
    "맛있는 잎 앞에서만 빨라진다"
   ],
   "featured": false,
+  "focus": "50% 53%",
   "wide": false
  },
  {
@@ -1070,6 +1111,7 @@ export const characters: Character[] = [
    "친구의 흉내를 한 박자 늦게 낸다"
   ],
   "featured": false,
+  "focus": "50% 42%",
   "wide": false
  },
  {
@@ -1077,7 +1119,7 @@ export const characters: Character[] = [
   "name": "이솔라",
   "image": "/characters/isola.webp",
   "group": "사람 캐릭터",
-  "concept": "민소매 남성",
+  "concept": "답장을 품고 사는 사람",
   "logline": "보내지 못한 답장을 오래 품고 사는 조용한 사람",
   "keywords": [
    "섬세함",
@@ -1090,6 +1132,7 @@ export const characters: Character[] = [
    "오래된 친구와 같은 색 옷을 입고 마주친다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1110,6 +1153,7 @@ export const characters: Character[] = [
    "아무도 안 흩어져 할 일이 없자 안절부절못한다"
   ],
   "featured": false,
+  "focus": "50% 42%",
   "wide": false
  },
  {
@@ -1117,7 +1161,7 @@ export const characters: Character[] = [
   "name": "오담",
   "image": "/characters/odam.webp",
   "group": "사람 캐릭터",
-  "concept": "몸을 숙인 중년 남성",
+  "concept": "작은 것을 줍는 사람",
   "logline": "떨어진 작은 것을 그냥 지나치지 못하는 사람",
   "keywords": [
    "세심함",
@@ -1130,6 +1174,7 @@ export const characters: Character[] = [
    "자기가 흘린 안경은 못 찾는다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1150,6 +1195,7 @@ export const characters: Character[] = [
    "잎이 천천히 돌아도 자세를 바꾸지 않는다"
   ],
   "featured": false,
+  "focus": "50% 47%",
   "wide": false
  },
  {
@@ -1157,7 +1203,7 @@ export const characters: Character[] = [
   "name": "베노르",
   "image": "/characters/venor.webp",
   "group": "사물·로봇·식물",
-  "concept": "낮은 네발 바위 생물",
+  "concept": "네발 바위 생물",
   "logline": "너무 오래 서 있어 바위로 오해받는 네발 생물",
   "keywords": [
    "묵직함",
@@ -1170,6 +1216,7 @@ export const characters: Character[] = [
    "한 걸음 옮기는 데 하루를 정한다"
   ],
   "featured": false,
+  "focus": "50% 44%",
   "wide": false
  },
  {
@@ -1190,6 +1237,7 @@ export const characters: Character[] = [
    "옹이 눈에 앉은 벌레 때문에 근엄함이 흔들린다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1197,7 +1245,7 @@ export const characters: Character[] = [
   "name": "녹테라",
   "image": "/characters/noktera.webp",
   "group": "동물 친구들",
-  "concept": "심해 가오리형 생물",
+  "concept": "심해 가오리",
   "logline": "깊은 바다의 밤을 덮어 주듯 조용히 지나는 가오리형 생물",
   "keywords": [
    "고요함",
@@ -1210,6 +1258,7 @@ export const characters: Character[] = [
    "위에서 떨어진 낯선 물건을 한 바퀴 돌며 살핀다"
   ],
   "featured": false,
+  "focus": "50% 30%",
   "wide": false
  },
  {
@@ -1230,6 +1279,7 @@ export const characters: Character[] = [
    "배달할 곳을 잊지 않으려 계속 같은 방향을 본다"
   ],
   "featured": false,
+  "focus": "50% 12%",
   "wide": false
  },
  {
@@ -1250,6 +1300,7 @@ export const characters: Character[] = [
    "제일 동그란 눈을 골라 소중히 굴려 오다 녹아 작아진 것을 발견한다"
   ],
   "featured": false,
+  "focus": "50% 20%",
   "wide": false
  },
  {
@@ -1270,6 +1321,7 @@ export const characters: Character[] = [
    "놀란 뒤 꼬리를 풀기까지 오래 걸린다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1290,6 +1342,7 @@ export const characters: Character[] = [
    "떠다니는 거품 하나를 친구로 삼는다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1310,6 +1363,7 @@ export const characters: Character[] = [
    "아무도 안 봐 주자 볏을 더 높이 세운다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1330,6 +1384,7 @@ export const characters: Character[] = [
    "점프에 성공한 척 옆으로 걸어 돌아간다"
   ],
   "featured": false,
+  "focus": "50% 53%",
   "wide": false
  },
  {
@@ -1350,6 +1405,7 @@ export const characters: Character[] = [
    "나무 블록은 끌리지 않아 서운해한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1370,6 +1426,7 @@ export const characters: Character[] = [
    "따뜻해진 바닥을 떠나 시원한 자리를 찾아 배로 조금씩 옮겨 간다"
   ],
   "featured": false,
+  "focus": "50% 30%",
   "wide": false
  },
  {
@@ -1390,6 +1447,7 @@ export const characters: Character[] = [
    "모른 척하다가 친구 자리를 조금 비워 준다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1410,6 +1468,7 @@ export const characters: Character[] = [
    "친구에게 균형 잡기를 가르치다 먼저 발을 내린다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1417,7 +1476,7 @@ export const characters: Character[] = [
   "name": "에드라",
   "image": "/characters/edra.webp",
   "group": "사람 캐릭터",
-  "concept": "SF 여성 히어로",
+  "concept": "현장 해결사",
   "logline": "뜨거운 다툼을 차갑게 식히는 현장 해결사",
   "keywords": [
    "냉정함",
@@ -1430,6 +1489,7 @@ export const characters: Character[] = [
    "따뜻한 차를 자꾸 식혀 버려 곤란해한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1450,6 +1510,7 @@ export const characters: Character[] = [
    "칭찬 도장이 필요한 친구를 기다린다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1470,6 +1531,7 @@ export const characters: Character[] = [
    "너무 꼭 끼어 혼자 못 빠져나온다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1490,6 +1552,7 @@ export const characters: Character[] = [
    "등에 내려앉은 잎을 손님처럼 모시고 간다"
   ],
   "featured": false,
+  "focus": "100% 50%",
   "wide": true
  },
  {
@@ -1510,6 +1573,7 @@ export const characters: Character[] = [
    "말린 꼬리 안에 작은 꽃잎을 간직한다"
   ],
   "featured": false,
+  "focus": "50% 54%",
   "wide": false
  },
  {
@@ -1517,7 +1581,7 @@ export const characters: Character[] = [
   "name": "하니르",
   "image": "/characters/hanir.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 구조대",
+  "concept": "구조대원",
   "logline": "밧줄 매듭부터 확인하고 누구보다 먼저 손을 내미는 구조대원",
   "keywords": [
    "용감함",
@@ -1530,6 +1594,7 @@ export const characters: Character[] = [
    "쉬는 날에도 눈에 보이는 매듭을 고쳐 맨다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1550,6 +1615,7 @@ export const characters: Character[] = [
    "귀를 접고 쉬려는데 자꾸 소리가 난다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1570,6 +1636,7 @@ export const characters: Character[] = [
    "큰 물건을 옮기겠다고 나섰다가 작은 것부터 시작한다"
   ],
   "featured": false,
+  "focus": "15% 50%",
   "wide": true
  },
  {
@@ -1590,6 +1657,7 @@ export const characters: Character[] = [
    "관심 없는 척하면서 제일 가까이 와 있다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1610,6 +1678,7 @@ export const characters: Character[] = [
    "날개 무늬를 낙엽 옆에 맞춰 숨바꼭질을 한다"
   ],
   "featured": false,
+  "focus": "20% 50%",
   "wide": true
  },
  {
@@ -1617,7 +1686,7 @@ export const characters: Character[] = [
   "name": "미헤나",
   "image": "/characters/mihena.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 잠수부",
+  "concept": "잠수부",
   "logline": "바닷속에 남은 물건의 사연을 조용히 모으는 잠수부",
   "keywords": [
    "침착",
@@ -1630,6 +1699,7 @@ export const characters: Character[] = [
    "길 막힌 작은 생물을 위해 돌 하나를 옮긴다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1637,7 +1707,7 @@ export const characters: Character[] = [
   "name": "미레샤",
   "image": "/characters/miresha.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 학자",
+  "concept": "기록 연구자",
   "logline": "답을 알면서도 한 번 더 확인하는 기록 연구자",
   "keywords": [
    "분석적",
@@ -1650,6 +1720,7 @@ export const characters: Character[] = [
    "풀지 못한 기호가 아이의 낙서였음을 안다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1657,7 +1728,7 @@ export const characters: Character[] = [
   "name": "네즈아",
   "image": "/characters/nezia.webp",
   "group": "사람 캐릭터",
-  "concept": "다크판타지 여성",
+  "concept": "밤의 기사",
   "logline": "무서워 보이지만 꺼지는 등불을 그냥 못 지나치는 밤의 기사",
   "keywords": [
    "과묵함",
@@ -1670,6 +1741,7 @@ export const characters: Character[] = [
    "아무도 모르게 광장의 촛불을 다시 켠다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1677,7 +1749,7 @@ export const characters: Character[] = [
   "name": "베르아",
   "image": "/characters/vera.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 전투형",
+  "concept": "대련 교관",
   "logline": "이기는 법보다 멈출 때를 아는 노련한 대련 교관",
   "keywords": [
    "절제",
@@ -1690,6 +1762,7 @@ export const characters: Character[] = [
    "매듭 묶기에서만은 번번이 진다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1710,6 +1783,7 @@ export const characters: Character[] = [
    "긴 몸이 상자에 다 들어가는지 재 본다"
   ],
   "featured": false,
+  "focus": "100% 50%",
   "wide": true
  },
  {
@@ -1717,7 +1791,7 @@ export const characters: Character[] = [
   "name": "에사벨",
   "image": "/characters/esabel.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 귀족",
+  "concept": "귀족",
   "logline": "격식을 지키느라 진심을 전할 때를 자꾸 놓치는 귀족",
   "keywords": [
    "품위",
@@ -1730,6 +1804,7 @@ export const characters: Character[] = [
    "흘린 차를 우아하게 수습한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1737,7 +1812,7 @@ export const characters: Character[] = [
   "name": "자레나",
   "image": "/characters/zarena.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 잠입 요원",
+  "concept": "잠입 요원",
   "logline": "흔적을 남기지 않지만 고맙다는 쪽지만은 남기는 요원",
   "keywords": [
    "은밀함",
@@ -1750,6 +1825,7 @@ export const characters: Character[] = [
    "깜짝 선물을 숨기는 임무가 제일 어렵다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1770,6 +1846,7 @@ export const characters: Character[] = [
    "작은 벌레 앞에서 위엄을 지키려 애쓴다"
   ],
   "featured": false,
+  "focus": "50% 50%",
   "wide": true
  },
  {
@@ -1777,7 +1854,7 @@ export const characters: Character[] = [
   "name": "이스칸",
   "image": "/characters/iskan.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 안드로이드",
+  "concept": "안드로이드",
   "logline": "'괜찮아요'의 뜻을 하나씩 배워 가는 안드로이드",
   "keywords": [
    "논리적",
@@ -1790,6 +1867,7 @@ export const characters: Character[] = [
    "가만히 서 있기 대회에서 뜻밖의 영웅이 된다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1797,7 +1875,7 @@ export const characters: Character[] = [
   "name": "라비렌",
   "image": "/characters/raviren.webp",
   "group": "사람 캐릭터",
-  "concept": "여성 히어로",
+  "concept": "동네 히어로",
   "logline": "거창한 임무보다 동네 고장 난 것부터 고치는 히어로",
   "keywords": [
    "활달함",
@@ -1810,6 +1888,7 @@ export const characters: Character[] = [
    "막힌 문 하나를 열고 큰일처럼 뿌듯해한다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  },
  {
@@ -1817,7 +1896,7 @@ export const characters: Character[] = [
   "name": "렛란",
   "image": "/characters/lethran.webp",
   "group": "사람 캐릭터",
-  "concept": "중년 남성",
+  "concept": "예법 선생",
   "logline": "모든 것을 수평으로 맞춰야 직성이 풀리는 예법 선생",
   "keywords": [
    "엄격함",
@@ -1830,6 +1909,7 @@ export const characters: Character[] = [
    "완벽한 인사를 가르치다 자기 발에 걸린다"
   ],
   "featured": false,
+  "focus": "50% 0%",
   "wide": false
  }
 ];
