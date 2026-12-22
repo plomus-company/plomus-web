@@ -48,6 +48,7 @@ export function GET() {
     `- Products: ${absoluteUrl("/products")}`,
     `- Insights: ${absoluteUrl("/insights")}`,
     `- Characters: ${absoluteUrl("/characters")}`,
+    `- Music: ${absoluteUrl("/music")}`,
     `- Contact: ${absoluteUrl("/contact")}`,
     "",
     "## Services",

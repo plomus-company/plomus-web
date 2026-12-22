@@ -274,6 +274,7 @@ function formHarness(responseBody = { ok: true, accepted: true, delivery: 'compl
   const component = load('src/app/contact/ContactForm.tsx', {
     react, 'react/jsx-runtime': require('react/jsx-runtime'),
     'next/navigation': { useSearchParams: () => new URLSearchParams() },
+    'next/link': { default: 'mock-link' },
     '@/components/ui/Button': { Button: 'mock-button' },
     '@/lib/contactValidation': validation,
     '@/data/site': { siteConfig: { email: 'admin@example.invalid' } },

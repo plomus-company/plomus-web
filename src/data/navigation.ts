@@ -10,6 +10,7 @@ export const primaryNav: NavItem[] = [
   { label: "포트폴리오", href: "/portfolio" },
   { label: "캐릭터", href: "/characters" },
   { label: "웹소설", href: "/novels", native: true },
+  { label: "음악", href: "/music" },
   { label: "회사 소개", href: "/about" },
 ];
 
@@ -28,6 +29,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "캐릭터", href: "/characters" },
       { label: "웹소설", href: "/novels", native: true },
+      { label: "음악", href: "/music" },
       { label: "운영 인사이트", href: "/insights" },
       { label: "영어 정보 블로그", href: "/portfolio#english-blogs" },
     ],

@@ -62,11 +62,11 @@ export const products: Product[] = [
     slug: "modelium",
     name: "Modelium Smartstore",
     status: "brand",
-    statusLabel: "브랜드",
+    statusLabel: "출시 준비 중",
     category: "Labs / Concept",
     tagline: "다크판타지 3D 캐릭터 브랜드",
     description:
-      "4단계 출시 기준과 제작 현황, 검수 기준을 한곳에서 관리하는 실험 단계의 캐릭터 브랜드입니다.",
+      "첫 상품을 준비하고 있는 캐릭터 브랜드입니다. 아직 판매하는 상품은 없습니다.",
   },
 ];
 

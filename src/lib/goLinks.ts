@@ -48,7 +48,7 @@ export const goLinks = {
   deezer: "https://www.deezer.com/artist/421403982",
   // Payhip store
   "payhip-store": "https://payhip.com/PlomusCreatorUtilityHub",
-  // WEBTOON CANVAS Hogu Escape, 18+
+  // WEBTOON CANVAS Hogu Escape, 18+. 어린이 그림책과 한 목록에 두지 않도록 /links에는 싣지 않는다.
   "webtoon-hogu-escape": "https://www.webtoons.com/en/canvas/hogu-escape/list?title_no=1172921",
 } as const satisfies Record<string, string>;
 

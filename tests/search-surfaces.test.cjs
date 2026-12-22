@@ -74,7 +74,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
 
   assert.deepEqual(paths.sort(), [
     '/', '/about', '/characters', '/contact', '/insights', '/insights/3d-printing',
-    '/insights/digital-content', '/insights/si-3d-synergy', '/links', '/portfolio',
+    '/insights/digital-content', '/insights/si-3d-synergy', '/links', '/music', '/portfolio',
     '/privacy', '/products', '/products/commerce', '/products/decisioning',
     '/products/labs', '/services', '/services/commerce',
     '/services/decisioning', '/terms',
