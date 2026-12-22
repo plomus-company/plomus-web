@@ -114,7 +114,7 @@ export function buildAutoreplyEmail(
   const subject = `[${siteConfig.name}] 문의가 접수되었습니다 · ${topicLabel}`;
   const greeting = `${payload.name} 님, 안녕하세요.`;
   const intro = `${siteConfig.name}에 문의해 주셔서 감사합니다. 아래 내용으로 문의가 정상 접수되었습니다.`;
-  const sla = `${siteConfig.responseWindow}을 목표로 회신드립니다. 본 메일은 자동 발송된 접수 확인이며, 회신은 ${siteConfig.email}로 드립니다.`;
+  const sla = `${siteConfig.responseWindow}을 목표로 회신드립니다. 본 메일은 자동 발송된 접수 확인이며, 회신은 ${siteConfig.email}에서 드립니다.`;
   const bodyHtml = [
     '<div style="padding:28px 28px 8px;">',
     `<p style="margin:0 0 12px;font-size:15px;color:#0f172a;">${escapeHtml(greeting)}</p>`,

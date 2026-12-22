@@ -25,7 +25,7 @@ const sections: PolicySection[] = [
       {
         label: "방문 통계",
         value:
-          "방문한 페이지 주소, 접속 시각, 기기·브라우저 종류, 대략적인 지역, 쿠키 식별값. 어떤 페이지가 쓰이는지 파악해 사이트를 고치는 데 씁니다. 외부 링크를 누른 횟수도 세지만 누가 눌렀는지는 남기지 않습니다.",
+          "방문한 페이지 주소, 접속 시각, 기기·브라우저 종류, 대략적인 지역, 쿠키 식별값. 어떤 페이지가 쓰이는지 파악해 사이트를 고치는 데 씁니다. 외부 링크를 누른 횟수도 셉니다. Google Analytics는 광고 성과 측정과 광고 대상 분류에 쓰는 신호를 쿠키 식별값과 함께 Google 광고 서버로도 보냅니다.",
       },
     ],
   },
@@ -51,7 +51,7 @@ const sections: PolicySection[] = [
       {
         label: "Google LLC",
         value:
-          "문의 항목 전체와 방문 통계. 문의 기록 보관(Google Sheets), 메일 수신(Gmail), 방문 통계(Google Analytics)에 쓰며, 위에 적은 보관 기간을 따릅니다. 연락처 googlekrsupport@google.com",
+          "문의 항목 전체와 방문 통계. 문의 기록 보관(Google Sheets), 메일 수신(Gmail), 방문 통계와 광고 측정 신호(Google Analytics)에 쓰며, 위에 적은 보관 기간을 따릅니다. 연락처 googlekrsupport@google.com",
       },
       {
         label: "Plus Five Five, Inc. (Resend)",
@@ -70,7 +70,7 @@ const sections: PolicySection[] = [
     paragraphs: [
       `문의 양식에 정보를 적고 싶지 않으면 보내지 않아도 됩니다. 그때는 양식으로 답변을 드리기 어려우니 ${siteConfig.email}으로 필요한 내용만 적어 보내 주세요.`,
       "해외에서 처리되는 것을 원하지 않으면 양식과 이메일(Gmail) 대신 페이지 아래 회사 주소로 우편을 보내 주세요. 답변이 늦어질 수 있습니다.",
-      "방문 통계에 쓰는 쿠키는 브라우저 설정에서 막거나 지울 수 있습니다. 막아도 사이트는 그대로 볼 수 있습니다.",
+      "방문 통계와 광고 측정에 쓰는 쿠키는 브라우저 설정에서 막거나 지울 수 있습니다. 막아도 사이트는 그대로 볼 수 있습니다. Google의 맞춤 광고는 myadcenter.google.com에서 끌 수 있습니다.",
     ],
   },
   {

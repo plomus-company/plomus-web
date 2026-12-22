@@ -14,7 +14,7 @@ const trackCount = releases.reduce((sum, release) => sum + release.tracks.length
 
 export const metadata = createPageMetadata({
   title: "음악",
-  description: `플로머스가 발매한 음반 ${releases.length}장, ${trackCount}곡을 모았습니다. 피아노 중심의 뉴에이지부터 일렉트로니카, 팝, 하우스까지 SoundCloud·Apple Music·Deezer에서 들을 수 있습니다.`,
+  description: `플로머스가 발매한 음반 ${releases.length}장, ${trackCount}곡을 모았습니다. 피아노 중심의 뉴에이지부터 일렉트로니카, 팝, 하우스까지 Spotify·SoundCloud·Apple Music·Deezer에서 들을 수 있습니다.`,
   path: "/music",
 });
 
