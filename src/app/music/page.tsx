@@ -114,11 +114,11 @@ export default function MusicPage() {
         lead={`PLOMUS라는 이름으로 발매한 음반 ${releases.length}장, ${trackCount}곡을 모았습니다. 음반마다 들을 수 있는 곳을 바로 연결해 두었습니다.`}
       >
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" href="https://soundcloud.com/plomus" external>
-            SoundCloud에서 듣기
-          </Button>
-          <Button size="lg" variant="outline" href={goLinks.spotify} external>
+          <Button size="lg" href={goLinks.spotify} external>
             Spotify에서 듣기
+          </Button>
+          <Button size="lg" variant="outline" href="https://soundcloud.com/plomus" external>
+            SoundCloud에서 듣기
           </Button>
         </div>
       </PageHero>

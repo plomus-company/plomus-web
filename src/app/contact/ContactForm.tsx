@@ -305,8 +305,8 @@ export function ContactForm() {
         <p id="contact-privacy-notice" className="type-small text-muted-foreground">
           <span className="font-medium text-foreground">개인정보 수집·이용 안내</span>
           <br />
-          이름·이메일·문의 유형·메시지(선택: 회사·소속)를 문의 답변에만 쓰고, 응대를 마친 뒤
-          1년 동안 보관하고 지웁니다. 접수 기록과 메일 발송에 Google, Resend, Cloudflare를
+          이름·이메일·문의 유형·메시지(선택: 회사·소속)와 접수 시각·들어온 경로를 문의 답변,
+          베타 신청 처리, 협력·제휴 검토 연락에 쓰고, 응대를 마친 뒤 1년 동안 보관하고 지웁니다. 접수 기록과 메일 발송에 Google, Resend, Cloudflare를
           쓰며 정보가 미국 등 해외에서 처리될 수 있습니다. 동의하지 않아도 되지만, 그 경우
           이 양식으로 접수할 수 없어 이메일로 문의해 주셔야 합니다.{" "}
           <Link

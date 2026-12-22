@@ -45,7 +45,7 @@ const sections: PolicySection[] = [
   {
     title: "변경과 문의",
     paragraphs: [
-      `약관이 바뀌면 이 페이지에 바뀐 내용과 시행일을 함께 적습니다. 이 약관은 대한민국 법을 따릅니다. 궁금한 점은 ${siteConfig.email}로 보내 주세요.`,
+      `약관이 바뀌면 이 페이지에 바뀐 내용과 시행일을 함께 적습니다. 이 약관은 대한민국 법을 따릅니다. 궁금한 점은 ${siteConfig.email}으로 보내 주세요.`,
     ],
   },
 ];

@@ -5,12 +5,12 @@
 
 // New-release card at the top of /links. Swap the release here ONLY: the card
 // text and the stable /go/new-release slug both read from this one entry.
-// Album title, artist and release date verified on Spotify on 2026-10-25.
+// Album title, artist and release date verified on Spotify and Deezer on 2026-12-22.
 export const newRelease = {
-  title: "An Hour at the Workbench",
+  title: "Neon Overdrive: Funk, House & Synthwave",
   workId: null,
-  releaseDate: "2026-10-23",
-  url: "https://open.spotify.com/album/0yvUoSAKFhQ7KpTlSWviHu",
+  releaseDate: "2026-11-06",
+  url: "https://open.spotify.com/album/3qR7pUofI3hvMU3Fce62dw",
 } as const;
 
 export const goLinks = {
