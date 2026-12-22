@@ -54,7 +54,7 @@ const originals = [
   },
   {
     title: "음악",
-    detail: `PLOMUS라는 이름으로 발매한 음반 ${releases.length}장을 모았습니다. 듣고 싶은 곳에서 바로 재생할 수 있습니다.`,
+    detail: `PLOMUS라는 이름으로 공개한 음반 ${releases.length}장을 모았습니다. 듣고 싶은 곳에서 바로 재생할 수 있습니다.`,
     href: "/music",
     label: "음악 듣기",
     native: false,
