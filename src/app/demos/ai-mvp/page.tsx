@@ -18,7 +18,7 @@ export default function AiMvpDemoPage() {
   return (
     <>
       <DemoLanding demo={demo} />
-      <Section className="pb-20" aria-label="AI MVP 인터랙티브 데모">
+      <Section flush aria-label="AI 데모 화면">
         <Container>
           <AiMvpDemo />
         </Container>

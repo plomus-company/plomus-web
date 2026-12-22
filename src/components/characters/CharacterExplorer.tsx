@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Quote, Sparkles, X } from "lucide-react";
 import type { Character } from "@/data/characters";
+import { SectionHeader } from "@/components/ui/Section";
 import { cn } from "@/lib/utils";
 
 function CharacterImage({
@@ -37,7 +38,7 @@ function Keywords({ items }: { items: string[] }) {
       {items.filter(Boolean).map((k) => (
         <li
           key={k}
-          className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-xs text-secondary-foreground"
+          className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 type-caption text-secondary-foreground"
         >
           {k}
         </li>
@@ -63,35 +64,35 @@ function CharacterDialog({
         if (e.target === e.currentTarget) dialogRef.current?.close();
       }}
       aria-labelledby="character-dialog-title"
-      className="m-auto w-[min(960px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[14px] border border-border bg-card p-0 text-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.5)] backdrop:bg-[hsl(220_40%_4%/0.75)]"
+      className="m-auto w-[min(960px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-0 text-foreground shadow-[0_12px_32px_-8px_rgb(0_0_0/0.5)] backdrop:bg-[hsl(220_40%_4%/0.75)]"
     >
       {character ? (
         <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="relative aspect-[4/5] bg-[hsl(36_30%_90%)] md:aspect-auto md:min-h-[560px]">
+          {/* 내용을 내려도 닫기 버튼은 늘 오른쪽 위에 남는다 */}
+          <div className="pointer-events-none sticky top-0 z-10 h-0 md:col-span-2">
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              className="pointer-events-auto absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              aria-label="닫기"
+            >
+              <X size={20} strokeWidth={1.5} aria-hidden />
+            </button>
+          </div>
+          <div className="relative aspect-[4/3] bg-[hsl(36_30%_90%)] md:aspect-auto md:min-h-[560px]">
             <CharacterImage
               character={character}
               sizes="(min-width: 768px) 400px, 100vw"
             />
           </div>
           <div className="relative p-6 lg:p-8">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground"
-              aria-label="닫기"
-            >
-              <X size={20} strokeWidth={1.5} aria-hidden />
-            </button>
-            <p className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+            <p className="type-caption text-muted-foreground md:pr-14">
               {character.group} · {character.concept}
             </p>
-            <h3
-              id="character-dialog-title"
-              className="mt-2 text-3xl font-bold text-foreground"
-            >
+            <h2 id="character-dialog-title" className="mt-1 type-h3 text-foreground">
               {character.name}
-            </h3>
-            <p className="mt-4 text-base leading-7 text-secondary-foreground">
+            </h2>
+            <p className="mt-4 type-body text-secondary-foreground">
               {character.logline}
             </p>
             <div className="mt-4">
@@ -99,7 +100,7 @@ function CharacterDialog({
             </div>
 
             {character.phrase ? (
-              <p className="mt-6 flex items-start gap-2 rounded-lg border border-border bg-background/60 px-4 py-3 text-sm leading-6 text-foreground">
+              <p className="mt-6 flex items-start gap-2 rounded-lg border border-border bg-background/60 px-4 py-3 type-small text-foreground">
                 <Quote
                   size={16}
                   strokeWidth={1.5}
@@ -110,7 +111,7 @@ function CharacterDialog({
               </p>
             ) : null}
 
-            <dl className="mt-6 space-y-5 text-sm leading-6">
+            <dl className="mt-6 space-y-5 type-small">
               {character.signature ? (
                 <div>
                   <dt className="font-semibold text-foreground">
@@ -167,7 +168,7 @@ function CharacterDialog({
                     {character.moods.map((m) => (
                       <span
                         key={m}
-                        className="rounded-md border border-border bg-secondary px-3 py-1 text-sm text-secondary-foreground"
+                        className="rounded-md border border-border bg-secondary px-3 py-1 type-caption text-secondary-foreground"
                       >
                         {m}
                       </span>
@@ -205,7 +206,15 @@ export function CharacterExplorer({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (active && dialog && !dialog.open) dialog.showModal();
+    if (!active || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    // 창이 열려 있는 동안 뒤쪽 페이지가 함께 움직이지 않게 한다
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previous;
+    };
   }, [active]);
 
   const open = (c: Character) => setActive(c);
@@ -215,14 +224,14 @@ export function CharacterExplorer({
       {/* 솔바람 지붕뜰 10종 */}
       <ul
         id="featured"
-        className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-5"
       >
         {featured.map((c, i) => (
           <li key={c.slug}>
             <button
               type="button"
               onClick={() => open(c)}
-              className="group flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-border bg-card text-left transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[hsl(var(--plomus-divider))] hover:bg-surface-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[hsl(var(--plomus-divider))] hover:bg-surface-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               aria-haspopup="dialog"
             >
               <span className="relative block aspect-[4/5] w-full bg-[hsl(36_30%_90%)]">
@@ -233,15 +242,15 @@ export function CharacterExplorer({
                 />
               </span>
               <span className="flex flex-1 flex-col p-4">
-                <span className="text-lg font-semibold text-foreground">
+                <span className="type-h4 text-foreground">
                   {c.name}
                 </span>
-                <span className="text-xs text-muted-foreground">{c.concept}</span>
-                <span className="mt-2 line-clamp-3 text-sm leading-6 text-secondary-foreground">
+                <span className="type-caption text-muted-foreground">{c.concept}</span>
+                <span className="mt-2 line-clamp-3 type-small text-secondary-foreground">
                   {c.logline}
                 </span>
                 {c.moods && c.moods[0] ? (
-                  <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                  <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-md bg-secondary px-2 py-0.5 type-caption text-secondary-foreground">
                     <Sparkles size={12} strokeWidth={1.5} aria-hidden />
                     {c.moods[0]}
                   </span>
@@ -253,20 +262,15 @@ export function CharacterExplorer({
       </ul>
 
       {/* 전체 라인업 */}
-      <div id="lineup" className="mt-24 scroll-mt-24">
-        <header className="max-w-2xl">
-          <h2 className="text-3xl font-bold text-foreground lg:text-4xl">
-            더 많은 친구들
-          </h2>
-          <p className="mt-4 text-base leading-7 text-muted-foreground lg:text-lg lg:leading-8">
-            동물, 사물과 로봇, 그리고 사람 캐릭터까지. 카드를 누르면 성격과
-            이야기 씨앗을 볼 수 있습니다.
-          </p>
-        </header>
+      <div id="lineup" className="mt-16 lg:mt-20">
+        <SectionHeader
+          title="더 많은 친구들"
+          description="동물, 사물과 로봇, 그리고 사람 캐릭터까지. 카드를 누르면 성격과 이야기 씨앗을 볼 수 있습니다."
+        />
         <div
-          role="tablist"
+          role="group"
           aria-label="캐릭터 분류"
-          className="mt-8 flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2"
         >
           {["전체", ...groups].map((g) => {
             const count =
@@ -278,29 +282,31 @@ export function CharacterExplorer({
               <button
                 key={g}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-pressed={selected}
                 onClick={() => setFilter(g)}
                 className={cn(
-                  "h-9 rounded-full border px-4 text-sm transition-colors duration-150",
+                  "h-11 rounded-full border px-4 type-small transition-colors duration-150",
                   selected
                     ? "border-foreground bg-foreground text-background"
-                    : "border-border text-secondary-foreground hover:bg-muted/60",
+                    : "border-input text-secondary-foreground hover:bg-muted/60",
                 )}
               >
-                {g} <span className="opacity-70">{count}</span>
+                {g} <span className="tabular-nums">{count}</span>
               </button>
             );
           })}
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <p role="status" className="mt-4 type-caption text-muted-foreground">
+          {filter} {others.length}종을 보고 있습니다
+        </p>
+        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {others.map((c) => (
             <li key={c.slug}>
               <button
                 type="button"
                 onClick={() => open(c)}
                 aria-haspopup="dialog"
-                className="group flex h-full w-full flex-col overflow-hidden rounded-[10px] border border-border bg-card text-left transition duration-200 hover:-translate-y-0.5 hover:bg-surface-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition duration-200 hover:-translate-y-0.5 hover:bg-surface-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span className="relative block aspect-square w-full bg-[hsl(36_30%_90%)]">
                   <CharacterImage
@@ -308,14 +314,14 @@ export function CharacterExplorer({
                     sizes="(min-width: 1280px) 220px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                   />
                 </span>
-                <span className="flex flex-1 flex-col p-3.5">
+                <span className="flex flex-1 flex-col p-4">
                   <span className="flex flex-col gap-0.5">
                     <span className="font-semibold text-foreground">{c.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="type-caption text-muted-foreground">
                       {c.concept}
                     </span>
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                  <span className="mt-1.5 line-clamp-2 type-caption text-muted-foreground">
                     {c.logline}
                   </span>
                 </span>

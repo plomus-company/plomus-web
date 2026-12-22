@@ -18,7 +18,7 @@ export default function OpsBoardDemoPage() {
   return (
     <>
       <DemoLanding demo={demo} />
-      <Section className="pb-20" aria-label="운영 보드 인터랙티브 데모">
+      <Section flush aria-label="운영 보드 데모 화면">
         <Container>
           <ModooMvpDemo />
         </Container>

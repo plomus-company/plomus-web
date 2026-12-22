@@ -79,7 +79,7 @@ function storedNeedsReview({ receivedAt, channels }: DeliveryProgress): ContactO
     status: 202,
     body: {
       ok: false, accepted: true, receivedAt, delivery: "needs_review", channels,
-      message: "Google Sheets에 문의가 저장되었습니다. 필수 알림 전달은 확인이 필요하며 자동 재전송하지 않습니다.",
+      message: "담당자 알림이 전달되었는지 확인이 필요합니다. 중복 접수를 막기 위해 자동으로 다시 보내지 않습니다.",
     },
   };
 }
@@ -185,11 +185,11 @@ export async function POST(request: Request) {
   try {
     rawPayload = await request.json();
   } catch {
-    return contactResponse(notStarted(400, "잘못된 요청 형식입니다."));
+    return contactResponse(notStarted(400, "요청을 읽지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요."));
   }
 
   if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) {
-    return contactResponse(notStarted(400, "잘못된 요청 형식입니다."));
+    return contactResponse(notStarted(400, "요청을 읽지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요."));
   }
   const raw = rawPayload as Record<string, unknown>;
   const limits = contactFieldLimits;
@@ -215,21 +215,21 @@ export async function POST(request: Request) {
   const action = request.headers.get("X-Contact-Action") ?? "submit";
   if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(attemptKey) ||
       (action !== "submit" && action !== "check")) {
-    return contactResponse(notStarted(400, "문의 요청 식별자를 확인해 주세요."));
+    return contactResponse(notStarted(400, "문의를 보내지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요."));
   }
 
   const input: ContactInput = { ...payload, name, email, topic, message };
   const attempt = requestGuard.begin(attemptKey, contactFingerprint(input), action);
   switch (attempt.kind) {
     case "conflict":
-      return contactResponse(notStarted(409, "동일한 요청 식별자로 다른 문의 내용을 보낼 수 없습니다.", "idempotency_conflict"));
+      return contactResponse(notStarted(409, "이전 문의와 내용이 다릅니다. 다른 문의라면 '새 문의로 시작'을 선택해 주세요.", "idempotency_conflict"));
     case "in_progress":
       return contactResponse(needsReview("문의 접수 결과를 확인 중입니다.", "contact_in_progress"), 1);
     case "replay":
       return contactResponse(attempt.outcome);
     case "missing":
       return contactResponse(needsReview(
-        "자동 재전송하지 않았습니다. 이전 문의가 접수되었을 수 있어 담당자의 확인이 필요합니다.",
+        `중복 접수를 막기 위해 다시 보내지 않았습니다. 이전 문의가 이미 접수되었을 수 있으니 ${siteConfig.email}으로 확인해 주세요.`,
         "manual_review",
       ));
     case "busy":
@@ -237,7 +237,7 @@ export async function POST(request: Request) {
   }
 
   const progress: DeliveryProgress = { channels: {} };
-  let outcome = needsReview("문의 접수 결과는 담당자의 확인이 필요합니다.", "contact_status_unknown");
+  let outcome = needsReview(`접수 결과를 확인하지 못했습니다. 접수 여부는 ${siteConfig.email}으로 확인해 주세요.`, "contact_status_unknown");
   try {
     outcome = await deliverContact(input, attemptKey, progress);
   } catch {
@@ -258,17 +258,17 @@ async function deliverContact(input: ContactInput, attemptKey: string, progress:
   const configuredWebhook = process.env.CONTACT_WEBHOOK_URL?.trim();
   const webhookUrl = configuredWebhook ? contactWebhookUrl(configuredWebhook) : null;
   if ((sheetsRequired && !sheetsConfigured) || (resendRequired && !resendKey) || (webhookRequired && !configuredWebhook)) {
-    return notStarted(500, "문의 전달 설정이 누락되었습니다.");
+    return notStarted(500, `현재 문의를 접수할 수 없습니다. ${siteConfig.email}으로 보내주세요.`);
   }
   if (webhookRequired && !webhookUrl) {
-    return notStarted(500, "웹훅 주소 설정을 확인해 주세요.", "webhook_unavailable");
+    return notStarted(500, `현재 문의를 접수할 수 없습니다. ${siteConfig.email}으로 보내주세요.`, "webhook_unavailable");
   }
   if (!sheetsConfigured && !resendKey && !configuredWebhook) {
     return notStarted(503, "현재 문의를 접수할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
   // Sheets is the requested primary destination. Email alone cannot establish intake.
   if (!sheetsConfigured) {
-    return notStarted(503, "문의 기록 저장 설정이 필요합니다.");
+    return notStarted(503, `현재 문의를 접수할 수 없습니다. ${siteConfig.email}으로 보내주세요.`);
   }
   const { channels } = progress;
   const { email, topic } = input;
@@ -293,7 +293,7 @@ async function deliverContact(input: ContactInput, attemptKey: string, progress:
           definitelyNotStored ? "not_started" : "unknown" },
         code: definitelyNotStored ? "sheets_unavailable" : "sheets_status_unknown",
         message: definitelyNotStored ? "문의 기록을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." :
-          "Google Sheets 저장 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동 재전송하지 않습니다.",
+          `접수 결과를 확인하지 못했습니다. 중복 접수를 막기 위해 자동으로 다시 보내지 않습니다. 접수 여부는 ${siteConfig.email}으로 확인해 주세요.`,
       },
     };
   }

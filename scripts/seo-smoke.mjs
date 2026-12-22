@@ -63,7 +63,7 @@ async function checkPortfolio() {
   requireIncludes(html, `<meta property="og:url" content="${baseUrl}/portfolio"`, "Portfolio og:url");
   requireIncludes(html, '<meta property="og:image"', "Portfolio og:image");
   requireIncludes(html, '<meta name="geo.region" content="KR-11"', "GEO region meta");
-  requireIncludes(html, "실제 운영 URL로 확인하는 포트폴리오", "Portfolio persuasive H1");
+  requireIncludes(html, "직접 열어 볼 수 있는 운영 포트폴리오", "Portfolio persuasive H1");
 
   for (const url of requiredPortfolioUrls) {
     requireIncludes(html, url, `Portfolio link ${url}`);

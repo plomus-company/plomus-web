@@ -276,6 +276,8 @@ function formHarness(responseBody = { ok: true, accepted: true, delivery: 'compl
     'next/navigation': { useSearchParams: () => new URLSearchParams() },
     '@/components/ui/Button': { Button: 'mock-button' },
     '@/lib/contactValidation': validation,
+    '@/data/site': { siteConfig: { email: 'admin@example.invalid' } },
+    '@/lib/utils': { cn: (...parts) => parts.filter(Boolean).join(' ') },
   }, {
     FormData: class { constructor(form) { this.form = form; } entries() { return Object.entries(this.form.values)[Symbol.iterator](); } },
     crypto: webcrypto, window: { confirm: () => false },

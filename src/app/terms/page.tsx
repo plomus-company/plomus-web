@@ -35,22 +35,22 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <Section className="pt-20 pb-20 lg:pt-28">
+    <Section className="lg:pt-20">
       <Container size="narrow">
         <Badge tone="muted">초안 · 변호사 자문 전</Badge>
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="mt-4 type-h1 text-foreground">
           이용약관
         </h1>
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-4 type-small text-muted-foreground">
           최종 갱신: {siteConfig.updatedAt}
         </p>
-        <div className="mt-12 space-y-10">
+        <div className="mt-10 max-w-[40rem] space-y-10">
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2 className="type-h4 text-foreground">
                 {section.title}
               </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
+              <p className="mt-2 type-body text-muted-foreground">
                 {section.body}
               </p>
             </section>

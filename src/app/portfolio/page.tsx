@@ -1,21 +1,17 @@
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Globe2,
-  ListChecks,
-  Server,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { BulletList, Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { PageHero } from "@/components/ui/PageHero";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import { TextLink } from "@/components/ui/TextLink";
 import {
   closedPortfolioServices,
   openPortfolioServices,
   portfolioSelectionCriteria,
   portfolioVerifiedAt,
+  type PortfolioService,
 } from "@/data/portfolio";
 import { englishBlogs, englishBlogsVerifiedAt } from "@/data/blogs";
 import {
@@ -28,9 +24,15 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "MVP 운영 템플릿, 공공데이터 AI 데이터허브, 실시간 이벤트 레이어, 모바일 퍼즐 게임까지 외부 URL로 직접 확인 가능한 플로머스 운영 서비스와 종료·중지된 서비스의 기록.",
+    "문의·견적 접수 웹서비스, 의료 공공데이터 조회, 실시간 알림, 모바일 퍼즐 게임까지 직접 열어 볼 수 있는 플로머스 서비스와 운영을 마친 서비스의 기록입니다.",
   path: "/portfolio",
 });
+
+const shortcuts = [
+  { href: "#open", label: "공개 중인 서비스", count: openPortfolioServices.length },
+  { href: "#english-blogs", label: "영어 정보 블로그", count: englishBlogs.length },
+  { href: "#closed", label: "운영을 마친 서비스", count: closedPortfolioServices.length },
+];
 
 export default function PortfolioPage() {
   const itemList = itemListJsonLd({
@@ -51,263 +53,197 @@ export default function PortfolioPage() {
     <>
       <JsonLd data={itemList} id="portfolio-itemlist" />
       <JsonLd data={breadcrumbs} id="portfolio-breadcrumbs" />
-      <Section className="pt-20 pb-12 lg:pt-28">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge tone="accent">배포 포트폴리오</Badge>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              실제 운영 URL로 확인하는 포트폴리오
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-muted-foreground lg:text-xl lg:leading-9">
-              MVP 운영 템플릿, 공공데이터 데모처럼 직접 열어볼 수
-              있는 서비스와, 운영을 마치거나 중지한 서비스의 기록을 함께 모았습니다.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/contact" size="lg">
-                비슷한 MVP 문의하기
-              </Button>
-              <Button href="/services" variant="outline" size="lg">
-                서비스 방향 보기
-              </Button>
-            </div>
-          </div>
-          <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="border-l border-border pl-4">
-              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                운영 서비스
-              </dt>
-              <dd className="mt-2 text-2xl font-semibold text-foreground">
-                {openPortfolioServices.length}
-              </dd>
-            </div>
-            <div className="border-l border-border pl-4">
-              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                검증 기준
-              </dt>
-              <dd className="mt-2 text-2xl font-semibold text-foreground">
-                HTTP 200
-              </dd>
-            </div>
-            <div className="border-l border-border pl-4">
-              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                확인일
-              </dt>
-              <dd className="mt-2 text-2xl font-semibold text-foreground">
-                {portfolioVerifiedAt}
-              </dd>
-            </div>
-            <div className="border-l border-border pl-4">
-              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                분류 기준
-              </dt>
-              <dd className="mt-2 text-2xl font-semibold text-foreground">
-                외부 공개 URL
-              </dd>
-            </div>
-          </dl>
-        </Container>
-      </Section>
-
-      <Section tone="muted" className="py-12 lg:py-16">
-        <Container>
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
-                선정 기준
-              </p>
-              <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
-                포트폴리오 포함 기준
-              </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
-                고객이 확인할 수 없는 내부 실험은 제외하고, 대표 URL·운영 범위·확인
-                근거가 남아 있는 서비스만 포트폴리오에 포함했습니다.
-              </p>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {portfolioSelectionCriteria.map((criterion) => (
-                <li
-                  key={criterion}
-                  className="flex items-start gap-3 rounded-lg border border-border bg-background p-4 text-sm leading-6 text-muted-foreground"
+      <PageHero
+        beforeBand
+        eyebrow="포트폴리오"
+        title="직접 열어 볼 수 있는 운영 포트폴리오"
+        lead="지금 바로 열어 볼 수 있는 서비스와, 운영을 마친 서비스의 기록을 함께 모았습니다."
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button href="/contact" size="lg">
+            비슷한 서비스 문의하기
+          </Button>
+          <Button href="/services" variant="outline" size="lg">
+            제공 서비스 보기
+          </Button>
+        </div>
+        <nav aria-label="포트폴리오 바로 가기" className="mt-10">
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {shortcuts.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="flex min-h-11 items-center justify-between gap-4 rounded-lg border border-border bg-card px-5 py-4 transition-colors hover:border-muted-foreground"
                 >
-                  <ShieldCheck
-                    size={16}
-                    strokeWidth={1.5}
-                    className="mt-1 flex-shrink-0 text-accent"
-                    aria-hidden
-                  />
-                  {criterion}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </Section>
+                  <span className="type-small font-medium text-foreground">
+                    {item.label}
+                  </span>
+                  <span className="type-h4 tabular-nums text-foreground">
+                    {item.count}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PageHero>
 
-      <Section className="pt-0 pb-20">
+      <Section id="open" tone="elevated" className="scroll-mt-16">
         <Container>
           <SectionHeader
-            eyebrow="운영·종료·중지 서비스"
             title="무엇을 만들고 운영했는지 먼저 보여드립니다"
-            description="각 카드에는 해결 대상, 운영 범위, 대표 URL, 검증 근거를 함께 둡니다."
+            description={`공개 중인 서비스 ${openPortfolioServices.length}개입니다. 버튼을 누르면 실제 화면이 열립니다. (접속 확인일 ${portfolioVerifiedAt})`}
           />
-          <ul className="mt-10 grid gap-6 lg:grid-cols-2">
-            {[...openPortfolioServices, ...closedPortfolioServices].map((service) => (
-              <li
-                key={service.slug}
-                className="flex flex-col rounded-xl border border-border bg-card p-6 lg:p-7"
-              >
+          <ul className="grid gap-6 lg:grid-cols-2">
+            {openPortfolioServices.map((service) => (
+              <Card key={service.slug} as="li">
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge tone={service.tone}>{service.status}</Badge>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Server size={13} strokeWidth={1.5} aria-hidden />
-                    {service.domainKind}
+                  <span className="type-caption text-muted-foreground">
+                    {service.category}
                   </span>
                 </div>
-                <h2 className="mt-5 text-2xl font-bold tracking-tight text-foreground">
-                  {service.name}
-                </h2>
-                <p className="mt-2 text-sm font-medium text-accent">
-                  {service.category}
-                </p>
-                <p className="mt-3 inline-flex items-start gap-2 text-sm leading-6 text-muted-foreground">
-                  <Users
-                    size={15}
-                    strokeWidth={1.5}
-                    className="mt-1 flex-shrink-0 text-accent"
-                    aria-hidden
-                  />
-                  {service.audience}
-                </p>
-                <p className="mt-4 flex-1 text-base leading-7 text-muted-foreground">
+                <h3 className="mt-4 type-h3 text-foreground">{service.name}</h3>
+                <p className="mt-2 type-body text-muted-foreground">
                   {service.summary}
                 </p>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                  {service.outcome}
-                </p>
-                <dl className="mt-6 grid gap-4 border-t border-border pt-6 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      구성
-                    </dt>
-                    <dd className="mt-1 text-foreground">{service.platform}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      {service.closed ? "이전 URL" : "대표 URL"}
-                    </dt>
-                    <dd className="mt-1 inline-flex items-center gap-2 break-all font-mono text-xs text-foreground">
-                      <Globe2 size={14} strokeWidth={1.5} aria-hidden />
-                      {service.displayUrl}
-                    </dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      확인 결과
-                    </dt>
-                    <dd className="mt-1 inline-flex items-center gap-2 text-foreground">
-                      <CheckCircle2
-                        size={14}
-                        strokeWidth={1.5}
-                        className={
-                          service.closed
-                            ? "text-muted-foreground"
-                            : "text-[hsl(var(--success))]"
-                        }
-                        aria-hidden
-                      />
-                      {service.verification}
-                    </dd>
-                  </div>
+                <dl className="mt-5 space-y-3 border-t border-border pt-5 type-small">
+                  <Fact label="이용 대상">{service.audience}</Fact>
+                  <Fact label="주소">{service.displayUrl}</Fact>
+                  <Fact label="확인 결과">{service.verification}</Fact>
                 </dl>
-                <div className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-2">
-                  <div>
-                    <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <ListChecks size={15} strokeWidth={1.5} aria-hidden />
-                      운영 범위
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-                      {service.operatingScope.map((item) => (
-                        <li key={item} className="flex gap-2">
-                          <span
-                            aria-hidden
-                            className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent"
-                          />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <CheckCircle2 size={15} strokeWidth={1.5} aria-hidden />
-                      확인 근거
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-                      {service.evidence.map((item) => (
-                        <li key={item} className="flex gap-2">
-                          <span
-                            aria-hidden
-                            className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent"
-                          />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                {service.closed ? null : (
-                  <div className="mt-7">
-                    <Button href={service.url} external>
-                      {service.name} 열기
-                      <ArrowUpRight size={16} strokeWidth={1.5} />
-                    </Button>
-                  </div>
-                )}
-              </li>
+                <ServiceDetails service={service} />
+                <Button
+                  href={service.url}
+                  variant="outline"
+                  external
+                  className="mt-auto self-start"
+                >
+                  {service.name} 열기
+                </Button>
+              </Card>
             ))}
           </ul>
         </Container>
       </Section>
 
-      <Section
-        id="english-blogs"
-        tone="muted"
-        className="scroll-mt-24 py-16 lg:py-20"
-      >
+      <Section id="english-blogs" className="scroll-mt-16">
         <Container>
           <SectionHeader
-            eyebrow="영어 정보 블로그"
             title="직접 운영하는 영어권 정보 블로그 6곳"
-            description={`플로머스 편집팀이 1차 출처를 확인해 쓰는 영어 블로그입니다. 각 블로그의 About·Disclosure 페이지에 편집 절차와 AI 활용 방식을 공개합니다. (주소 확인일 ${englishBlogsVerifiedAt})`}
+            description={`플로머스가 1차 출처를 확인해 쓰는 영어 블로그입니다. 편집 절차와 AI 활용 방식은 각 블로그의 About·Disclosure 페이지에 공개합니다. (주소 확인일 ${englishBlogsVerifiedAt})`}
           />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {englishBlogs.map((blog) => (
-              <li
-                key={blog.slug}
-                className="flex flex-col rounded-xl border border-border bg-card p-6"
-              >
-                <p className="text-sm font-medium text-accent">{blog.topic}</p>
-                <h3 className="mt-2 text-xl font-bold tracking-tight text-foreground">
-                  {blog.name}
-                </h3>
-                <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+              <Card key={blog.slug} as="li">
+                <p className="type-caption text-muted-foreground">{blog.topic}</p>
+                <h3 className="mt-1 type-h4 text-foreground">{blog.name}</h3>
+                <p className="mt-2 mb-4 type-small text-muted-foreground">
                   {blog.summary}
                 </p>
-                <p className="mt-4 inline-flex items-center gap-2 break-all font-mono text-xs text-foreground">
-                  <Globe2 size={14} strokeWidth={1.5} aria-hidden />
-                  {blog.displayUrl}
-                </p>
-                <div className="mt-5">
-                  <Button href={blog.url} variant="outline" size="sm" external>
-                    {blog.name} 열기
-                    <ArrowUpRight size={14} strokeWidth={1.5} />
-                  </Button>
-                </div>
-              </li>
+                <TextLink href={blog.url} external className="mt-auto">
+                  {blog.name} 열기
+                </TextLink>
+              </Card>
             ))}
           </ul>
+        </Container>
+      </Section>
+
+      <Section id="closed" tone="elevated" className="scroll-mt-16">
+        <Container>
+          <SectionHeader
+            title="운영을 마친 서비스"
+            description="지금은 이용할 수 없지만, 무엇을 만들었는지 기록으로 남깁니다."
+          />
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {closedPortfolioServices.map((service) => (
+              <Card key={service.slug} as="li">
+                <Badge tone="muted">{service.status}</Badge>
+                <h3 className="mt-4 type-h4 text-foreground">{service.name}</h3>
+                <p className="mt-1 type-caption text-muted-foreground">
+                  {service.category}
+                </p>
+                <p className="mt-3 type-small text-muted-foreground">
+                  {service.summary}
+                </p>
+                <ServiceDetails service={service} />
+                <p className="mt-auto type-caption tabular-nums text-muted-foreground">
+                  {service.verification}
+                </p>
+              </Card>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      <Section>
+        <Container>
+          <SectionHeader title="포트폴리오에 싣는 기준" />
+          <BulletList items={portfolioSelectionCriteria} className="max-w-[640px]" />
         </Container>
       </Section>
     </>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+      <dt className="shrink-0 text-muted-foreground sm:w-20">{label}</dt>
+      <dd className="min-w-0 text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+function ServiceDetails({ service }: { service: PortfolioService }) {
+  return (
+    <details className="group mt-3 mb-6">
+      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 type-small font-medium text-foreground hover:text-accent [&::-webkit-details-marker]:hidden">
+        운영 범위와 확인 근거
+        <span className="sr-only">({service.name})</span>
+        <ChevronDown
+          aria-hidden="true"
+          size={16}
+          strokeWidth={1.5}
+          className="transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="mt-2 space-y-5">
+        <p className="type-small text-muted-foreground">
+          {service.outcome}
+        </p>
+        <div>
+          <h4 className="type-small font-semibold text-foreground">
+            운영 범위
+          </h4>
+          <BulletList items={service.operatingScope} className="mt-2" />
+        </div>
+        <div>
+          <h4 className="type-small font-semibold text-foreground">
+            확인 근거
+          </h4>
+          <BulletList items={service.evidence} className="mt-2" />
+        </div>
+        <div>
+          <h4 className="type-small font-semibold text-foreground">
+            사용 기술
+          </h4>
+          <p className="mt-2 type-small text-muted-foreground">
+            {service.platform}
+          </p>
+        </div>
+        {service.closed ? (
+          <div>
+            <h4 className="type-small font-semibold text-foreground">
+              이전 주소
+            </h4>
+            <p className="mt-2 break-all type-small text-muted-foreground">
+              {service.displayUrl}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    </details>
   );
 }

@@ -18,7 +18,7 @@ export default function CommerceAdminDemoPage() {
   return (
     <>
       <DemoLanding demo={demo} />
-      <Section className="pb-20" aria-label="커머스 관리자 인터랙티브 데모">
+      <Section flush aria-label="커머스 관리자 데모 화면">
         <Container>
           <CommerceMvpDemo />
         </Container>

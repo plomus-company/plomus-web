@@ -53,7 +53,7 @@ export default async function OpenGraphImage() {
               wordBreak: "keep-all",
             }}
           >
-            개발팀이 없어도, 자기 디지털 채널을 가질 수 있게.
+            개발팀이 없어도, 자기 디지털 채널을 가질 수 있게
           </div>
           <div
             style={{

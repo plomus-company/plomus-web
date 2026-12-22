@@ -3,10 +3,10 @@
 import { type ReactNode, useState } from "react";
 import { commerceBrandCases, commerceFlow } from "@/data/commerce-mvp-demo";
 
-const cardBase = "rounded-xl border border-border bg-card";
+const cardBase = "rounded-lg border border-border bg-card";
 const cardPad = `${cardBase} p-6`;
 const sublabel =
-  "text-xs font-semibold uppercase tracking-[0.12em] text-accent";
+  "type-caption text-muted-foreground";
 
 function SectionCard({
   title,
@@ -19,8 +19,8 @@ function SectionCard({
 }) {
   return (
     <div className={cardPad} data-testid={testId}>
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-      <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
+      <h3 className="type-h4 text-foreground">{title}</h3>
+      <div className="mt-4 space-y-3 type-small text-muted-foreground">
         {children}
       </div>
     </div>
@@ -39,8 +39,8 @@ function Bullets({
       {items.map((item) => (
         <li key={item} className="flex gap-3">
           <span
-            className={`mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full ${
-              tone === "accent" ? "bg-accent" : "bg-muted-foreground"
+            className={`mt-2.5 size-1 shrink-0 rounded-full ${
+              tone === "accent" ? "bg-muted-foreground" : "bg-muted-foreground"
             }`}
             aria-hidden
           />
@@ -64,14 +64,13 @@ export function CommerceMvpDemo() {
     <div className="grid gap-8 xl:grid-cols-[280px_1fr]">
       <aside className="space-y-4">
         <div className={cardPad}>
-          <p className={sublabel}>Commerce Admin</p>
-          <h2 className="mt-2 text-xl font-semibold text-foreground">
+          <p className={sublabel}>관리자 화면</p>
+          <h2 className="mt-2 type-h4 text-foreground">
             단일 상점 관리자 데모
           </h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            S1 상점 세팅 → S2 상품 → S3 주문 → S4 대시보드 → S5 고객/문의 → S6
-            공지/프로모션 흐름을 끊김 없이 시연하는 단일 상점 관리자 MVP 내부
-            데모입니다.
+          <p className="mt-3 type-small text-muted-foreground">
+            아래에서 브랜드를 고르면 상점 설정, 상품, 주문, 고객 문의, 공지까지
+            이어지는 관리 화면을 볼 수 있습니다.
           </p>
         </div>
         <div className="space-y-3" role="listbox" aria-label="브랜드 선택">
@@ -90,9 +89,9 @@ export function CommerceMvpDemo() {
                     : "border-border bg-card text-muted-foreground hover:border-accent hover:text-foreground"
                 }`}
               >
-                <p className={sublabel}>Brand {index + 1}</p>
-                <p className="mt-2 text-sm font-semibold">{item.label}</p>
-                <p className="mt-1 text-xs leading-6">{item.segment}</p>
+                <p className={sublabel}>브랜드 {index + 1}</p>
+                <p className="mt-2 type-small font-semibold">{item.label}</p>
+                <p className="mt-1 type-caption">{item.segment}</p>
               </button>
             );
           })}
@@ -105,11 +104,11 @@ export function CommerceMvpDemo() {
           data-testid="commerce-admin-capture-1-snapshot"
         >
           <div className="border-b border-border px-6 py-5">
-            <p className={sublabel}>Admin Snapshot</p>
-            <h2 className="mt-2 text-2xl font-bold text-foreground">
+            <p className={sublabel}>상점 현황</p>
+            <h2 className="mt-2 type-h3 text-foreground">
               {currentCase.label}
             </h2>
-            <p className="mt-3 leading-7 text-muted-foreground">
+            <p className="mt-3 type-small text-muted-foreground">
               {currentCase.salesModel}
             </p>
           </div>
@@ -121,7 +120,7 @@ export function CommerceMvpDemo() {
             ].map(([label, value]) => (
               <div key={label} className="bg-card px-6 py-5">
                 <dt className={sublabel}>{label}</dt>
-                <dd className="mt-2 text-sm font-medium text-foreground">
+                <dd className="mt-2 type-small font-medium text-foreground">
                   {value}
                 </dd>
               </div>
@@ -132,8 +131,8 @@ export function CommerceMvpDemo() {
         <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
           {commerceFlow.map((step) => (
             <div key={step.title} className={cardPad}>
-              <p className="text-sm font-semibold text-accent">{step.title}</p>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+              <p className="type-small font-medium text-foreground">{step.title}</p>
+              <p className="mt-3 type-small text-muted-foreground">
                 {step.summary}
               </p>
             </div>
@@ -141,7 +140,7 @@ export function CommerceMvpDemo() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <SectionCard title="상점 세팅 체크">
+          <SectionCard title="상점 설정 확인">
             <Bullets items={currentCase.setup} />
           </SectionCard>
           <SectionCard title="제외 범위">
@@ -182,7 +181,7 @@ export function CommerceMvpDemo() {
             </ul>
           </SectionCard>
 
-          <SectionCard title="고객/문의">
+          <SectionCard title="고객·문의">
             <ul className="space-y-3">
               {currentCase.customers.map((item) => (
                 <li
@@ -199,10 +198,10 @@ export function CommerceMvpDemo() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <SectionCard title="공지/프로모션 이력">
+          <SectionCard title="공지·프로모션 기록">
             <Bullets items={currentCase.campaignLogs} />
           </SectionCard>
-          <SectionCard title="파일럿 메모">
+          <SectionCard title="운영 메모">
             <p>{currentCase.pilotNote}</p>
           </SectionCard>
         </div>

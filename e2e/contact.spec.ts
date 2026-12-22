@@ -78,8 +78,8 @@ test.describe("contact flow", () => {
     await page.getByLabel(/메시지/).fill("Preserve uncertain inquiry");
     await page.getByRole("button", { name: "문의 보내기" }).click();
     await expect(page.getByRole("status")).toContainText("담당자의 확인");
-    await page.getByRole("button", { name: "재전송 중단 · 확인 필요" }).click();
-    await expect(page.getByRole("status")).toContainText("자동 재전송하지 않았습니다.");
+    await page.getByRole("button", { name: "접수 안내 다시 보기" }).click();
+    await expect(page.getByRole("status")).toContainText("중복 접수를 막기 위해 다시 보내지 않았습니다.");
     expect(sent).toHaveLength(1);
     expect(sent[0].action).toBe("submit");
     expect(sent[0].key).toMatch(/^[0-9a-f-]{36}$/i);
@@ -98,7 +98,7 @@ test.describe("contact flow", () => {
     expect(invalidJson.status()).toBe(400);
     await expect(invalidJson.json()).resolves.toEqual({
       ok: false, accepted: false, delivery: "not_started",
-      message: "잘못된 요청 형식입니다.",
+      message: "요청을 읽지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
     });
 
     const missingFields = await request.post("/api/contact", {
@@ -161,7 +161,7 @@ test.describe("contact flow", () => {
     await expect(page.getByRole("status")).toContainText(
       "웹훅 전달에 실패했습니다.",
     );
-    await expect(page.getByRole("button", { name: "재전송 중단 · 확인 필요" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "접수 안내 다시 보기" })).toBeEnabled();
     await expect(page.getByLabel(/메시지/)).toHaveValue("에러 표시 확인용 문의입니다.");
   });
 

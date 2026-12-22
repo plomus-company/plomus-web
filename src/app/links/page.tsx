@@ -76,7 +76,7 @@ type LinksPageProps = {
 export default async function LinksPage({ searchParams }: LinksPageProps) {
   const utm = pickUtm(await searchParams);
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center px-5 py-10">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center px-5 py-10 lg:py-14">
       <Image
         src="/links/plomus-avatar.png"
         alt="PLoMUS 로고"
@@ -86,8 +86,11 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
         unoptimized
         className="h-24 w-24 rounded-full shadow-sm"
       />
-      <h1 className="mt-4 text-2xl font-bold tracking-[-0.02em]">{title}</h1>
-      <p className="mt-2 text-center text-sm text-muted-foreground">{tagline}</p>
+      <h1 className="mt-4 type-h3 text-foreground">{title}</h1>
+      <p className="mt-2 text-center type-small text-muted-foreground">{tagline}</p>
+      <p id="links-new-window" className="mt-1 type-caption text-muted-foreground">
+        링크는 새 창에서 열립니다.
+      </p>
       {/* New-release card: always first, above every other button. Data comes
           from `newRelease` in src/lib/goLinks.ts (one entry to swap). */}
       <section className="mt-8 w-full" aria-label="최신 발매" data-testid="new-release">
@@ -96,12 +99,12 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`최신 발매 ${newRelease.title}`}
-          aria-describedby="note-new-release"
-          className="block w-full rounded-xl border-2 border-foreground bg-foreground px-4 py-4 text-center text-background transition-opacity hover:opacity-85 focus-visible:outline-2"
+          aria-describedby="note-new-release links-new-window"
+          className="block w-full rounded-lg border border-accent bg-card px-4 py-4 text-center text-foreground transition-colors hover:bg-surface-elevated"
         >
-          <span className="block text-xs font-bold uppercase tracking-[0.12em] opacity-80">New</span>
-          <span className="mt-1 block text-lg font-bold">최신 발매 {newRelease.title}</span>
-          <span id="note-new-release" className="mt-0.5 block text-sm font-normal opacity-80">{newRelease.releaseDate.replaceAll("-", ".")} 발매 · Spotify에서 듣기</span>
+          <span className="block type-caption font-medium text-accent">새 앨범</span>
+          <span className="mt-1 block type-h4">최신 발매 {newRelease.title}</span>
+          <span id="note-new-release" className="mt-1 block type-small text-muted-foreground">{newRelease.releaseDate.replaceAll("-", ".")} 발매 · Spotify에서 듣기</span>
         </a>
       </section>
       <ul className="mt-3 flex w-full flex-col gap-3" data-testid="links-list">
@@ -116,8 +119,8 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={adult ? `${link.label} (18세 이상)` : link.label}
-                aria-describedby={noteId}
-                className="block w-full rounded-xl border border-border bg-background px-4 py-3.5 text-center text-base font-semibold transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2"
+                aria-describedby={noteId ? `${noteId} links-new-window` : "links-new-window"}
+                className="block w-full rounded-lg border border-border bg-card px-4 py-3 text-center type-body font-medium text-foreground transition-colors hover:border-foreground hover:bg-surface-elevated"
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   {link.label}
@@ -125,14 +128,14 @@ export default async function LinksPage({ searchParams }: LinksPageProps) {
                     <span
                       data-testid="adult-badge"
                       aria-hidden="true"
-                      className="rounded-md bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white"
+                      className="shrink-0 rounded-sm border border-destructive px-1.5 type-caption font-medium text-destructive"
                     >
                       18+
                     </span>
                   ) : null}
                 </span>
                 {link.note ? (
-                  <span id={noteId} className="mt-0.5 block text-xs font-normal opacity-70">{link.note}</span>
+                  <span id={noteId} className="mt-0.5 block type-caption font-normal text-muted-foreground">{link.note}</span>
                 ) : null}
               </a>
             </li>

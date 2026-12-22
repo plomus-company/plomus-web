@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { siteConfig } from "@/data/site";
+import { cn } from "@/lib/utils";
 import {
   contactFieldLimits,
   focusFirstContactError,
@@ -19,12 +21,22 @@ const inquiryTypes = [
 ];
 
 const messagePlaceholder =
-  "예) 현재 운영 중인 서비스/매장/상품, 만들고 싶은 화면이나 기능, 원하는 일정, 참고 URL, 예산 범위를 알려주세요.";
+  "예) 지금 운영 중인 서비스나 매장, 만들고 싶은 기능, 원하는 일정, 참고할 주소, 예산 범위";
 
 const validTopics = new Set(inquiryTypes.map((t) => t.value));
 
 const fieldClass =
-  "w-full rounded-md border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring";
+  "w-full min-h-11 rounded-md border border-input bg-background px-3.5 py-2.5 text-base leading-6 text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring aria-invalid:border-destructive sm:text-[15px]";
+
+const labelClass = "mb-1.5 block type-small font-medium text-foreground";
+
+function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="text-accent">
+      *
+    </span>
+  );
+}
 
 type Status =
   | { kind: "idle" }
@@ -60,16 +72,24 @@ export function ContactForm() {
     }
   }
 
+  function describedBy(field: ContactTextField) {
+    return `contact-${field}-hint${fieldErrors[field] ? ` contact-${field}-error` : ""}`;
+  }
+
   function fieldFeedback(field: ContactTextField) {
     return (
       <>
-        <span id={`contact-${field}-hint`} className="mt-1 block text-xs text-muted-foreground">
-          최대 {contactFieldLimits[field]}자 (앞뒤 공백 제외)
-        </span>
+        <p
+          id={`contact-${field}-hint`}
+          className={field === "message" ? "mt-1.5 type-caption text-muted-foreground" : "sr-only"}
+        >
+          최대 {contactFieldLimits[field].toLocaleString("ko-KR")}자
+          {field === "message" ? "까지 쓸 수 있습니다. 줄바꿈도 글자 수에 포함됩니다." : ""}
+        </p>
         {fieldErrors[field] ? (
-          <span id={`contact-${field}-error`} className="mt-1 block text-sm text-destructive">
+          <p id={`contact-${field}-error`} className="mt-1.5 type-small text-destructive">
             {fieldErrors[field]}
-          </span>
+          </p>
         ) : null}
       </>
     );
@@ -114,10 +134,10 @@ export function ContactForm() {
       if (action === "check") {
         // Keep manual review local: an older API ignores the check header and
         // would treat another POST as a new inquiry during a rollback.
-        const storedMessage = attempt.current.stored ? "Google Sheets 저장은 확인되었습니다. " : "";
+        const storedMessage = attempt.current.stored ? "문의 내용은 저장되었습니다. " : "";
         const receivedAt = attempt.current.receivedAt;
         setStatus({ kind: "pending", message: storedMessage +
-          "자동 재전송하지 않았습니다. 이전 문의가 접수되었을 수 있어 담당자의 확인이 필요합니다." +
+          `중복 접수를 막기 위해 다시 보내지 않았습니다. 이전 문의가 이미 접수되었을 수 있으니 ${siteConfig.email}으로 확인해 주세요.` +
           (receivedAt ? ` 접수 시각: ${receivedAt}` : "") });
         return;
       }
@@ -141,8 +161,8 @@ export function ContactForm() {
         if ("receivedAt" in body && typeof body.receivedAt === "string" && Number.isFinite(Date.parse(body.receivedAt))) attempt.current.receivedAt = body.receivedAt;
       }
       if (response.status === 202 && body && typeof body === "object") {
-        const pendingMessage = "message" in body && typeof body.message === "string" ? body.message : "접수 결과는 담당자의 확인이 필요합니다. 자동 재전송하지 않습니다.";
-        const storedMessage = attempt.current.stored ? "Google Sheets 저장은 확인되었습니다. " : "";
+        const pendingMessage = "message" in body && typeof body.message === "string" ? body.message : `접수 결과를 확인하지 못했습니다. 접수 여부는 ${siteConfig.email}으로 확인해 주세요.`;
+        const storedMessage = attempt.current.stored ? "문의 내용은 저장되었습니다. " : "";
         const receivedAt = attempt.current.receivedAt;
         setStatus({ kind: "pending", message: storedMessage + pendingMessage + (receivedAt ? ` 접수 시각: ${receivedAt}` : "") });
         return;
@@ -151,21 +171,33 @@ export function ContactForm() {
           !("accepted" in body) || body.accepted !== true || !("delivery" in body) || body.delivery !== "complete" ||
           !("channels" in body) || !body.channels || typeof body.channels !== "object" ||
           !("sheets" in body.channels) || body.channels.sheets !== "confirmed") {
-        const message = body && typeof body === "object" && "message" in body && typeof body.message === "string" ? body.message : "접수 결과를 확인하지 못했습니다. 담당자의 확인이 필요합니다.";
+        const message = body && typeof body === "object" && "message" in body && typeof body.message === "string" ? body.message : "접수 결과를 확인하지 못했습니다.";
         throw new Error(message);
       }
       setStatus({ kind: "success" });
       form.reset();
       attempt.current = null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "일시적인 오류가 발생했습니다.";
-      const storedMessage = attempt.current?.stored ? "Google Sheets 저장은 확인되었습니다. " : "";
+      // fetch reports a dropped connection as an English TypeError.
+      const message = error instanceof TypeError
+        ? "인터넷 연결이 끊겨 접수 결과를 확인하지 못했습니다."
+        : error instanceof Error ? error.message : "일시적인 오류가 발생했습니다.";
+      const storedMessage = attempt.current?.stored ? "문의 내용은 저장되었습니다. " : "";
       setStatus({ kind: attempt.current?.sent ? "pending" : "error",
-        message: storedMessage + message + (attempt.current?.sent ? " 자동 재전송하지 않습니다. 담당자의 확인이 필요합니다." : "") });
+        message: storedMessage + message + (attempt.current?.sent ? ` 중복 접수를 막기 위해 다시 보내지 않습니다. 접수 여부는 ${siteConfig.email}으로 확인해 주세요.` : "") });
     } finally {
       inFlight.current = false;
     }
   }
+
+  const statusMessage =
+    status.kind === "success"
+      ? "문의가 정상적으로 접수되었습니다. 영업일 기준 24시간 이내 1차 회신을 드립니다."
+      : status.kind === "pending"
+        ? status.message
+        : status.kind === "error"
+          ? `접수를 확인하지 못했습니다. ${status.message}`
+          : null;
 
   return (
     <form
@@ -175,62 +207,66 @@ export function ContactForm() {
       className="rounded-xl border border-border bg-card p-6 lg:p-8"
       aria-describedby="contact-help"
     >
-      <p id="contact-help" className="text-xs text-muted-foreground">
-        상황과 목표가 구체적일수록 첫 회신에서 적용 가능한 경로를 더 좁혀드릴 수 있습니다.
-        글자 수에는 줄바꿈이 포함되며, 이모지는 2자 이상으로 계산될 수 있습니다.
+      <p id="contact-help" className="type-small text-muted-foreground">
+        <span aria-hidden="true" className="text-accent">*</span> 표시는 꼭 필요한
+        항목입니다. 상황을 구체적으로 적어 주실수록 첫 답장이 정확해집니다.
       </p>
       {ref ? <input type="hidden" name="ref" value={ref} /> : null}
       <div className="mt-6 grid gap-5">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
-            이름 <span aria-hidden className="text-accent">*</span>
-          </span>
+        <div>
+          <label htmlFor="contact-name" className={labelClass}>
+            이름 <RequiredMark />
+          </label>
           <input
+            id="contact-name"
             required
             name="name"
             aria-invalid={Boolean(fieldErrors.name)}
-            aria-describedby={`contact-name-hint${fieldErrors.name ? " contact-name-error" : ""}`}
+            aria-describedby={describedBy("name")}
             autoComplete="name"
             placeholder="성함"
             className={fieldClass}
           />
           {fieldFeedback("name")}
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
+        </div>
+        <div>
+          <label htmlFor="contact-company" className={labelClass}>
             회사·소속 (선택)
-          </span>
+          </label>
           <input
+            id="contact-company"
             name="company"
             aria-invalid={Boolean(fieldErrors.company)}
-            aria-describedby={`contact-company-hint${fieldErrors.company ? " contact-company-error" : ""}`}
+            aria-describedby={describedBy("company")}
             autoComplete="organization"
             placeholder="회사명 또는 브랜드명"
             className={fieldClass}
           />
           {fieldFeedback("company")}
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
-            이메일 <span aria-hidden className="text-accent">*</span>
-          </span>
+        </div>
+        <div>
+          <label htmlFor="contact-email" className={labelClass}>
+            이메일 <RequiredMark />
+          </label>
           <input
+            id="contact-email"
             required
             type="email"
             name="email"
             aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={`contact-email-hint${fieldErrors.email ? " contact-email-error" : ""}`}
+            aria-describedby={describedBy("email")}
             autoComplete="email"
             placeholder="회신받을 이메일"
             className={fieldClass}
           />
           {fieldFeedback("email")}
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
-            문의 유형 <span aria-hidden className="text-accent">*</span>
-          </span>
+        </div>
+        <div>
+          <label htmlFor="contact-topic" className={labelClass}>
+            문의 유형 <RequiredMark />
+          </label>
           <select
+            id="contact-topic"
             required
             name="topic"
             defaultValue={initialTopic}
@@ -245,43 +281,63 @@ export function ContactForm() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
-            메시지 <span aria-hidden className="text-accent">*</span>
-          </span>
+        </div>
+        <div>
+          <label htmlFor="contact-message" className={labelClass}>
+            메시지 <RequiredMark />
+          </label>
           <textarea
+            id="contact-message"
             required
             name="message"
             aria-invalid={Boolean(fieldErrors.message)}
-            aria-describedby={`contact-message-hint${fieldErrors.message ? " contact-message-error" : ""}`}
-            rows={5}
+            aria-describedby={describedBy("message")}
+            rows={6}
             placeholder={messagePlaceholder}
             className={`${fieldClass} resize-y`}
           />
           {fieldFeedback("message")}
-        </label>
+        </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
-          {status.kind === "success"
-            ? "문의가 정상적으로 접수되었습니다. 영업일 24시간 이내 회신드립니다."
+      <p
+        role="status"
+        aria-live="polite"
+        className={cn(
+          "type-small text-foreground",
+          statusMessage && "mt-6 rounded-md border bg-background p-4",
+          status.kind === "success" && "border-success",
+          status.kind === "pending" && "border-warning",
+          status.kind === "error" && "border-destructive",
+        )}
+      >
+        {statusMessage}
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          size="lg"
+          className="h-auto min-h-12 py-2"
+          disabled={status.kind === "submitting"}
+        >
+          {status.kind === "submitting"
+            ? status.action === "check"
+              ? "접수 상태 확인 중…"
+              : "보내는 중…"
             : status.kind === "pending"
-              ? status.message
-              : status.kind === "error"
-              ? `접수를 확인하지 못했습니다. ${status.message}`
-              : null}
-        </p>
-        <Button type="submit" disabled={status.kind === "submitting"}>
-          {status.kind === "submitting" ? (status.action === "check" ? "재전송 없이 안내 확인 중…" : "전송 중…") : status.kind === "pending" ? "재전송 중단 · 확인 필요" : "문의 보내기"}
+              ? "접수 안내 다시 보기"
+              : "문의 보내기"}
         </Button>
+        {status.kind === "pending" || status.kind === "error" ? (
+          <button
+            type="button"
+            onClick={startNewInquiry}
+            className="inline-flex min-h-11 items-center px-2 type-small text-foreground underline underline-offset-4 hover:text-accent"
+          >
+            새 문의로 시작
+          </button>
+        ) : null}
       </div>
-      {status.kind === "pending" || status.kind === "error" ? (
-        <button type="button" onClick={startNewInquiry} className="mt-3 text-sm underline">
-          새 문의로 시작
-        </button>
-      ) : null}
     </form>
   );
 }
