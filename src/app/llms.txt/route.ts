@@ -47,6 +47,7 @@ export function GET() {
     `- Portfolio: ${absoluteUrl("/portfolio")}`,
     `- Products: ${absoluteUrl("/products")}`,
     `- Insights: ${absoluteUrl("/insights")}`,
+    `- Characters: ${absoluteUrl("/characters")}`,
     `- Contact: ${absoluteUrl("/contact")}`,
     "",
     "## Services",

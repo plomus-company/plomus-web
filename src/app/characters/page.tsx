@@ -107,7 +107,8 @@ export default function CharactersPage() {
                       fill
                       priority
                       sizes="(min-width: 1024px) 180px, 30vw"
-                      className="object-cover object-top"
+                      style={{ objectPosition: c.focus }}
+                      className="object-cover"
                     />
                   </div>
                   <p className="mt-2 text-center text-sm font-medium text-secondary-foreground">
