@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import { TextLink } from "@/components/ui/TextLink";
 import { musicVerifiedAt, releases, type Release } from "@/data/music";
 import { goLinks } from "@/lib/goLinks";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonLd";
@@ -47,6 +48,14 @@ const stores = [
   { key: "apple", label: "Apple Music" },
   { key: "deezer", label: "Deezer" },
 ] as const;
+
+const picks = [
+  { title: "Windowlight", album: "Small Motion", genre: "일렉트로니카", soundcloud: "windowlight-1", youtube: "QbOOvHJf72o" },
+  { title: "Cup and Corner", album: "Between Corners", genre: "일렉트로니카", soundcloud: "cup-and-corner-2", youtube: "_qERFIavDlw" },
+  { title: "River Lamps, Returning", album: "Homeward Light", genre: "뉴에이지", soundcloud: "river-lamps-returning-3", youtube: "3TgQp25EEoE" },
+  { title: "Quiet Crossing", album: "Small Motion", genre: "일렉트로니카", soundcloud: "quiet-crossing-3", youtube: "VjshLLkD5yo" },
+  { title: "Seven Step Kite", album: "Uneven Shapes", genre: "팝", soundcloud: "seven-step-kite-3", youtube: "KcNbavL5lvA" },
+];
 
 function ReleaseCard({ release, large = false }: { release: Release; large?: boolean }) {
   const { title, tracks } = release;
@@ -119,11 +128,49 @@ export default function MusicPage() {
           <Button size="lg" variant="outline" href="https://soundcloud.com/plomus" external>
             SoundCloud에서 듣기
           </Button>
+          <Button size="lg" variant="outline" href="https://www.youtube.com/@plomusmusic" external>
+            YouTube에서 보기
+          </Button>
         </div>
       </PageHero>
 
       <Section tone="elevated">
         <Container>
+          <SectionHeader
+            title="처음이라면 이 5곡부터"
+            description="일렉트로니카, 뉴에이지, 팝 음반에서 5곡을 골랐습니다. SoundCloud에서 듣고, YouTube에서는 영상으로 볼 수 있습니다."
+          />
+          <ul className="mb-12 divide-y divide-border rounded-lg border border-border bg-card px-4 lg:mb-16 lg:px-5">
+            {picks.map((pick) => (
+              <li
+                key={pick.title}
+                className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <div className="min-w-0">
+                  <h3 lang="en" className="type-h4 text-foreground">{pick.title}</h3>
+                  <p className="type-caption text-muted-foreground">
+                    <span lang="en">{pick.album}</span> · {pick.genre}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-x-3 sm:gap-x-5">
+                  <TextLink
+                    href={`https://soundcloud.com/plomus/${pick.soundcloud}`}
+                    external
+                    aria-label={`SoundCloud에서 듣기: ${pick.title} (새 창)`}
+                  >
+                    SoundCloud에서 듣기
+                  </TextLink>
+                  <TextLink
+                    href={`https://www.youtube.com/watch?v=${pick.youtube}`}
+                    external
+                    aria-label={`YouTube에서 보기: ${pick.title} (새 창)`}
+                  >
+                    YouTube에서 보기
+                  </TextLink>
+                </div>
+              </li>
+            ))}
+          </ul>
           <SectionHeader title="정규 앨범" />
           <ul className="grid gap-6 lg:grid-cols-2">
             {albums.map((release) => (
@@ -152,7 +199,7 @@ export default function MusicPage() {
         <Container>
           <h2 className="type-h4 text-foreground">음악을 만드는 방법</h2>
           <p className="mt-2 max-w-[640px] type-small text-muted-foreground">
-            곡은 AI 음악 생성 도구로 만들고, 플로머스가 골라 음반으로 묶어 공개합니다.
+            곡은 AI 음악 생성 도구나 AI의 도움을 받아 짠 코드로 만들고, 플로머스가 골라 공개합니다.
             들을 수 있는 곳은 {musicVerifiedAt.replaceAll("-", ".")}에 확인했으며, 음원사
             사정에 따라 달라질 수 있습니다.
           </p>

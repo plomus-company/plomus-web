@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { primaryNav, type NavItem } from "@/data/navigation";
 import { cn } from "@/lib/utils";
+
+const isCurrent = (href: string, pathname: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
 
 function NavLink({
   item,
@@ -18,7 +21,7 @@ function NavLink({
   pathname: string;
   className?: string;
 }) {
-  const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const current = isCurrent(item.href, pathname);
   const classes = cn(
     "flex items-center rounded-md type-small font-medium transition-colors hover:bg-muted/60 hover:text-foreground",
     current ? "text-foreground" : "text-muted-foreground",
@@ -45,23 +48,30 @@ function NavLink({
 export function Header() {
   const pathname = (usePathname() ?? "/").replace(/(.)\/$/, "$1");
   const menuRef = useRef<HTMLDetailsElement>(null);
+  const subRef = useRef<HTMLDetailsElement>(null);
 
   // 이동하면 메뉴를 닫는다
   useEffect(() => {
-    if (menuRef.current) menuRef.current.open = false;
+    for (const menu of [menuRef.current, subRef.current]) {
+      if (menu) menu.open = false;
+    }
   }, [pathname]);
 
   // Esc와 바깥 누름으로 닫는다
   useEffect(() => {
+    const menus = () =>
+      [menuRef.current, subRef.current].filter((menu) => menu?.open) as HTMLDetailsElement[];
     function onKeyDown(event: KeyboardEvent) {
-      const menu = menuRef.current;
-      if (event.key !== "Escape" || !menu?.open) return;
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
+      if (event.key !== "Escape") return;
+      for (const menu of menus()) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
     }
     function onPointerDown(event: PointerEvent) {
-      const menu = menuRef.current;
-      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+      for (const menu of menus()) {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+      }
     }
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
@@ -84,11 +94,63 @@ export function Header() {
           </Link>
           <nav aria-label="주 메뉴" className="hidden md:block">
             <ul className="flex items-center gap-1">
-              {primaryNav.map((item) => (
-                <li key={item.href}>
-                  <NavLink item={item} pathname={pathname} className="h-11 px-3" />
-                </li>
-              ))}
+              {primaryNav.map((item) =>
+                "children" in item ? (
+                  <li key={item.label}>
+                    <details
+                      ref={subRef}
+                      className="group/sub relative"
+                      onBlur={(event) => {
+                        // 키보드로 메뉴를 벗어나면 닫는다
+                        const next = event.relatedTarget as Node | null;
+                        if (next && !event.currentTarget.contains(next)) event.currentTarget.open = false;
+                      }}
+                    >
+                      <summary
+                        className={cn(
+                          "flex h-11 cursor-pointer list-none items-center gap-1 rounded-md px-3 type-small font-medium transition-colors hover:bg-muted/60 hover:text-foreground [&::-webkit-details-marker]:hidden",
+                          item.children.some((child) => isCurrent(child.href, pathname))
+                            ? "text-foreground"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            item.children.some((child) => isCurrent(child.href, pathname)) &&
+                              "underline decoration-accent decoration-2 underline-offset-8",
+                          )}
+                        >
+                          {item.label}
+                        </span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          size={16}
+                          strokeWidth={1.5}
+                          className="group-open/sub:rotate-180"
+                        />
+                      </summary>
+                      <ul
+                        className="absolute left-0 top-full mt-2 min-w-40 rounded-lg border border-border bg-background p-2 shadow-lg"
+                        onClick={(event) => {
+                          if ((event.target as HTMLElement).closest("a") && subRef.current) {
+                            subRef.current.open = false;
+                          }
+                        }}
+                      >
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <NavLink item={child} pathname={pathname} className="h-11 whitespace-nowrap px-3" />
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ) : (
+                  <li key={item.href}>
+                    <NavLink item={item} pathname={pathname} className="h-11 px-3" />
+                  </li>
+                ),
+              )}
             </ul>
           </nav>
           <div className="hidden md:flex">
@@ -114,11 +176,24 @@ export function Header() {
               }}
             >
               <ul>
-                {primaryNav.map((item) => (
-                  <li key={item.href} className="border-b border-border/70">
-                    <NavLink item={item} pathname={pathname} className="min-h-12 px-1 text-foreground" />
-                  </li>
-                ))}
+                {primaryNav.map((item) =>
+                  "children" in item ? (
+                    <li key={item.label} className="border-b border-border/70 py-2">
+                      <p className="px-1 py-1 type-caption text-muted-foreground">{item.label}</p>
+                      <ul className="pl-3">
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <NavLink item={child} pathname={pathname} className="min-h-11 px-1 text-foreground" />
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ) : (
+                    <li key={item.href} className="border-b border-border/70">
+                      <NavLink item={item} pathname={pathname} className="min-h-12 px-1 text-foreground" />
+                    </li>
+                  ),
+                )}
               </ul>
               <Button href="/contact" size="lg" className="mt-5 w-full">
                 문의하기

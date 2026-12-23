@@ -46,6 +46,13 @@ const originals = [
     native: true,
   },
   {
+    title: "웹툰",
+    detail: "영어 웹툰 8편, 41화를 WEBTOON에 공개했습니다. 7편은 완결작입니다. AI 도구의 도움을 받아 만들었습니다.",
+    href: "/webtoon",
+    label: "웹툰 보기",
+    native: false,
+  },
+  {
     title: "캐릭터",
     detail: "지붕뜰의 열 친구와 플로머스가 만든 캐릭터들을 만나 보세요.",
     href: "/characters",
@@ -57,6 +64,13 @@ const originals = [
     detail: `PLOMUS라는 이름으로 공개한 음반 ${releases.length}장을 모았습니다. 듣고 싶은 곳에서 바로 재생할 수 있습니다.`,
     href: "/music",
     label: "음악 듣기",
+    native: false,
+  },
+  {
+    title: "동화책",
+    detail: "영어 그림책 Little Fixers를 소개합니다. 글과 그림에 AI를 활용했고, 활동지 19종은 가입 없이 무료로 내려받을 수 있습니다.",
+    href: "/storybooks",
+    label: "동화책 보기",
     native: false,
   },
 ];
@@ -160,16 +174,20 @@ export default function Home() {
         <Container>
           <SectionHeader
             title="플로머스가 직접 만든 작품"
-            description="서비스 개발과 함께 웹소설과 캐릭터, 음악을 만들어 공개합니다."
+            description="서비스 개발과 함께 웹소설과 웹툰, 캐릭터, 음악, 동화책을 만들어 공개합니다."
           />
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {originals.map((item) => (
               <Card key={item.href}>
                 <h3 className="type-h4 text-foreground">{item.title}</h3>
                 <p className="mt-2 mb-4 type-small text-muted-foreground">
                   {item.detail}
                 </p>
-                <TextLink href={item.href} native={item.native} className="mt-auto">
+                <TextLink
+                  href={item.href}
+                  native={item.native}
+                  className="mt-auto"
+                >
                   {item.label}
                 </TextLink>
               </Card>

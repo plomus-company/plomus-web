@@ -31,6 +31,8 @@ type ButtonProps = {
   className?: string;
   href?: string;
   external?: boolean;
+  /** Next.js가 만들지 않는 정적 페이지는 일반 링크로 연다 */
+  native?: boolean;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
     type?: "button" | "submit" | "reset";
   };
@@ -41,6 +43,7 @@ export function Button({
   className,
   href,
   external,
+  native,
   type = "button",
   children,
   ...rest
@@ -60,6 +63,13 @@ export function Button({
           {children}
           <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} />
           <span className="sr-only">(새 창)</span>
+        </a>
+      );
+    }
+    if (native) {
+      return (
+        <a className={classes} href={href} aria-label={rest["aria-label"]}>
+          {children}
         </a>
       );
     }

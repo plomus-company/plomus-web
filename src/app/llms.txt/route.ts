@@ -49,6 +49,8 @@ export function GET() {
     `- Insights: ${absoluteUrl("/insights")}`,
     `- Characters: ${absoluteUrl("/characters")}`,
     `- Music: ${absoluteUrl("/music")}`,
+    `- Webtoon: ${absoluteUrl("/webtoon")}`,
+    `- Picture books: ${absoluteUrl("/storybooks")}`,
     `- Contact: ${absoluteUrl("/contact")}`,
     "",
     "## Services",

@@ -131,7 +131,7 @@ export default function PortfolioPage() {
         <Container>
           <SectionHeader
             title="직접 운영하는 영어권 정보 블로그 6곳"
-            description={`플로머스가 1차 출처를 확인해 쓰는 영어 블로그입니다. 편집 절차와 AI 활용 방식은 각 블로그의 About·Disclosure 페이지에 공개합니다. (주소 확인일 ${englishBlogsVerifiedAt})`}
+            description={`공식 자료를 바탕으로 AI 도움을 받아 쓰는 영어 블로그입니다. 편집 절차와 AI 활용 방식은 각 블로그의 About 페이지에 공개합니다. (주소 확인일 ${englishBlogsVerifiedAt})`}
           />
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {englishBlogs.map((blog) => (

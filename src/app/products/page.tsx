@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { PageHero } from "@/components/ui/PageHero";
@@ -34,6 +35,21 @@ const groups = productGroups
     items: products.filter((product) => product.category === group.category),
   }))
   .filter((group) => group.items.length > 0);
+
+const digitalFiles = [
+  {
+    title: "무료 레진 사전 점검표",
+    detail: "출력 전에 파일·슬라이서·장비·작업 공간을 확인합니다. A4 5쪽 · 무료",
+    label: "무료 점검표 받기",
+    href: "/go/resin-checklist?utm_source=homepage&utm_medium=web&utm_campaign=hp-1223",
+  },
+  {
+    title: "레진 출력 기록장",
+    detail: "노출 시간·지지대·결과를 한 줄씩 적습니다. A4 4쪽, 84회분 · US$2.99",
+    label: "출력 기록장 보기",
+    href: "/go/resin-logbook?utm_source=homepage&utm_medium=web&utm_campaign=hp-1223",
+  },
+];
 
 export default function ProductsPage() {
   const itemList = itemListJsonLd({
@@ -104,8 +120,32 @@ export default function ProductsPage() {
         </Section>
       ))}
 
+      <Section tone={groups.length % 2 === 0 ? "elevated" : "default"}>
+        <Container>
+          <p className="mb-2 type-caption font-medium text-muted-foreground">디지털 자료</p>
+          <SectionHeader
+            title="레진 출력에 쓰는 인쇄용 PDF"
+            description="출력 전 확인은 무료 점검표로, 설정과 결과 기록은 출력 기록장으로 합니다. 한국어 A4 PDF이며 외부 상점 Payhip에서 받습니다."
+          />
+          <ul className="grid gap-6 lg:grid-cols-2">
+            {digitalFiles.map((file) => (
+              <Card key={file.title} as="li">
+                <h3 className="type-h4 text-foreground">{file.title}</h3>
+                <p className="mt-2 mb-5 type-small text-muted-foreground">{file.detail}</p>
+                <Button href={file.href} variant="outline" external className="mt-auto self-start">
+                  {file.label}
+                </Button>
+              </Card>
+            ))}
+          </ul>
+          <p className="mt-4 type-caption text-muted-foreground">
+            플로머스가 판매하는 자료입니다. 유료 자료는 PayPal 방식으로 결제합니다.
+          </p>
+        </Container>
+      </Section>
+
       <CtaBand
-        flush={groups.length % 2 === 0}
+        flush={groups.length % 2 === 1}
         title="도입을 검토하고 계신가요"
         description="필요한 범위와 일정을 알려 주시면 영업일 기준 24시간 이내 1차 회신을 드립니다."
       />
