@@ -38,7 +38,7 @@ const shelves: { id: string; title: string; description: string; genres: Release
     id: "upbeat",
     title: "팝·댄스·록",
     description: "박자가 또렷하고 기분이 가벼워지는 곡들입니다.",
-    genres: ["팝", "인디 팝록", "팝 훵크", "누디스코", "댄스", "록", "하우스"],
+    genres: ["팝", "알앤비", "인디 팝록", "팝 훵크", "누디스코", "댄스", "록", "하우스"],
   },
 ];
 
