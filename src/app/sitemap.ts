@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/music", priority: 0.6 },
     { path: "/webtoon", priority: 0.6 },
     { path: "/storybooks", priority: 0.6 },
+    { path: "/games", priority: 0.6 },
     { path: "/insights", priority: 0.65 },
     { path: "/contact", priority: 0.7 },
     { path: "/links", priority: 0.5 },
