@@ -7,7 +7,7 @@ export type EnglishBlog = {
   summary: string;
 };
 
-export const englishBlogsVerifiedAt = "2026-10-28";
+export const englishBlogsVerifiedAt = "2026-12-23";
 
 export const englishBlogs: EnglishBlog[] = [
   {
@@ -26,7 +26,7 @@ export const englishBlogs: EnglishBlog[] = [
     url: "https://money-blog.plomus.com/",
     displayUrl: "money-blog.plomus.com",
     summary:
-      "저축·예산·예금자 보호처럼 미국 생활 금융의 기본을 CFPB·FDIC 출처로 설명합니다.",
+      "저축·예산·예금자 보호와 세금·복지 한도 등 미국 생활 금융 정보를 IRS·FDIC·CFPB 같은 공식 자료로 설명합니다.",
   },
   {
     slug: "trip",
@@ -44,7 +44,7 @@ export const englishBlogs: EnglishBlog[] = [
     url: "https://play-blog.plomus.com/",
     displayUrl: "play-blog.plomus.com",
     summary:
-      "1~5세 아이와 집에 있는 재료로 하는 놀이를 CPSC·AAP 안전 기준으로 점검해 소개합니다.",
+      "1~5세 아이와 집에 있는 재료로 하는 놀이를 CDC·AAP·CPSC 자료의 안전 정보와 함께 소개합니다.",
   },
   {
     slug: "crochet",
@@ -62,6 +62,6 @@ export const englishBlogs: EnglishBlog[] = [
     url: "https://creator-blog.plomus.com/",
     displayUrl: "creator-blog.plomus.com",
     summary:
-      "크리에이터용 AI·SaaS 도구를 직접 돌려 본 결과와 무료로 쓰는 방법을 정리합니다.",
+      "크리에이터용 AI·SaaS 도구의 요금과 한도를 공식 자료로 비교하고 무료 사용법을 정리합니다. 직접 시험한 결과는 글에 표시합니다.",
   },
 ];

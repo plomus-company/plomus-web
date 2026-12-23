@@ -77,7 +77,7 @@ test('sitemap lists the expected indexable pages once and leaves public noindex 
     '/insights/digital-content', '/insights/si-3d-synergy', '/links', '/music', '/portfolio',
     '/privacy', '/products', '/products/commerce', '/products/decisioning',
     '/products/labs', '/services', '/services/commerce',
-    '/services/decisioning', '/terms',
+    '/services/decisioning', '/storybooks', '/terms', '/webtoon',
   ]);
   assert.ok(sitemap.every(({ url }) => new URL(url).origin === 'https://www.plomus.com'));
 

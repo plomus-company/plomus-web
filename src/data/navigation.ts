@@ -5,12 +5,25 @@ export type NavItem = {
   native?: boolean;
 };
 
-export const primaryNav: NavItem[] = [
+export type NavGroup = {
+  label: string;
+  /** 눌러서 펼치는 하위 메뉴 */
+  children: NavItem[];
+};
+
+export const primaryNav: (NavItem | NavGroup)[] = [
   { label: "서비스", href: "/services" },
   { label: "포트폴리오", href: "/portfolio" },
-  { label: "캐릭터", href: "/characters" },
-  { label: "웹소설", href: "/novels", native: true },
-  { label: "음악", href: "/music" },
+  {
+    label: "콘텐츠",
+    children: [
+      { label: "캐릭터", href: "/characters" },
+      { label: "웹소설", href: "/novels", native: true },
+      { label: "웹툰", href: "/webtoon" },
+      { label: "동화책", href: "/storybooks" },
+      { label: "음악", href: "/music" },
+    ],
+  },
   { label: "회사 소개", href: "/about" },
 ];
 
@@ -29,6 +42,8 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "캐릭터", href: "/characters" },
       { label: "웹소설", href: "/novels", native: true },
+      { label: "웹툰", href: "/webtoon" },
+      { label: "동화책", href: "/storybooks" },
       { label: "음악", href: "/music" },
       { label: "운영 인사이트", href: "/insights" },
       { label: "영어 정보 블로그", href: "/portfolio#english-blogs" },

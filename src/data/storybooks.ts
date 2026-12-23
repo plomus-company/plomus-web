@@ -1,0 +1,22 @@
+/** /little-fixers/ 공개 페이지의 책 목록(2026-12-23) */
+export const storybooks = [
+  { id: "SB001", title: "Our Fold-Up Train", amazon: "https://www.amazon.com/dp/B0HM6XMDSX" },
+  { id: "SB002", title: "The Puddle Boat", amazon: "https://www.amazon.com/dp/B0HM8G8L6D" },
+  { id: "SB004", title: "Pip's Wobbly Tower", amazon: "https://www.amazon.com/dp/B0HMP56ZR2" },
+  { id: "SB005", title: "Where the Kite Wants to Go", amazon: "https://www.amazon.com/dp/B0HNFTR4DS" },
+  { id: "SB006", title: "The Bean in the Closet", amazon: "https://www.amazon.com/dp/B0HNFHNYS2" },
+  { id: "SB007", title: "The Quiet Drum", amazon: "https://www.amazon.com/dp/B0HP7DB917" },
+  { id: "SB008", title: "Snail's Long Road", amazon: "https://www.amazon.com/dp/B0HPD7C2VR" },
+  { id: "SB010", title: "The Lantern Walk", amazon: "https://www.amazon.com/dp/B0HPZ6CGS4" },
+  { id: "SB011", title: "Button Won't Take a Bath", amazon: "https://www.amazon.com/dp/B0HQYZVNP4" },
+  { id: "SB012", title: "Mina's Windy Hat", amazon: "https://www.amazon.com/dp/B0HRRN43HR" },
+  { id: "SB013", title: "Oskar and the Icy Path", amazon: "https://www.amazon.com/dp/B0HRRNBWNN" },
+  { id: "SB014", title: "The Ladybug at the Window", amazon: "https://www.amazon.com/dp/B0HSQL6JDJ" },
+  { id: "SB015", title: "Rafi's Falling Fort", amazon: "https://www.amazon.com/dp/B0HSR9NB64" },
+  { id: "SB016", title: "Ellie's Slippery Sandwich", amazon: "https://www.amazon.com/dp/B0HDSM7BTX" },
+  { id: "SB017", title: "The Bottle Song", amazon: "https://www.amazon.com/dp/B0HRSYG71V" },
+  { id: "SB018", title: "Little Hops", amazon: "https://www.amazon.com/dp/B0HVJC5WMP" },
+  { id: "SB019", title: "Ayo's Windy Washing Line", amazon: "https://www.amazon.com/dp/B0HTKFVD7L" },
+  { id: "SB020", title: "The Crumbly Castle", amazon: "https://www.amazon.com/dp/B0HVQ253SN" },
+  { id: "HC002", title: "Four More Little Adventures", amazon: "https://www.amazon.com/dp/B0HQW992BS" },
+];

@@ -65,6 +65,40 @@ export default function ServicesPage() {
               </Card>
             ))}
           </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <Card as="article" className="lg:p-8">
+              <h2 className="type-h4 text-foreground">업무 도구를 따로 만들어야 한다면</h2>
+              <p className="mt-2 mb-6 type-small text-muted-foreground">
+                문의·견적 접수 화면, 관리자 화면, 반복 업무 자동화처럼 필요한 범위를 맞춰
+                만듭니다. 지금 하시는 일을 알려 주시면 가능한 범위부터 정리해 답장드립니다.
+              </p>
+              <div className="mt-auto flex flex-wrap gap-3">
+                <Button
+                  href="/contact?topic=other"
+                  variant="outline"
+                  aria-label="맞춤 업무 도구 문의하기"
+                >
+                  문의하기
+                </Button>
+                <Button href="/portfolio" variant="outline">
+                  운영 포트폴리오 보기
+                </Button>
+              </div>
+            </Card>
+            <Card as="article" className="lg:p-8">
+              <p className="type-caption text-muted-foreground">B2B 계약 추가 상품</p>
+              <h2 className="mt-1 type-h4 text-foreground">AI 영상·브랜드 웹툰·뮤직비디오</h2>
+              <p className="mt-2 mb-6 type-small text-muted-foreground">
+                B2B 계약에 덧붙이는 추가 상품으로 준비하고 있습니다. 단독으로는 판매하지
+                않습니다. 가격·분량·일정·이용 조건은 별도로 협의합니다.
+              </p>
+              <div className="mt-auto flex flex-wrap gap-3">
+                <Button href="/contact" variant="outline" aria-label="영상·웹툰 추가 상품 문의하기">
+                  문의하기
+                </Button>
+              </div>
+            </Card>
+          </div>
         </Container>
       </Section>
 
