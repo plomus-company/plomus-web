@@ -7,6 +7,7 @@ export type Release = {
     | "앰비언트"
     | "모던 피아노"
     | "재즈"
+    | "알앤비"
     | "일렉트로니카"
     | "다운템포"
     | "로파이"
@@ -27,10 +28,13 @@ export type Release = {
 };
 
 /** 공개 여부를 직접 확인한 날. 표지는 public/music/<slug>.webp */
-export const musicVerifiedAt = "2026-12-22";
+export const musicVerifiedAt = "2026-12-23";
 
 /** 최신 발매 순. 음원이 내려가면 해당 주소를 지우고, 들을 곳이 없으면 항목을 뺀다. */
 export const releases: Release[] = [
+  {"slug": "pocket-sundial", "title": "Pocket Sundial", "type": "싱글", "genre": "알앤비", "date": "2026-12-23", "minutes": 2, "tracks": ["Pocket Sundial"], "soundcloud": "https://soundcloud.com/plomus/pocket-sundial"},
+  {"slug": "marble-kiosk", "title": "Marble Kiosk", "type": "싱글", "genre": "재즈", "date": "2026-12-23", "minutes": 2, "tracks": ["Marble Kiosk"], "soundcloud": "https://soundcloud.com/plomus/marble-kiosk"},
+  {"slug": "apricot-switchback", "title": "Apricot Switchback", "type": "싱글", "genre": "재즈", "date": "2026-12-23", "minutes": 2, "tracks": ["Apricot Switchback"], "soundcloud": "https://soundcloud.com/plomus/apricot-switchback"},
   {"slug": "saturday-detour", "title": "Saturday Detour", "type": "EP", "genre": "인디 팝록", "date": "2026-12-22", "minutes": 9, "tracks": ["Magenta Catwalk", "Zippy Fairground", "Velvet Countdown"], "soundcloud": "https://soundcloud.com/plomus/sets/saturday-detour"},
   {"slug": "polaroid-shuffle", "title": "Polaroid Shuffle", "type": "EP", "genre": "팝 훵크", "date": "2026-12-22", "minutes": 9, "tracks": ["Snappy Dancefloor", "Guava Lido", "Groovy Stadium"], "soundcloud": "https://soundcloud.com/plomus/sets/polaroid-shuffle"},
   {"slug": "paper-satellites", "title": "Paper Satellites", "type": "EP", "genre": "로파이", "date": "2026-12-22", "minutes": 9, "tracks": ["Tidelit Harbor", "Honeyed Lamplight", "Winter Letter"], "soundcloud": "https://soundcloud.com/plomus/sets/paper-satellites"},
@@ -69,7 +73,7 @@ export const releases: Release[] = [
   {"slug": "tabletop-notes", "title": "Tabletop Notes", "type": "EP", "genre": "뉴에이지", "date": "2026-10-18", "minutes": 10, "tracks": ["Parcel, Left Open", "Pocket Sketch", "Two Chairs, Sunday", "Lemon Peel Afternoon"], "apple": "https://music.apple.com/kr/album/tabletop-notes-ep/6824138814", "deezer": "https://www.deezer.com/album/1124426052", "soundcloud": "https://soundcloud.com/plomus/sets/tabletop-notes"},
   {"slug": "side-street-assembly", "title": "Side Street Assembly", "type": "EP", "genre": "팝", "date": "2026-10-18", "minutes": 10, "tracks": ["Copper Hinge Shuffle", "Corner Chalk Counterline", "Sidegate Chalk Run", "Copper Gap Parade"], "apple": "https://music.apple.com/kr/album/side-street-assembly-ep/6825013565", "deezer": "https://www.deezer.com/album/1126422051", "soundcloud": "https://soundcloud.com/plomus/sets/side-street-assembly"},
   {"slug": "open-circuit", "title": "Open Circuit", "type": "EP", "genre": "댄스", "date": "2026-10-18", "minutes": 10, "tracks": ["Amber Index Screen", "Liftglass Interchange", "Bassline Paper Gate", "Long Span Beacon"], "apple": "https://music.apple.com/kr/album/open-circuit-ep/6824152241", "deezer": "https://www.deezer.com/album/1124459822", "soundcloud": "https://soundcloud.com/plomus/sets/open-circuit"},
-  {"slug": "backyard-signals", "title": "Backyard Signals", "type": "EP", "genre": "팝", "date": "2026-10-18", "minutes": 10, "tracks": ["Backyard Compass", "Stairwell Firefly", "Triplet Glass Arcade", "Offset Rivets"], "apple": "https://music.apple.com/kr/album/backyard-signals-ep/6824818044", "deezer": "https://www.deezer.com/album/1125969722"},
+  {"slug": "backyard-signals", "title": "Backyard Signals", "type": "EP", "genre": "팝", "date": "2026-10-18", "minutes": 10, "tracks": ["Backyard Compass", "Stairwell Firefly", "Triplet Glass Arcade", "Offset Rivets"], "apple": "https://music.apple.com/kr/album/backyard-signals-ep/6824818044", "deezer": "https://www.deezer.com/album/1125969722", "soundcloud": "https://soundcloud.com/plomus/sets/backyard-signals"},
   {"slug": "after-arrival", "title": "After Arrival", "type": "EP", "genre": "뉴에이지", "date": "2026-10-18", "minutes": 10, "tracks": ["First Porch Light", "Curtain, Then Still", "A Place for the Keys", "Postcard Without Words"], "apple": "https://music.apple.com/kr/album/after-arrival-ep/6824152011", "deezer": "https://www.deezer.com/album/1124459932", "soundcloud": "https://soundcloud.com/plomus/sets/after-arrival"},
   {"slug": "small-rituals", "title": "Small Rituals", "type": "EP", "genre": "뉴에이지", "date": "2026-10-13", "minutes": 12, "tracks": ["Sugar in the Saucer", "Paper Lantern, Unlit", "Unhurried Checkers", "Seam of the Blue Cloth", "After the Sand Runs"], "apple": "https://music.apple.com/kr/album/small-rituals-ep/6822289826", "deezer": "https://www.deezer.com/album/1120137852", "soundcloud": "https://soundcloud.com/plomus/sets/small-rituals"},
   {"slug": "quiet-departures", "title": "Quiet Departures", "type": "EP", "genre": "뉴에이지", "date": "2026-10-13", "minutes": 10, "tracks": ["Potting Bench, Evening", "Gate Left Ajar", "A Balcony Without Wind", "Label on the Suitcase"], "apple": "https://music.apple.com/kr/album/quiet-departures-ep/6822400636", "deezer": "https://www.deezer.com/album/1120303102", "soundcloud": "https://soundcloud.com/plomus/sets/quiet-departures"},
