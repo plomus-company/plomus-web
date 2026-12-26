@@ -37,6 +37,45 @@ const companyFacts = [
   { label: "문의 회신", value: siteConfig.responseWindow },
 ];
 
+const englishGuides = [
+  {
+    category: "Family activities",
+    title: "A five-day dinosaur theme",
+    summary: "Count tracks, hide a few and check the answers together on a printable activity sheet.",
+    url: "https://play-blog.plomus.com/2026/12/dinosaur-activities-preschoolers.html",
+  },
+  {
+    category: "Personal finance",
+    title: "Compare two one-year CDs",
+    summary: "See how a fee can change which offer pays more, then run the numbers with your own rates.",
+    url: "https://money-blog.plomus.com/2026/12/cd-calculator-fdic-national-rates.html",
+  },
+  {
+    category: "Japan travel",
+    title: "Plan two nights in Hokkaido",
+    summary: "Find dates when the Sapporo and Otaru festivals overlap and work back from the last train.",
+    url: "https://trip-blog.plomus.com/2026/12/japan-snow-festivals-2027-overlap.html",
+  },
+  {
+    category: "Air fryer cooking",
+    title: "Time your frozen fries",
+    summary: "Match the cut to its package directions and set separate alarms for shaking and checking.",
+    url: "https://airfryer-blog.plomus.com/2026/12/frozen-french-fries-air-fryer-times.html",
+  },
+  {
+    category: "Crochet",
+    title: "Choose a mitten pattern",
+    summary: "Compare six patterns and see how a change in gauge alters the width of a 30-stitch sample.",
+    url: "https://crochet-blog.plomus.com/2026/12/crochet-mitten-patterns-compared.html",
+  },
+  {
+    category: "Video production",
+    title: "Preview a vertical video crop",
+    summary: "Use pixel guides to see where captions will land in square and 4:5 versions of a vertical video.",
+    url: "https://creator-blog.plomus.com/2026/12/instagram-reels-size-vs-tiktok.html",
+  },
+];
+
 const originals = [
   {
     title: "웹소설 서재",
@@ -102,6 +141,9 @@ export default function Home() {
             </Button>
             <Button size="lg" variant="outline" href="/portfolio">
               운영 포트폴리오 보기
+            </Button>
+            <Button size="lg" variant="link" href="#english-guides">
+              <span lang="en">English guides</span>
             </Button>
           </div>
         </PageHero>
@@ -196,7 +238,37 @@ export default function Home() {
         </Container>
       </Section>
 
-      <Section>
+      <Section id="english-guides" lang="en" aria-labelledby="guides-title" className="scroll-mt-24">
+        <Container>
+          <SectionHeader
+            id="guides-title"
+            title="Practical guides in English"
+            description="Try a worksheet, compare options or plan a family activity. Each guide includes a worked example and links to its sources."
+          />
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {englishGuides.map((guide) => (
+              <Card key={guide.url} as="li">
+                <p className="type-caption text-muted-foreground">{guide.category}</p>
+                <h3 className="mt-2 type-h4">
+                  <a
+                    className="text-accent underline underline-offset-4 hover:no-underline"
+                    href={guide.url}
+                    hrefLang="en"
+                  >
+                    {guide.title}
+                  </a>
+                </h3>
+                <p className="mt-3 type-small text-muted-foreground">{guide.summary}</p>
+              </Card>
+            ))}
+          </ul>
+          <p className="mt-6 type-small text-muted-foreground">
+            Selected on <time dateTime="2026-12-27">December 27, 2026</time>. Read how we use AI assistance and check sources on the About page of each blog.
+          </p>
+        </Container>
+      </Section>
+
+      <Section tone="muted">
         <Container>
           <SectionHeader
             title="플로머스가 일하는 방식"
