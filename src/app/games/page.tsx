@@ -1,3 +1,4 @@
+import { GameClicks } from "./GameClicks";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -23,6 +24,7 @@ export default function GamesPage() {
 
   return (
     <>
+      <GameClicks />
       <JsonLd data={breadcrumbs} id="games-breadcrumbs" />
       <PageHero
         beforeBand
@@ -57,7 +59,7 @@ export default function GamesPage() {
                   <h3 className="mt-3 mb-1 type-small font-semibold text-foreground">{game.name}</h3>
                   <p className="mb-2 type-small text-muted-foreground">{game.summary}</p>
                   <div className="mt-auto">
-                    <TextLink href={game.url} external aria-label={`플레이하기: ${game.name} (새 창)`}>
+                    <TextLink href={["pawloaf-pop", "skybreak", "puzzle-universe"].includes(game.slug) ? game.url + "?ref=plomus" : game.url} external aria-label={`플레이하기: ${game.name} (새 창)`}>
                       플레이하기
                     </TextLink>
                   </div>
