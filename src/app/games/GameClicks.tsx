@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { track } from "@vercel/analytics";
+import { recordGameClick } from "../../lib/firebaseAnalytics";
 
 const destinations = new Map([
   ["https://games.plomus.com/skybreak/", "skybreak"],
@@ -21,7 +21,7 @@ export function GameClicks() {
       if (!link || link.search !== "?ref=plomus") return;
       const game = destinations.get(link.origin + link.pathname);
       if (game) {
-        try { track("game_catalog_click", { game }); } catch { /* preserve navigation */ }
+        try { recordGameClick(game); } catch { /* preserve navigation */ }
       }
     }
     document.addEventListener("click", onClick);

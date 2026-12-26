@@ -27,6 +27,12 @@ const configured = Boolean(
     firebaseConfig.measurementId,
 );
 
+let activeAnalytics: Analytics | null = null;
+
+export function recordGameClick(game: string) {
+  if (activeAnalytics) logEvent(activeAnalytics, "game_catalog_click", { game });
+}
+
 export function FirebaseAnalytics() {
   const pathname = usePathname();
   const analyticsRef = useRef<Analytics | null>(null);
@@ -44,6 +50,7 @@ export function FirebaseAnalytics() {
           getApps()[0] ??
           initializeApp(firebaseConfig as Record<string, string>);
         analyticsRef.current = getAnalytics(app);
+        activeAnalytics = analyticsRef.current;
       } catch {
         // Analytics is observability only — never break the page if init fails.
       }
