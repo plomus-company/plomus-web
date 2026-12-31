@@ -18,7 +18,7 @@ export type PortfolioService = {
   verification: string;
 };
 
-export const portfolioVerifiedAt = "2026-12-17";
+export const portfolioVerifiedAt = "2026-12-31";
 
 export const portfolioSelectionCriteria = [
   "코드와 운영 문서가 남아 있어 다시 확인할 수 있는 서비스만 싣습니다",
@@ -128,7 +128,7 @@ export const portfolioServices: PortfolioService[] = [
       "문의·견적·제휴·관리자 화면을 공개 주소에서 확인",
       "2026-12-17 대표 주소 접속 확인",
     ],
-    verification: "2026-12-17 접속 정상",
+    verification: "2026-12-31 접속 정상",
   },
   {
     slug: "markettwin-korea",
@@ -187,8 +187,9 @@ export const portfolioServices: PortfolioService[] = [
   {
     slug: "hira-data-hub",
     name: "HIRA Data Hub",
-    status: "공개 데모",
-    tone: "info",
+    closed: true,
+    status: "운영 중지",
+    tone: "muted",
     category: "의료 공공데이터 조회",
     platform: "Vercel · Next.js API · SQLite/libSQL contract",
     url: "https://hira-data-hub.plomus.com",
@@ -196,7 +197,7 @@ export const portfolioServices: PortfolioService[] = [
     domainKind: "Vercel 운영 CNAME",
     audience: "건강보험심사평가원 공공데이터를 활용한 서비스를 검토하는 기획자와 개발자",
     summary:
-      "건강보험심사평가원 공공데이터를 한곳에 묶어 의료기관, 지역 격차, 비용 평가, 의약품 안전 정보를 같은 형식으로 보여 주는 공개 데모입니다.",
+      "건강보험심사평가원 공공데이터를 한곳에 묶어 의료기관, 지역 격차, 비용 평가, 의약품 안전 정보를 같은 형식으로 보여 주던 데모입니다.",
     outcome:
       "데이터 출처, 기준일, 주의사항, 추적 번호를 함께 제공해 다른 서비스에서도 같은 형식으로 이어 쓸 수 있습니다.",
     operatingScope: [
@@ -209,7 +210,7 @@ export const portfolioServices: PortfolioService[] = [
       "추적 번호·기준일·주의사항을 응답에 포함",
       "2026-12-17 대표 주소 접속 확인",
     ],
-    verification: "2026-12-17 접속 정상",
+    verification: "2026-12-31 공개 주소 운영 중지 확인",
   },
   {
     slug: "realtime",
@@ -235,7 +236,7 @@ export const portfolioServices: PortfolioService[] = [
       "단기 인증 토큰, 4단계 권한, 중복 요청 방지 적용",
       "2026-12-17 대표 주소 접속 확인",
     ],
-    verification: "2026-12-17 접속 정상",
+    verification: "2026-12-31 접속 정상",
   },
   {
     slug: "puzzle-universe",
@@ -262,7 +263,7 @@ export const portfolioServices: PortfolioService[] = [
       "데스크탑·iPhone·Pixel 화면 캡처로 확인",
       "2026-12-17 대표 주소 접속 확인",
     ],
-    verification: "2026-12-17 접속 정상",
+    verification: "2026-12-31 접속 정상",
   },
   {
     slug: "newunivers-creator-os",

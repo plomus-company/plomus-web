@@ -78,6 +78,13 @@ const englishGuides = [
 
 const originals = [
   {
+    title: "가상 산책과 3D 게임",
+    detail: "전국 17개 지역의 풍경을 따라 걷거나 비행과 전략 게임에 도전해 보세요.",
+    href: "/projects",
+    label: "공개 프로젝트 보기",
+    native: false,
+  },
+  {
     title: "웹소설 서재",
     detail: "플로머스 오리지널 83편을 모았습니다. 작품마다 첫 화를 바로 읽을 수 있습니다.",
     href: "/novels",
@@ -189,7 +196,7 @@ export default function Home() {
             title="지금 열어 볼 수 있는 서비스"
             description="플로머스가 만들어 공개 중인 서비스입니다. 설명보다 먼저 직접 써 보실 수 있습니다."
           />
-          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {openPortfolioServices.slice(0, 4).map((service) => (
               <Card key={service.slug} as="li">
                 <Badge tone={service.tone}>{service.status}</Badge>

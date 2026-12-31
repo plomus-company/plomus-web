@@ -73,9 +73,15 @@ export function Header() {
         if (!menu.contains(event.target as Node)) menu.open = false;
       }
     }
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    function closeOnResize() {
+      for (const menu of menus()) menu.open = false;
+    }
+    desktop.addEventListener("change", closeOnResize);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
+      desktop.removeEventListener("change", closeOnResize);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
@@ -130,7 +136,7 @@ export function Header() {
                         />
                       </summary>
                       <ul
-                        className="absolute left-0 top-full mt-2 min-w-40 rounded-lg border border-border bg-background p-2 shadow-lg"
+                        className="absolute left-0 top-full mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto min-w-40 rounded-lg border border-border bg-background p-2 shadow-lg"
                         onClick={(event) => {
                           if ((event.target as HTMLElement).closest("a") && subRef.current) {
                             subRef.current.open = false;
@@ -158,7 +164,12 @@ export function Header() {
               문의하기
             </Button>
           </div>
-          <details ref={menuRef} className="group md:hidden">
+          <details ref={menuRef} className="group md:hidden"
+            onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) {
+                event.currentTarget.open = false;
+              }
+            }}>
             <summary
               className="-mr-2 flex size-11 cursor-pointer list-none items-center justify-center rounded-md text-foreground hover:bg-muted/60 [&::-webkit-details-marker]:hidden"
               aria-label="메뉴"
@@ -168,7 +179,7 @@ export function Header() {
             </summary>
             <nav
               aria-label="모바일 메뉴"
-              className="absolute left-0 right-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-background px-6 pb-6 pt-2 shadow-lg"
+              className="absolute left-0 right-0 top-full max-h-[calc(100dvh-4rem)] overscroll-contain overflow-y-auto border-b border-border bg-background px-6 pb-6 pt-2 shadow-lg"
               onClick={(event) => {
                 if ((event.target as HTMLElement).closest("a") && menuRef.current) {
                   menuRef.current.open = false;

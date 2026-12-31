@@ -24,14 +24,14 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "포트폴리오",
   description:
-    "문의·견적 접수 웹서비스, 의료 공공데이터 조회, 실시간 알림, 모바일 퍼즐 게임까지 직접 열어 볼 수 있는 플로머스 서비스와 운영을 마친 서비스의 기록입니다.",
+    "문의·견적 접수 웹서비스, 가상 산책, 실시간 알림, 모바일 퍼즐 게임까지 직접 열어 볼 수 있는 플로머스 서비스와 운영을 중지하거나 마친 서비스의 기록입니다.",
   path: "/portfolio",
 });
 
 const shortcuts = [
   { href: "#open", label: "공개 중인 서비스", count: openPortfolioServices.length },
   { href: "#english-blogs", label: "영어 정보 블로그", count: englishBlogs.length },
-  { href: "#closed", label: "운영을 마친 서비스", count: closedPortfolioServices.length },
+  { href: "#closed", label: "운영을 중지하거나 마친 서비스", count: closedPortfolioServices.length },
 ];
 
 export default function PortfolioPage() {
@@ -57,7 +57,7 @@ export default function PortfolioPage() {
         beforeBand
         eyebrow="포트폴리오"
         title="직접 열어 볼 수 있는 운영 포트폴리오"
-        lead="지금 바로 열어 볼 수 있는 서비스와, 운영을 마친 서비스의 기록을 함께 모았습니다."
+        lead="지금 바로 열어 볼 수 있는 서비스와, 운영을 중지하거나 마친 서비스의 기록을 함께 모았습니다."
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/contact" size="lg">
@@ -66,6 +66,7 @@ export default function PortfolioPage() {
           <Button href="/services" variant="outline" size="lg">
             제공 서비스 보기
           </Button>
+          <Button href="/projects" variant="link" size="lg">가상 산책과 3D 게임 보기</Button>
         </div>
         <nav aria-label="포트폴리오 바로 가기" className="mt-10">
           <ul className="grid gap-4 sm:grid-cols-3">
@@ -153,7 +154,7 @@ export default function PortfolioPage() {
       <Section id="closed" tone="elevated" className="scroll-mt-16">
         <Container>
           <SectionHeader
-            title="운영을 마친 서비스"
+            title="운영을 중지하거나 마친 서비스"
             description="지금은 이용할 수 없지만, 무엇을 만들었는지 기록으로 남깁니다."
           />
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

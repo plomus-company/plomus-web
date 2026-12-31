@@ -5,6 +5,7 @@ const htmlRoutes = [
   { path: "/services", heading: "지금 막힌 지점에 맞춰 선택하는 두 서비스" },
   { path: "/services/decisioning", heading: "AI 발주·제안 자동화" },
   { path: "/services/commerce", heading: "모바일 커머스 운영 플랫폼" },
+  { path: "/projects", heading: "가상 산책과 3D 게임" },
   { path: "/portfolio", heading: "직접 열어 볼 수 있는 운영 포트폴리오" },
   { path: "/products", heading: "베타 서비스와 실험 프로젝트" },
   { path: "/characters", heading: /작은 몸짓 하나로/ },
@@ -92,7 +93,6 @@ test.describe("public pages", () => {
 
     const links = [
       ["Plomus MVP Starter 열기", "https://mvp.plomus.com"],
-      ["HIRA Data Hub 열기", "https://hira-data-hub.plomus.com"],
       ["Plomus Realtime 열기", "https://realtime.plomus.com"],
       ["Puzzle Universe 열기", "https://puzzle-universe.plomus.com"],
     ] as const;
@@ -112,12 +112,13 @@ test.describe("public pages", () => {
       "NewUnivers Creator OS",
       "MarketTwin Korea",
       "GG Copilot",
+      "HIRA Data Hub",
     ]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: `${name} 열기` })).toHaveCount(0);
     }
     await expect(page.getByText("사업 종료", { exact: true })).toHaveCount(3);
-    await expect(page.getByText("운영 중지", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("운영 중지", { exact: true })).toHaveCount(3);
 
     const blogs = page.locator("#english-blogs");
     await expect(
@@ -138,6 +139,29 @@ test.describe("public pages", () => {
         href,
       );
     }
+  });
+
+  test("public projects retain category and search across navigation", async ({ page }) => {
+    await page.goto("/projects");
+    const links = page.locator('main a[href*=".chatgpt.site/"]');
+    await expect(links).toHaveCount(23);
+    const groups = page.getByRole("navigation", { name: "프로젝트 분류" });
+    await groups.getByText("지역 한 바퀴").click();
+    await expect(links).toHaveCount(17);
+    const search = page.getByRole("searchbox");
+    await search.fill("서울");
+    await expect(links).toHaveCount(1);
+    await expect(links).toHaveAttribute("target", "_blank");
+    await page.reload();
+    await expect(search).toHaveValue("서울");
+    await groups.getByText("3D 게임").click();
+    await expect(links).toHaveCount(0);
+    await page.goBack();
+    await expect(links).toHaveCount(1);
+    await page.getByRole("button", { name: "초기화" }).click();
+    await expect(links).toHaveCount(23);
+    await groups.getByText("3D 게임").click();
+    await expect(links).toHaveCount(5);
   });
 
   test("mobile menu moves to contact", async ({ page, isMobile }) => {

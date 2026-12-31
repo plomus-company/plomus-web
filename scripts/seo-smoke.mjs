@@ -3,13 +3,13 @@ const fetchBaseUrl = (process.env.SEO_CHECK_FETCH_BASE_URL ?? baseUrl).replace(/
 
 const requiredPortfolioUrls = [
   "https://mvp.plomus.com",
-  "https://hira-data-hub.plomus.com",
   "https://realtime.plomus.com",
   "https://puzzle-universe.plomus.com",
 ];
 
 const requiredSitemapPaths = [
   "/portfolio",
+  "/projects",
   "/services/decisioning",
   "/services/commerce",
   "/products/decisioning",
