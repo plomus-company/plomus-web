@@ -33,6 +33,7 @@ export default function GamesPage() {
         lead={`플로머스가 만든 게임 ${gameCount}종입니다. 휴대폰이나 컴퓨터에서 로그인 없이 새 창으로 열립니다. 게임의 코드와 그림에는 AI를 활용했습니다.`}
       >
         <div className="mt-8 flex flex-wrap gap-3">
+          <Button variant="outline" href="/projects#games">3D 게임 더 보기</Button>
           {gameGroups.map((group) => (
             <Button key={group.id} variant="outline" href={`#${group.id}`} native>
               {group.title} {group.games.length}

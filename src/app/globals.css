@@ -154,7 +154,7 @@ h3 {
 }
 
 /* STYLE_GUIDE §6.3 — 모든 인터랙티브 요소에 visible focus ring */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
   border-radius: 4px;

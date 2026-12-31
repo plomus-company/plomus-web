@@ -14,6 +14,7 @@ export type NavGroup = {
 export const primaryNav: (NavItem | NavGroup)[] = [
   { label: "서비스", href: "/services" },
   { label: "포트폴리오", href: "/portfolio" },
+  { label: "프로젝트", href: "/projects" },
   {
     label: "콘텐츠",
     children: [
@@ -36,6 +37,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "모바일 커머스 운영", href: "/services/commerce" },
       { label: "제품 라인업", href: "/products" },
       { label: "운영 포트폴리오", href: "/portfolio" },
+      { label: "공개 프로젝트", href: "/projects" },
     ],
   },
   {

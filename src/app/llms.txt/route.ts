@@ -51,6 +51,7 @@ export function GET() {
     `- Music: ${absoluteUrl("/music")}`,
     `- Webtoon: ${absoluteUrl("/webtoon")}`,
     `- Picture books: ${absoluteUrl("/storybooks")}`,
+    `- Public projects: ${absoluteUrl("/projects")}`,
     `- Games: ${absoluteUrl("/games")}`,
     `- Contact: ${absoluteUrl("/contact")}`,
     "",
