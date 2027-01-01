@@ -78,6 +78,16 @@ export function Footer() {
         <p className="mt-10 type-caption text-muted-foreground">
           © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
         </p>
+        <p className="mt-2 type-caption text-muted-foreground">
+          {"AI tools provided by "}
+          <a
+            href="https://free.ai/"
+            rel="sponsored"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Free.ai
+          </a>
+        </p>
       </Container>
     </footer>
   );
